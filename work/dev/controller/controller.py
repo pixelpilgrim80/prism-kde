@@ -126,6 +126,72 @@ def load_generation(directory):
         raise Invalid(str(error)) from error
 
 
+# OUTPUT R2 — existing writer receives the exact .colors bytes from the R1
+# Google-role -> KDE translator. No KDE configuration or session is touched.
+GOOGLE_ROLES = frozenset((
+    'error on_error_container on_primary on_secondary_container on_surface '
+    'on_surface_variant primary secondary secondary_container surface '
+    'surface_container surface_container_high surface_container_low '
+    'surface_container_lowest tertiary').split())
+
+
+def adapter_output(directory):
+    """Validate one complete R1 adapter publication before private writing.
+
+    This is the single boundary between the existing C++ translator and the
+    existing guarded writer. It intentionally does NOT calculate or alter RGB.
+    """
+    root = Path(os.path.abspath(directory))
+    if not root.is_dir():
+        raise Invalid('OUTPUT R2: adapter directory missing')
+    metadata = document(read(root / 'metadata.json'))
+    if (metadata.get('adapter') != 'monet-kde-color-adapter-r1'
+            or metadata.get('catalog') != 'ruby'
+            or type(metadata.get('requested_spec')) is not int
+            or metadata['requested_spec'] not in (2021, 2025)
+            or type(metadata.get('effective_spec')) is not int
+            or metadata['effective_spec'] not in (2021, 2025)):
+        raise Invalid('OUTPUT R2: incompatible adapter metadata')
+    if not isinstance(metadata.get('seed_argb'), int) or isinstance(metadata['seed_argb'], bool):
+        raise Invalid('OUTPUT R2: missing seed provenance')
+    if not (0xff000000 <= metadata['seed_argb'] <= 0xffffffff):
+        raise Invalid('OUTPUT R2: invalid seed provenance')
+    audit = read(root / 'contrast.tsv')
+    if not audit.startswith(b'mode\tgroup\tforeground\tbackground\tratio\trequirement\tresult\n'):
+        raise Invalid('OUTPUT R2: missing contrast audit')
+    results = {}
+    for mode in ('light', 'dark'):
+        label = mode.title()
+        data = read(root / ('MonetKDE' + label + '.colors'))
+        parsed = schema(data)
+        if parsed['General']['Name'] != 'Monet KDE ' + label or polarity(parsed) != mode:
+            raise Invalid('OUTPUT R2: wrong Light/Dark scheme')
+        mapping = read(root / ('mapping-' + mode + '.tsv')).decode('utf-8').splitlines()
+        if not mapping or mapping[0] != 'group\tkey\tRuby_role\tcontext\tcategory\tRGB':
+            raise Invalid('OUTPUT R2: mapping provenance header')
+        seen = set()
+        for line in mapping[1:]:
+            parts = line.split('\t')
+            if len(parts) != 6:
+                raise Invalid('OUTPUT R2: malformed mapping provenance')
+            group, key, role, context, category, value = parts
+            if ((group, key) in seen or role not in GOOGLE_ROLES
+                    or context not in ('main', 'opposite')
+                    or category not in ('DIRECT', 'POLICY')
+                    or context != ('opposite' if group.startswith(('Colors:Tooltip', 'Colors:Complementary')) else 'main')
+                    or group not in parsed or key not in parsed[group]
+                    or parsed[group][key] != value):
+                raise Invalid('OUTPUT R2: inconsistent role -> KDE provenance')
+            seen.add((group, key))
+        expected = {(group, key) for group in parsed.sections()
+                    if group.startswith('Colors:') or group == 'WM'
+                    for key in parsed[group]}
+        if len(seen) != 172 or seen != expected:
+            raise Invalid('OUTPUT R2: incomplete 172-role mapping')
+        results[mode] = data
+    return results
+
+
 def inspect(path):
     data = read(path)
     c = ini(data)
@@ -198,8 +264,9 @@ def main():
     action = p.add_mutually_exclusive_group(required=True)
     action.add_argument('--inspect', action='store_true')
     action.add_argument('--plan', action='store_true')
-    for name in ('init-test-root','execute','recover','rollback','watch','kde-inspect','kde-apply','kde-observe','export-private','revoke-export'):
+    for name in ('output-r2-export','init-test-root','execute','recover','rollback','watch','kde-inspect','kde-apply','kde-observe','export-private','revoke-export'):
         action.add_argument('--'+name, action='store_true')
+    p.add_argument('--adapter-dir', help='complete private R1 output directory, never a KDE directory')
     p.add_argument('--test-root')
     p.add_argument('--screen', type=int)
     p.add_argument('--activity')
@@ -214,6 +281,18 @@ def main():
     p.add_argument('--json', action='store_true')
     a = p.parse_args()
     try:
+        if a.output_r2_export:
+            if not a.adapter_dir:
+                raise Invalid('--output-r2-export requires --adapter-dir')
+            from writer_guard import export_schemes
+            schemes = adapter_output(a.adapter_dir)
+            destination = export_schemes(schemes, 'controller')
+            print(json.dumps({'status': 'OUTPUT_R2_EXPORTED_PRIVATE', 'applied': False,
+                              'destination': str(destination), 'engine': 'Classic',
+                              'google_roles': 15, 'kde_assignments_per_mode': 172,
+                              'sha256': {mode: digest(data) for mode, data in schemes.items()}},
+                             sort_keys=True))
+            return 0
         if a.export_private or a.revoke_export:
             from writer_guard import export_schemes, revoke
             if a.revoke_export:
