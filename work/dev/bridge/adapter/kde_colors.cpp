@@ -18,11 +18,11 @@ std::string rgb(std::uint32_t c) {
     if((c>>24)!=255)throw std::invalid_argument("KDE adapter R1 requires opaque resolved colors");
     return std::to_string((c>>16)&255)+","+std::to_string((c>>8)&255)+","+std::to_string(c&255);
 }
-void add(Document& d,const Source& s,std::string g,std::string k,std::string role,Context c,Category cat) {
-    const auto& scheme=c==Context::main?s.main:s.opposite;
-    if(!scheme.supports(role))throw engine::Unsupported("KDE mapping requires Ruby role: "+role);
-    const auto color=scheme.color(role).argb;
-    d.colors.push_back({std::move(g),std::move(k),std::move(role),c,cat,color});
+void add(Document& d,const RoleValues& s,std::string g,std::string k,std::string role,Context c,Category cat) {
+    const auto& colors=c==Context::main?s.main:s.opposite;
+    const auto it=colors.find(role);
+    if(it==colors.end())throw engine::Unsupported("KDE mapping requires Ruby role: "+role);
+    d.colors.push_back({std::move(g),std::move(k),std::move(role),c,cat,it->second});
 }
 void validate(const Document& d) {
     if(d.effective_spec!=engine::Spec::v2021 && d.effective_spec!=engine::Spec::v2025)
@@ -55,16 +55,8 @@ void validate(const Document& d) {
     }
 }
 }
-Source acquire(engine::Config c) {
-    if(c.catalog!=engine::Catalog::ruby)throw engine::Unsupported("KDE adapter requires Catalog::ruby");
-    if(c.spec!=engine::Spec::v2021 && c.spec!=engine::Spec::v2025)
-        throw engine::Unsupported("KDE adapter R1 accepts requested 2021/2025 only; no 2026 fallback");
-    engine::Scheme main(c);auto opposite=c;opposite.dark=!c.dark;
-    return {c,std::move(main),engine::Scheme(opposite)};
-}
-Document map(const Source& s) {
-    if(s.main.effective_spec()!=s.opposite.effective_spec())throw std::invalid_argument("inconsistent opposite specification");
-    Document d{s.config,s.main.effective_spec(),{}, {}};
+Document map(const RoleValues& s) {
+    Document d{s.config,s.effective_spec,{}, {}};
     for(auto set:sets)for(bool inactive:{false,true}) {
         const std::string name=set;
         const auto context=name=="Tooltip" || name=="Complementary"?Context::opposite:Context::main;

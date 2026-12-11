@@ -2,6 +2,8 @@
 #define MONET_KDE_COLORS_H
 #include <monet/engine.h>
 #include <cstdint>
+#include <map>
+#include <span>
 #include <string>
 #include <vector>
 namespace monet::kde {
@@ -10,6 +12,14 @@ enum class Context { main, opposite };
 struct Source {
     engine::Config config;
     engine::Scheme main, opposite;
+};
+// Contract ENGINE -> OUTPUT: only named Google roles, not Engine implementation details.
+// Output requests the names listed by required_roles(). A producer resolves them
+// for the main and opposite Light/Dark contexts before calling map().
+struct RoleValues {
+    engine::Config config;
+    engine::Spec effective_spec;
+    std::map<std::string, std::uint32_t> main, opposite;
 };
 struct Entry {
     std::string group, key, role;
@@ -25,8 +35,13 @@ struct Document {
     std::vector<Setting> settings;
 };
 // No Qt/KDE dependency. Source API R1; no final ABI promise.
+// Exact Google roles consumed by the existing KDE mapping (ordered, stable).
+std::span<const std::string_view> required_roles() noexcept;
+// Compatibility bridge for current Classic callers; not part of the KDE translator.
 Source acquire(engine::Config);
-Document map(const Source&);
+RoleValues resolve(const Source&);
+Document map(const Source&); // legacy source API, delegates to map(RoleValues)
+Document map(const RoleValues&); // pure translator: no Engine::Scheme calls
 std::string serialize(const Document&);
 std::string mapping_tsv(const Document&);
 const Entry& entry(const Document&,std::string_view group,std::string_view key);
