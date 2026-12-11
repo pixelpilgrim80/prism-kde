@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(monet_kde LANGUAGES CXX)
 
-add_library(monet_wallpaper_colors STATIC src/wallpaper_colors.cpp)
+add_library(monet_wallpaper_colors STATIC src/argb.cpp src/wallpaper_colors.cpp)
 target_include_directories(monet_wallpaper_colors PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_features(monet_wallpaper_colors PUBLIC cxx_std_20)
 set_target_properties(monet_wallpaper_colors PROPERTIES CXX_EXTENSIONS OFF)
@@ -280,9 +280,14 @@ if(BUILD_TESTING)
     endif()
 endif()
 
-# Integration R1: one standalone archive, only include/ is public.
-set(monet_engine_sources src/engine.cpp src/role_resolver.cpp src/semantic_catalog.cpp src/catalog_helpers.cpp)
-foreach(component IN ITEMS monet_wallpaper_colors monet_quantizer monet_color_selection monet_palettes monet_dynamic_color)
+# PRISM Engine: self-contained Google roles, palettes and dynamic color only.
+# INPUT retains its existing wallpaper, quantizer and seed-selection libraries.
+# CAM16 is shared algorithmically with seed selection but must also be compiled
+# into this standalone archive for HCT/palette generation; no link to INPUT.
+set(monet_engine_sources
+    src/engine.cpp src/role_resolver.cpp src/semantic_catalog.cpp src/catalog_helpers.cpp
+    src/argb.cpp src/cam16.cpp)
+foreach(component IN ITEMS monet_palettes monet_dynamic_color)
     get_target_property(component_sources ${component} SOURCES)
     list(APPEND monet_engine_sources ${component_sources})
 endforeach()

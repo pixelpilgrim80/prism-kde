@@ -109,7 +109,6 @@ private:
 };
 } // namespace
 
-Argb::Argb(std::int64_t value) : value_(checked_bits(value)) {}
 Argb Argb::from_android_int(std::int64_t value) { return Argb(java_bits(value)); }
 Argb Argb::parse(std::string_view text)
 {
