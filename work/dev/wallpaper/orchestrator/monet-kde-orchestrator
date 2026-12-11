@@ -3,7 +3,7 @@
 import argparse,json,sys
 from pathlib import Path
 from orchestrator import Orchestrator
-from components import NativeComponents
+from components import DATA, NativeComponents
 from events import observer_events
 from storage import ROOT,digest,atomic_json
 p=argparse.ArgumentParser(description=__doc__);g=p.add_mutually_exclusive_group(required=True);g.add_argument('--events',type=Path);g.add_argument('--observer-log',type=Path)
@@ -13,7 +13,7 @@ rows=(json.loads(line) for line in source.open() if line.strip())
 if a.observer_log:
  target=None
  if a.recorded_r76_target:
-  proof=Path('/usr/share/monet-kde-wallpaper/physical-target.json');target={'size':[2560,1600],'dpr':1,'basis':'recorded_R76_measurement','proof':digest(proof),'scope':'archived target, not a current renderer observation'}
+  proof=DATA/'physical-target.json';target={'size':[2560,1600],'dpr':1,'basis':'recorded_R76_measurement','proof':digest(proof),'scope':'archived target, not a current renderer observation'}
  rows=observer_events(rows,'r75-archive-'+digest(source),target)
 o=Orchestrator(a.output,NativeComponents(a.build))
 try:

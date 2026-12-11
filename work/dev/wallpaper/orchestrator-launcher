@@ -1,4 +1,8 @@
-#!/usr/bin/python
-import runpy,sys
-sys.path.insert(0,"/usr/lib/monet-kde-wallpaper/orchestrator")
-runpy.run_path("/usr/lib/monet-kde-wallpaper/orchestrator/monet-kde-orchestrator",run_name="__main__")
+#!/usr/bin/python3 -IB
+from pathlib import Path
+import runpy
+import sys
+
+root = Path(__file__).resolve().parents[1]/'lib/monet-kde-wallpaper/orchestrator'
+sys.path.insert(0, str(root))
+runpy.run_path(str(root/'monet-kde-orchestrator'), run_name='__main__')

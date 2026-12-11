@@ -30,13 +30,13 @@ def owned_directory(path):
     if path.resolve()!=path or not stat.S_ISDIR(meta.st_mode) or meta.st_uid!=os.getuid() or meta.st_mode & 0o022:
         raise RuntimeError(f'Unsafe state or runtime directory: {path}')
 
-PRISM = Path('/usr/lib/prism-color-engine/classic/lib/libmonet_engine.a')
-PIN = '4db72135fdd32505a0824595f942e74841cefb0d82d1db3ab68d272c9eae6af0'
+PRISM = ROOT.parent/'libmonet_engine.a'
+PIN = PRISM.with_name('monet-engine.sha256').read_text().strip()
 STATIC = 'PRISM-51-RC-Classic-Light-4285F4-Trial'
 IMAGES = [Path('/usr/share/wallpapers/cachyos-wallpapers') / f'{color}Feathers.png'
           for color in ('Orange', 'Blue')]
 UNITS = ('monet-kde@0.service', 'monet-kde-static-follow.service')
-PROBE = '/usr/lib/monet-kde-theme-controller/monet-kde-session-probe'
+PROBE = str(ROOT.parent/'monet-kde-theme-controller/monet-kde-session-probe')
 RUN = None
 SERIAL = 0
 
@@ -154,19 +154,22 @@ def read_file(path, limit=64*1024*1024):
                      inode=s.st_ino,device=s.st_dev)
 
 
-def generation(image, data, dest, identity):
+def generation(image, data, dest, identity, *, replay=True):
     dest.mkdir()
     asset=dest/image.name
     write(asset,data)
     seed=json.loads(command('seed',[ROOT/'seed',asset],private=True))
     if seed['sha256']!=sha(data) or seed['used_fallback'] or not re.fullmatch(r'ff[0-9a-f]{6}',seed['seed']):
         raise RuntimeError('Invalid or fallback seed')
-    cfg=f'{int(seed["seed"],16)} 2 1'
-    roles=command('argb',[ROOT/'classic_replay'],private=True,
-                  data=f'{cfg} 0 0\n{cfg} 1 0\n'.encode())
-    write(dest/'roles.tsv',roles)
-    canonical = b'\n'.join(b' '.join(line.split()[3:]) for line in roles.splitlines())
-    write(dest/'canonical-roles.tsv',canonical)
+    argb_sha = None
+    if replay:
+        cfg=f'{int(seed["seed"],16)} 2 1'
+        roles=command('argb',[ROOT/'classic_replay'],private=True,
+                      data=f'{cfg} 0 0\n{cfg} 1 0\n'.encode())
+        write(dest/'roles.tsv',roles)
+        canonical = b'\n'.join(b' '.join(line.split()[3:]) for line in roles.splitlines())
+        write(dest/'canonical-roles.tsv',canonical)
+        argb_sha = sha(canonical)
     output=dest/'schemes'
     command('adapter',[ROOT/'monet_kde_generate','--seed',seed['seed'],
                         '--variant','tonal_spot','--spec','2025','--contrast','0','--output',output],private=True)
@@ -176,9 +179,9 @@ def generation(image, data, dest, identity):
         raise RuntimeError('Unexpected adapter schema name fields')
     write(dest/(identity+'.colors'),named)
     event(kind='ENGINE_GENERATED_MAPPED_PRIVATE',image=str(image),image_sha256=seed['sha256'],
-          seed=seed['seed'],argb_sha256=sha(canonical),scheme_sha256=sha(named),scheme=identity,
+          seed=seed['seed'],argb_sha256=argb_sha,scheme_sha256=sha(named),scheme=identity,
           adapter_sha256=sha(colors),provider_sha256=PIN,variant='tonal_spot',spec=2025,contrast=0,screen=0)
-    return named,sha(canonical),seed['seed']
+    return named,argb_sha,seed['seed']
 
 
 
@@ -252,19 +255,19 @@ def recheck_commit(path, identity, meta):
         raise RuntimeError('PRISM pin differs before commit')
 
 
-def watch_private():
+def watch_private(*, replay=True):
     path, baseline = observation(snapshot())
     if baseline['preview'] is not None:
         raise RuntimeError('Start from committed wallpaper')
     data, previous_meta = read_file(path)
-    generation(path, data, RUN/'initial', 'prism-private-initial')
+    generation(path, data, RUN/'initial', 'prism-private-initial', replay=replay)
     previous = path
     for index in (1, 2):
         expected = next(image for image in IMAGES if image != previous)
         path, observed, data, meta = await_change(
             previous, expected, baseline, previous_meta, lambda: None)
         recheck_commit(path, observed, meta)
-        generation(path, data, RUN/f'generation-{index}', f'prism-private-{index}')
+        generation(path, data, RUN/f'generation-{index}', f'prism-private-{index}', replay=replay)
         previous, previous_meta = path, meta
     event(kind='WATCHER_FINISHED', mode='SAFE_MANUAL')
 
@@ -281,6 +284,7 @@ def main():
     mode.add_argument('--revoke-export', action='store_true')
     mode.add_argument('--live', action='store_true', help='Retired: fails closed')
     mode.add_argument('--rollback', metavar='RUN', help='Retired: no removal of legacy trials')
+    parser.add_argument('--no-replay', action='store_true', help='Skip diagnostic ARGB replay; preserve seed, provider and scheme pins')
     args=parser.parse_args()
     os.umask(0o077)
     try:
@@ -305,7 +309,7 @@ def main():
         if image is not None:
             path = image.absolute()
             dest = RUN/'analysis'
-            generation(path,read_file(path)[0],dest,'analysis-private')
+            generation(path,read_file(path)[0],dest,'analysis-private', replay=not args.no_replay)
             if args.export_private is not None:
                 schemes = {mode: (dest/'schemes'/f'MonetKDE{mode.title()}.colors').read_bytes()
                            for mode in ('light', 'dark')}
@@ -313,7 +317,7 @@ def main():
         else:
             if not (os.environ.get('WAYLAND_DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS')):
                 raise RuntimeError('Private observation requires the Plasma Wayland session')
-            watch_private()
+            watch_private(replay=not args.no_replay)
     except (Exception,KeyboardInterrupt) as error:
         if RUN is not None and (RUN/'raw').is_dir():
             event(kind='STOP',reason=str(error))

@@ -10,6 +10,12 @@
 !/tests/
 /tests/*
 !/tests/prism5-development.py
+!/tests/classic-replay/
+/tests/classic-replay/*
+!/tests/classic-replay/edges.cpp
+!/tests/classic-replay/replay.cpp
+!/tests/classic-replay/inputs.txt
+!/tests/classic-replay/expected-public.txt
 
 __pycache__/
 *.pyc

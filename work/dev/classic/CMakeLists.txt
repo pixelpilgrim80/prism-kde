@@ -331,7 +331,7 @@ if(BUILD_TESTING)
 endif()
 
 # KDE adapter R1 is a separate Qt-free consumer of the public Engine API.
-option(MONET_BUILD_KDE_ADAPTER "Build the native .colors generator" ON)
+option(MONET_BUILD_KDE_ADAPTER "Build the native .colors generator" OFF)
 if(MONET_BUILD_KDE_ADAPTER)
     add_subdirectory(adapters/kde)
 endif()
@@ -339,7 +339,7 @@ endif()
 # Relocatable /usr installation via DESTDIR; never installed by configuring/building.
 include(cmake/MonetInstall.cmake)
 
-option(MONET_BUILD_WALLPAPER_ADAPTER "Build explicit image pipeline and opt-in Plasma observer" ON)
+option(MONET_BUILD_WALLPAPER_ADAPTER "Build explicit image pipeline and opt-in Plasma observer" OFF)
 if(MONET_BUILD_WALLPAPER_ADAPTER AND MONET_BUILD_KDE_ADAPTER)
     add_subdirectory(adapters/wallpaper)
 endif()

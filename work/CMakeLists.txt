@@ -2,32 +2,22 @@ cmake_minimum_required(VERSION 3.28)
 project(Prism5Development LANGUAGES CXX)
 
 include(CTest)
+# The private launchers and the Classic provider pin use this layout.
+set(CMAKE_INSTALL_LIBDIR lib)
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/scratch")
 option(PRISM_BUILD_CLASSIC "Build the Classic engine" ON)
 option(PRISM_BUILD_RMCC "Build the independent RMCC engine" ON)
 
 if(PRISM_BUILD_CLASSIC)
-    # The sealed Core CMakeLists defaults to ON even in the core-only source set.
-    # Seed the developer cache without overriding an explicit caller choice.
-    foreach(adapter IN ITEMS KDE WALLPAPER)
-        string(TOLOWER "${adapter}" adapter_dir)
-        set(adapter_option "MONET_BUILD_${adapter}_ADAPTER")
-        set(available OFF)
-        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/classic/adapters/${adapter_dir}/CMakeLists.txt")
-            set(available ON)
-        endif()
-        option(${adapter_option} "Build the ${adapter} adapter if present" "${available}")
-        if(${adapter_option} AND NOT available)
-            message(FATAL_ERROR "${adapter_option} requires classic/adapters/${adapter_dir}/CMakeLists.txt")
-        endif()
-    endforeach()
-    if(MONET_BUILD_WALLPAPER_ADAPTER AND NOT MONET_BUILD_KDE_ADAPTER)
-        message(FATAL_ERROR "The Wallpaper adapter requires the KDE adapter")
-    endif()
-
-    add_subdirectory(classic)
+    add_subdirectory(dev/classic classic)
+    # Bind the private package evidence to the exact Classic archive it contains.
+    install(CODE [[
+        file(SHA256 "$<TARGET_FILE:monet_engine>" provider_sha)
+        file(WRITE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/monet-engine.sha256" "${provider_sha}\n")
+    ]] COMPONENT core)
     if(BUILD_TESTING)
-        get_property(classic_tests DIRECTORY classic PROPERTY TESTS)
-        set_property(TEST ${classic_tests} DIRECTORY classic PROPERTY LABELS classic)
+        get_property(classic_tests DIRECTORY dev/classic PROPERTY TESTS)
+        set_property(TEST ${classic_tests} DIRECTORY dev/classic PROPERTY LABELS classic)
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
         set(replay_sources "${CMAKE_CURRENT_SOURCE_DIR}/../tests/classic-replay")
         add_executable(prism_classic_replay "${replay_sources}/replay.cpp")
@@ -45,19 +35,50 @@ if(PRISM_BUILD_CLASSIC)
 endif()
 
 if(PRISM_BUILD_RMCC)
-    add_subdirectory(material)
+    add_subdirectory(dev/material material)
     if(BUILD_TESTING)
-        set_property(TEST core DIRECTORY material PROPERTY LABELS rmcc)
+        set_property(TEST core DIRECTORY dev/material PROPERTY LABELS rmcc)
     endif()
 endif()
 
-# Optional: consume the two separately packaged native executables built in
-# bridge/ and wallpaper/ below an existing private build root with scratch/.
-set(PRISM_OFFLINE_TOOLS_DIR "" CACHE PATH "Private build root for the offline KDE candidate tests")
-if(BUILD_TESTING AND PRISM_OFFLINE_TOOLS_DIR)
-    find_package(Python3 REQUIRED COMPONENTS Interpreter)
-    add_test(NAME prism.kde_offline
-        COMMAND "${Python3_EXECUTABLE}" -IB
-            "${CMAKE_CURRENT_SOURCE_DIR}/../tests/prism5-development.py" "${PRISM_OFFLINE_TOOLS_DIR}")
-    set_tests_properties(prism.kde_offline PROPERTIES LABELS "kde-offline;receipt;authority")
+option(PRISM_BUILD_KDE "Build the integrated KDE components" ON)
+if(PRISM_BUILD_KDE)
+    if(NOT TARGET Monet::Engine)
+        message(FATAL_ERROR "The integrated KDE components require Classic")
+    endif()
+    add_subdirectory(dev/wallpaper wallpaper)
+    add_subdirectory(dev/bridge bridge)
+    add_subdirectory(dev/controller controller)
+    install(PROGRAMS dev/auto-follow/prism-kde-auto-follow DESTINATION bin)
+    install(FILES dev/auto-follow/autofollow.py DESTINATION lib/prism-kde-auto-follow)
+    install(FILES dev/auto-follow/LICENSE-STATUS.txt DESTINATION share/licenses/prism-kde-auto-follow)
+
+    if(BUILD_TESTING)
+        set(offline_environment
+            "TMPDIR=${CMAKE_BINARY_DIR}/scratch"
+            "QT_QPA_PLATFORM=offscreen"
+            "DBUS_SESSION_BUS_ADDRESS=unix:path=${CMAKE_BINARY_DIR}/no-session-bus"
+            "DBUS_SYSTEM_BUS_ADDRESS=unix:path=${CMAKE_BINARY_DIR}/no-system-bus")
+        get_property(adapter_tests DIRECTORY dev/wallpaper/upstream/adapters/kde PROPERTY TESTS)
+        get_property(controller_tests DIRECTORY dev/controller PROPERTY TESTS)
+        set_property(TEST ${adapter_tests} DIRECTORY dev/wallpaper/upstream/adapters/kde PROPERTY ENVIRONMENT "${offline_environment}")
+        if(controller_tests)
+            set_property(TEST ${controller_tests} DIRECTORY dev/controller PROPERTY ENVIRONMENT "${offline_environment}")
+        endif()
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME prism.package COMMAND "${CMAKE_CPACK_COMMAND}"
+            --config "${CMAKE_BINARY_DIR}/CPackConfig.cmake" -B "${CMAKE_BINARY_DIR}/package")
+        set_tests_properties(prism.package PROPERTIES FIXTURES_SETUP prism_package LABELS packaging ENVIRONMENT "${offline_environment}")
+        add_test(NAME prism.kde_offline COMMAND "${Python3_EXECUTABLE}" -IB
+            "${CMAKE_CURRENT_SOURCE_DIR}/../tests/prism5-development.py" "${CMAKE_BINARY_DIR}")
+        set_tests_properties(prism.kde_offline PROPERTIES FIXTURES_REQUIRED prism_package LABELS "kde-offline;receipt;authority")
+    endif()
 endif()
+
+set(CPACK_GENERATOR TGZ)
+set(CPACK_PACKAGE_NAME prism-5-development)
+set(CPACK_PACKAGE_VERSION 5.1.0-dev)
+set(CPACK_PACKAGE_CHECKSUM SHA256)
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+set(CPACK_PACKAGE_FILE_NAME prism-5-development-5.1.0-dev)
+include(CPack)

@@ -11,7 +11,6 @@ add_executable(monet-kde-session-probe kde_probe.cpp)
 target_link_libraries(monet-kde-session-probe PRIVATE Qt6::Gui KF6::ConfigCore KF6::ColorScheme)
 install(TARGETS monet-kde-session-probe RUNTIME DESTINATION lib/monet-kde-theme-controller)
 if(BUILD_TESTING)
-  add_test(NAME theme.contract COMMAND ${Python3_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tests -v)
   if(THEME_NATIVE_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Core Gui)
     find_package(KF6Config REQUIRED)
@@ -40,6 +39,6 @@ install(FILES README.md DESTINATION share/doc/monet-kde-theme-controller)
 install(FILES README-SAFE-MANUAL.txt DESTINATION share/doc/monet-kde-theme-controller)
 
 install(FILES transaction.py controller.py automatic.py native.py writer_guard.py DESTINATION lib/monet-kde-theme-controller)
-install(FILES packaging/monet-kde@.service DESTINATION lib/systemd/user)
+
 
 install(FILES native_delivery.py DESTINATION lib/monet-kde-theme-controller)

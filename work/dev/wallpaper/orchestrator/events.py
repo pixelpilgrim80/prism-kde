@@ -23,7 +23,7 @@ def normalize(event,stream='fixture'):
   if target['basis']=='laboratory_fixture' and event.get('origin',{}).get('kind')!='fixture':raise ValueError('synthetic target is only valid in fixture scope')
   if target['basis']=='recorded_R76_measurement':
    from storage import digest
-   proof=Path('/usr/share/monet-kde-wallpaper/physical-target.json')
+   proof=ROOT.parents[3]/'share/monet-kde-wallpaper/physical-target.json'
    records=json.loads(proof.read_text())
    if target['proof']!=digest(proof) or not any(r['verified_agreement'] and r['kscreen_mode_size']==size and r['qt_pixel_extent']==size and target.get('dpr',r['qt_dpr'])==r['qt_dpr'] for r in records):raise ValueError('recorded target does not match R7.6 evidence')
  result={'version':1,'kind':event['kind'],'screen_id':screen,'stream_id':str(event.get('stream_id',stream)),'sequence':sequence,'event_id':str(event.get('event_id',identity(event))),

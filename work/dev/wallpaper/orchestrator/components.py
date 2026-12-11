@@ -3,7 +3,9 @@ from pathlib import Path
 import json,os,subprocess
 from storage import digest,identity
 from storage import ROOT
-DATA=Path("/usr/share/monet-kde-wallpaper")
+PREFIX=Path(__file__).resolve().parents[3]
+DATA=PREFIX/'share/monet-kde-wallpaper'
+WORKER=PREFIX/'bin/monet-kde-wallpaper'
 class ComponentError(RuntimeError):
  def __init__(self,stage,message):super().__init__(message);self.stage=stage
 
@@ -16,19 +18,19 @@ def stat_paths(paths):
 
 class NativeComponents:
  def __init__(self,mode):
-  self.mode=mode;self.build=Path('/usr/lib/monet-kde-wallpaper');self.resolve_calls=0;self.compute_calls=0
+  self.mode=mode;self.build=PREFIX/'lib/monet-kde-wallpaper';self.resolve_calls=0;self.compute_calls=0
   iso=ROOT/'isolated'/mode
   for name in ['config','data','cache','state','runtime']:(iso/name).mkdir(parents=True,exist_ok=True)
   (iso/'runtime').chmod(0o700)
   self.env=os.environ|{'QT_QPA_PLATFORM':'offscreen','QT_QPA_PLATFORMTHEME':'generic','DBUS_SESSION_BUS_ADDRESS':'unix:path=/nonexistent-r77-bus','XDG_CONFIG_HOME':str(iso/'config'),'XDG_DATA_HOME':str(iso/'data'),'XDG_CACHE_HOME':str(iso/'cache'),'XDG_STATE_HOME':str(iso/'state'),'XDG_RUNTIME_DIR':str(iso/'runtime'),'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1','UBSAN_OPTIONS':'halt_on_error=1:print_stacktrace=1'}
   manifest=json.loads((DATA/'components.json').read_text())
   self.env['MONET_KDE_LAB_ROOT']=str(ROOT.resolve())
-  self.pipeline_version=manifest['pipeline_version']|{'worker_sha256':digest('/usr/bin/monet-kde-wallpaper')}
+  self.pipeline_version=manifest['pipeline_version']|{'worker_sha256':digest(WORKER)}
   self.versions=manifest['component_versions']|{'color_pipeline':self.pipeline_version,'resolver_binary_sha256':digest(self.build/'wallpaper-path-resolver'),'orchestrator_sha256':digest(Path(__file__).with_name('orchestrator.py'))}
   self.hanabi={r['file']:r['sha256'] for r in json.loads((DATA/'hanabi.json').read_text())}
 
  def invoke(self,name,args=(),data=None):
-  command=['/usr/bin/monet-kde-wallpaper','--lab-color-worker'] if name=='r77-color-worker' else [str(self.build/name)]
+  command=[str(WORKER),'--lab-color-worker'] if name=='r77-color-worker' else [str(self.build/name)]
   q=subprocess.run([*command,*args],input=json.dumps(data) if data is not None else None,capture_output=True,text=True,env=self.env,timeout=180)
   if any(x in q.stderr for x in ['AddressSanitizer','LeakSanitizer','runtime error:']):raise ComponentError('sanitizer',q.stderr[-3000:])
   try:value=json.loads(q.stdout)

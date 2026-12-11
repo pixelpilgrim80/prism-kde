@@ -5,22 +5,19 @@ import json
 import os
 from pathlib import Path
 import runpy
-import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from contextlib import nullcontext
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-CYCLE = Path('prism-kde-5.1.0-ciclo-unico-20261204')
-CONTROLLER = CYCLE/'sources/controller/monet-kde-theme-controller-4.0.0rc1'
-WALLPAPER = CYCLE/'sources/wallpaper/monet-kde-4.0.0rc1'
-BRIDGE = CYCLE/'sources/bridge'
-AUTO = CYCLE/'auto-follow-autostart-fix-20261204/sources'
-READER = WALLPAPER/'integration/reused/controller_contract/controller.py'
-CLASSIC_ARCHIVE = '4db72135fdd32505a0824595f942e74841cefb0d82d1db3ab68d272c9eae6af0'
+DEV = ROOT/'work/dev'
+CONTROLLER = DEV/'controller'
+IMAGE = DEV/'wallpaper/upstream/adapters/wallpaper/tests/fixtures/orange-cube.png'
+
 
 
 def load(name, path):
@@ -40,46 +37,13 @@ def json_write(path, data):
     path.chmod(0o600)
 
 
-def stage(root):
-    patch_file = ROOT/'patches/prism5-development.diff'
-    for line in patch_file.read_text().splitlines():
-        if line.startswith('--- a/'):
-            relative = Path(line[6:])
-            if relative.is_absolute() or '..' in relative.parts:
-                raise ValueError(f'Unsafe patch path: {relative}')
-            target = root/relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT/relative, target)
-    subprocess.run(['git', 'apply', str(patch_file)], cwd=root, check=True)
-    subprocess.run(['git', 'apply', '-R', '--check', str(patch_file)], cwd=root, check=True)
-    lib = root/'prefix/lib'
-    for relative, name in [(CONTROLLER, 'monet-kde-theme-controller'), (BRIDGE, 'prism-kde-wallpaper-bridge'),
-                           (AUTO, 'prism-kde-auto-follow')]:
-        package = lib/name
-        package.mkdir(parents=True)
-        for file in (root/relative).iterdir():
-            if file.is_file():
-                shutil.copyfile(file, package/file.name)
-    installed_reader = lib/'monet-kde-wallpaper/integration/reused/controller_contract/controller.py'
-    installed_reader.parent.mkdir(parents=True)
-    installed_reader.symlink_to(ROOT/READER)
-    integration = lib/'monet-kde-wallpaper/integration'
-    for name in ('consumer.py', 'contracts.py', 'support.py'):
-        (integration/name).symlink_to(ROOT/WALLPAPER/'integration'/name)
-    legacy_reader = lib/'monet-kde-wallpaper/orchestrator/controller_contract/controller.py'
-    legacy_reader.parent.mkdir(parents=True)
-    shutil.copyfile(root/WALLPAPER/'orchestrator/controller_contract/controller.py', legacy_reader)
-    (lib/'prism-kde-wallpaper-bridge/authority_location.py').write_bytes((ROOT/BRIDGE/'authority_location.py').read_bytes())
-    return lib
-
-
 class ReceiptV2(unittest.TestCase):
     def setUp(self):
         self.private = tempfile.TemporaryDirectory()
         self.addCleanup(self.private.cleanup)
         home = Path(self.private.name)
         self.output = home/'generation'
-        self.image = ROOT/WALLPAPER/'upstream/adapters/wallpaper/tests/fixtures/orange-cube.png'
+        self.image = IMAGE
         env = os.environ | {'MONET_KDE_LAB_ROOT': str(home),
                             'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/nonexistent-r77-bus'}
         result = subprocess.run([str(WALLPAPER_BIN), '--lab-color-worker', '--image', str(self.image),
@@ -144,6 +108,25 @@ class ReceiptV2(unittest.TestCase):
         path.rename(self.generation/'retained.colors')
         path.symlink_to('retained.colors')
         self.reject_all()
+
+
+class Wallpaper(unittest.TestCase):
+    def test_packaged_orchestrator_generates_without_applying(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            state = directory/'state'
+            output = state/'monet-kde/lab-orchestrator/check'
+            events = directory/'events.jsonl'
+            json_write(events, {'version': 1, 'kind': 'source', 'screen_id': 'fixture',
+                                'sequence': 1, 'uri': IMAGE.as_uri()})
+            result = subprocess.run([str(WALLPAPER_BIN.with_name('monet-kde-orchestrator')),
+                                     '--events', str(events), '--output', str(output), '--dry-run'],
+                                    env=os.environ | {'XDG_STATE_HOME': str(state)},
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertFalse(report['applied'])
+            self.assertEqual(report['metrics']['deliveries'], 1, report)
 
 
 class Authority(unittest.TestCase):
@@ -260,18 +243,19 @@ class Authority(unittest.TestCase):
 
 
 class Bridge(unittest.TestCase):
-    def test_legacy_live_is_rejected(self):
-        result = subprocess.run([sys.executable, '-B', str(BRIDGE_CLI), '--live'],
-                                capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('SAFE_MANUAL', result.stderr)
+    def test_legacy_apply_and_rollback_are_rejected(self):
+        for args in (('--live',), ('--rollback', 'offline-fixture')):
+            with self.subTest(args=args):
+                result = subprocess.run([str(BRIDGE_CLI), *args], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('SAFE_MANUAL', result.stderr)
 
     def test_manual_private_export_remains_available(self):
-        image = ROOT/WALLPAPER/'upstream/adapters/wallpaper/tests/fixtures/orange-cube.png'
+        image = IMAGE
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             data = directory/'catalog'
-            result = subprocess.run([sys.executable, '-B', str(BRIDGE_CLI),
+            result = subprocess.run([str(BRIDGE_CLI),
                                      '--export-private', str(image), '--no-replay'],
                                     env=os.environ | {'XDG_STATE_HOME': str(directory/'state'),
                                                       'XDG_DATA_HOME': str(data)},
@@ -284,11 +268,11 @@ class Bridge(unittest.TestCase):
             self.assertFalse(data.exists())
 
     def test_replay_is_optional_without_color_changes(self):
-        image = ROOT/WALLPAPER/'upstream/adapters/wallpaper/tests/fixtures/orange-cube.png'
+        image = IMAGE
         phases = []
         for option in ([], ['--no-replay']):
             with tempfile.TemporaryDirectory() as tmp:
-                result = subprocess.run([sys.executable,'-B',str(BRIDGE_CLI),'--analyze',str(image),*option],
+                result = subprocess.run([str(BRIDGE_CLI),'--analyze',str(image),*option],
                                         env=os.environ | {'XDG_STATE_HOME':tmp}, capture_output=True, text=True)
                 self.assertEqual(result.returncode,0,result.stderr)
                 path = Path(result.stdout.strip())
@@ -307,7 +291,6 @@ if __name__ == '__main__':
     build = Path(sys.argv[1]).resolve()
     if not build.is_relative_to(ROOT) or build == ROOT:
         sys.exit('Use a private build directory inside prism-5.')
-    WALLPAPER_BIN = build/'wallpaper/monet-kde-wallpaper'
     with tempfile.TemporaryDirectory(dir=build/'scratch') as tmp:
         tmp=Path(tmp)
         os.environ.update(TMPDIR=str(tmp), HOME=str(tmp), QT_QPA_PLATFORM='offscreen',
@@ -318,25 +301,31 @@ if __name__ == '__main__':
             directory.mkdir(mode=0o700)
             os.environ['XDG_RUNTIME_DIR' if name == 'RUNTIME' else f'XDG_{name}_HOME'] = str(directory)
         tempfile.tempdir = str(tmp)
-        lib=stage(tmp)
-        os.environ['MONET_KDE_PREFIX']=str(lib.parent)
-        ctrl=lib/'monet-kde-theme-controller'
-        ctl=load('controller',ctrl/'controller.py')
-        GUARD=load('writer_guard',ctrl/'writer_guard.py')
-        DELIVERY=load('native_delivery',ROOT/CONTROLLER/'native_delivery.py')
-        AUTOFOLLOW=load('autofollow',lib/'prism-kde-auto-follow/autofollow.py')
-        BRIDGE_CLI=lib/'prism-kde-wallpaper-bridge/bridge.py'
-        for name in ('seed','classic_replay','monet_kde_generate'):
-            target=build/'bridge'/name
-            if not target.is_file() or not WALLPAPER_BIN.is_file():
-                sys.exit('Build Bridge and Wallpaper in the supplied directory first.')
-            (BRIDGE_CLI.parent/name).symlink_to(target)
-        READERS=[runpy.run_path(str(ROOT/READER))['load_generation'], ctl.load_generation,
-                 runpy.run_path(str(lib/'monet-kde-wallpaper/orchestrator/controller_contract/controller.py'))['load_generation']]
+        prefix = tmp/'prefix'
+        with tarfile.open(build/'package/prism-5-development-5.1.0-dev.tar.gz') as archive:
+            archive.extractall(prefix, filter='data')
+        lib = prefix/'lib'
+        CLASSIC_ARCHIVE = (lib/'monet-engine.sha256').read_text().strip()
+        if CLASSIC_ARCHIVE != digest(lib/'libmonet_engine.a') or CLASSIC_ARCHIVE != digest(build/'classic/libmonet_engine.a'):
+            sys.exit('Packaged Classic archive differs from the current build or provider pin.')
+        if (lib/'systemd').exists() or (prefix/'etc/xdg/autostart').exists():
+            sys.exit('Development archive must not contain automatic service activation.')
+        os.environ['MONET_KDE_PREFIX'] = str(prefix)
+        WALLPAPER_BIN = prefix/'bin/monet-kde-wallpaper'
+        ctrl = lib/'monet-kde-theme-controller'
+        ctl = load('controller', ctrl/'controller.py')
+        GUARD = load('writer_guard', ctrl/'writer_guard.py')
+        DELIVERY = load('native_delivery', ctrl/'native_delivery.py')
+        AUTOFOLLOW = load('autofollow', lib/'prism-kde-auto-follow/autofollow.py')
+        BRIDGE_CLI = prefix/'bin/prism-kde-wallpaper-bridge'
+        wallpaper = lib/'monet-kde-wallpaper'
+        READERS = [runpy.run_path(str(wallpaper/'integration/reused/controller_contract/controller.py'))['load_generation'],
+                   ctl.load_generation,
+                   runpy.run_path(str(wallpaper/'orchestrator/controller_contract/controller.py'))['load_generation']]
         suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
-                                 for case in (ReceiptV2,Authority,Bridge))
-        sys.path.insert(0,str(ROOT/CONTROLLER/'tests'))
-        archived=runpy.run_path(str(ROOT/CONTROLLER/'tests/test_controller.py'))
+                                 for case in (ReceiptV2,Wallpaper,Authority,Bridge))
+        sys.path.insert(0,str(CONTROLLER/'tests'))
+        archived=runpy.run_path(str(CONTROLLER/'tests/test_controller.py'))
         for test in unittest.defaultTestLoader.loadTestsFromTestCase(archived['ControllerTests']):
             if test._testMethodName != 'test_cli_no_apply':
                 suite.addTest(test)

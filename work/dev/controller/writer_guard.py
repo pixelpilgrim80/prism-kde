@@ -117,6 +117,39 @@ def journal_write(fd, row):
     os.fsync(fd)
 
 
+def check_auto_follow_pending(state_fd):
+    try:
+        directory_fd = os.open('auto-follow', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                               dir_fd=state_fd)
+    except FileNotFoundError:
+        return
+    try:
+        info = os.fstat(directory_fd)
+        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+            raise WriterDenied("unsafe Auto Follow authority directory")
+        try:
+            fd = os.open('state.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                         dir_fd=directory_fd)
+        except FileNotFoundError:
+            return
+        with os.fdopen(fd, 'rb') as stream:
+            verify_file(stream.fileno())
+            data = stream.read(65537)
+        row = json.loads(data)
+        if (len(data) > 65536 or not isinstance(row, dict) or type(row.get('version')) is not int
+                or row['version'] != 1
+                or row.get('phase') not in ('ARMED', 'DISARMED', 'SUSPENDED', 'PENDING')):
+            raise WriterDenied("invalid Auto Follow authority state")
+        if row['phase'] == 'PENDING':
+            raise WriterDenied("Auto Follow PENDING requires reconciliation")
+    except (OSError, ValueError) as error:
+        if isinstance(error, WriterDenied):
+            raise
+        raise WriterDenied("cannot verify Auto Follow authority state") from error
+    finally:
+        os.close(directory_fd)
+
+
 @contextmanager
 def authority():
     base = state_path()
@@ -125,6 +158,7 @@ def authority():
         stack.enter_context(lock(state, 'authority.lock'))
         runtime = stack.enter_context(directory(runtime_path()))
         stack.enter_context(lock(runtime, 'prism-kde-wallpaper-bridge.lock'))
+        check_auto_follow_pending(state)
         if 'prism-kde-writer.pending' in os.listdir(runtime):
             raise WriterDenied('legacy runtime PENDING requires reconciliation')
         info = os.fstat(runtime)

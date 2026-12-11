@@ -13,3 +13,10 @@ add_executable(monet-kde-tests tests/test_core.cpp)
 target_link_libraries(monet-kde-tests PRIVATE monet_kde_core)
 enable_testing()
 add_test(NAME core COMMAND monet-kde-tests)
+
+include(GNUInstallDirs)
+install(TARGETS monet_kde_core monet-kde-lab
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}/prism-rmcc"
+    RUNTIME DESTINATION bin)
+install(DIRECTORY include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES LICENSE NOTICE DESTINATION share/licenses/prism-rmcc)

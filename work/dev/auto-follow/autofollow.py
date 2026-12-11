@@ -18,11 +18,12 @@ from urllib.parse import unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'monet-kde-theme-controller'))
 import writer_guard as common
 
-OBSERVER = '/usr/lib/prism-kde-wallpaper-bridge/observer'
-WORKER = '/usr/bin/monet-kde-wallpaper'
+PREFIX = Path(__file__).resolve().parents[2]
+OBSERVER = str(PREFIX/'lib/prism-kde-wallpaper-bridge/observer')
+WORKER = str(PREFIX/'bin/monet-kde-wallpaper')
 APPLY = '/usr/bin/plasma-apply-colorscheme'
-PIN = '4db72135fdd32505a0824595f942e74841cefb0d82d1db3ab68d272c9eae6af0'
-ARCHIVE = Path('/usr/lib/prism-color-engine/classic/lib/libmonet_engine.a')
+ARCHIVE = PREFIX/'lib/libmonet_engine.a'
+PIN = ARCHIVE.with_name('monet-engine.sha256').read_text().strip()
 LEGACY = ('monet-kde-static-follow.service', 'monet-kde@0.service')
 MODES = ('Light', 'Dark')
 IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.webp'}
@@ -360,52 +361,12 @@ def step(path, state, candidate):
         return
     if digest==state['digest']:
         return
-    with tempfile.TemporaryDirectory(prefix='generate-',dir=path.parent) as temp:
-        payloads=generate(image,digest,Path(temp))
     with common.authority():
         legacy_stopped()
         guarded_kde(state)
-        if fresh(state['screen'])!=candidate:
+        if fresh(state['screen']) != candidate:
             raise Unsupported('sorgente sostituita prima del commit')
-        catalog=guarded_catalog()
-        selected=state['expected']['scheme']
-        targets={}
-        for mode,payload in payloads.items():
-            first=f'PRISM-Auto-{mode}-A'
-            name=f'PRISM-Auto-{mode}-B' if selected==first else first
-            # Alternate the applied ID; the non-selected polarity retains a single slot.
-            if mode==state['mode'] and state.get('last')==first:
-                name=f'PRISM-Auto-{mode}-B'
-            label=f'PRISM Auto {mode} ({name[-1]})'.encode()
-            data,count=re.subn(rb'(?m)^Name=[^\r\n]*$',b'Name='+label,payload)
-            if count!=1 or name==selected:
-                raise Hold('Slot non sicuro o nome schema ambiguo')
-            targets[name]=data
-        target=next(name for name in targets if name.startswith(f'PRISM-Auto-{state["mode"]}-'))
-        state.update(phase='PENDING',intent={'scheme':target,'digest':digest,
-                    'files':{name:sha(data) for name,data in targets.items()}})
-        state_write(path,state)
-        for name,data in targets.items():
-            guarded_kde(state)
-            dest=catalog/(name+'.colors')
-            publish(dest,data,state['owned'].get(name))
-        guarded_kde(state)
-        if fresh(state['screen'])!=candidate:
-            raise Hold('Sorgente mutata dopo la pubblicazione, nessun apply')
-        guarded_kde(state)
-        for name,data in targets.items():
-            if current_bytes(catalog/(name+'.colors'))!=data:
-                raise Hold('File del catalogo mutato prima dell’apply')
-        # KDE offers no atomic compare-and-swap for this transition.
-        command([APPLY,target],30)
-        after=kde()
-        if after['scheme']!=target or current_bytes(catalog/(target+'.colors'))!=targets[target]:
-            raise Hold('Selezione KDE o contenuto non confermati')
-        state['owned'].update(state['intent']['files'])
-        state.update(phase='ARMED',expected=after,digest=digest,last=target)
-        state.pop('intent')
-        state_write(path,state)
-        emit('APPLIED',scheme=target,mode=state['mode'],digest=digest,source=str(image))
+        raise Hold('Apply automatico sospeso: KDE non offre un commit condizionale')
 
 
 def bus_id():

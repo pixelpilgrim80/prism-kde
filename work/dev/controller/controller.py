@@ -2,11 +2,13 @@
 """Monet theme controller R4. R3 lab commands and explicit native KDE integration."""
 import argparse
 import configparser
+from functools import lru_cache
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+from runpy import run_path
 import stat
 import subprocess
 import tempfile
@@ -109,95 +111,20 @@ def polarity(c):
         raise Invalid('ambiguous Window palette')
     return 'light' if delta > 0 else 'dark'
 
-def load_generation(directory):
-    root = Path(directory).absolute()
-    pointer = root if root.name == 'current.json' else root.parent / 'current.json'
-    current = document(read(pointer))
-    if root.name == 'current.json':
-        ident = current.get('generation', '')
-        if not re.fullmatch('[a-f0-9]{64}', ident):
-            raise Invalid('invalid manifest generation')
-        root = root.parent / ident
-    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        for part in root.parts[1:]:
-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-            os.close(fd)
-            fd = child
-        return _generation(root, current, fd)
-    finally:
-        os.close(fd)
+@lru_cache(maxsize=1)
+def _receipt_reader(prefix):
+    reader = prefix / 'lib/monet-kde-wallpaper/integration/reused/controller_contract/controller.py'
+    return run_path(str(reader))
 
-def _generation(root, current, directory_fd):
-    def local(name):
-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd)
-        try:
-            before = os.fstat(fd)
-            if not stat.S_ISREG(before.st_mode) or before.st_size > 1048576:
-                raise Invalid('unsafe generation member')
-            data = os.read(fd, 1048577)
-            after = os.fstat(fd)
-            if len(data) != before.st_size or (before.st_mtime_ns,before.st_ctime_ns) != (after.st_mtime_ns,after.st_ctime_ns):
-                raise Invalid('generation member changed during read')
-            return data
-        finally:
-            os.close(fd)
-    meta_bytes = local('metadata.json')
-    m = document(meta_bytes)
+
+def load_generation(directory):
+    prefix = Path(os.environ.get('MONET_KDE_PREFIX') or Path(__file__).resolve().parents[2])
+    reader = _receipt_reader(prefix)
     try:
-        receipt_bytes = local('receipt.json')
-        r2 = True
-    except FileNotFoundError:
-        receipt_bytes = local('controller-input.json')
-        r2 = False
-    receipt = document(receipt_bytes)
-    if receipt['version'] != (2 if r2 else 1) or receipt['metadata_sha256'] != digest(meta_bytes):
-        raise Invalid('metadata hash mismatch')
-    ident = m['generation']
-    if not re.fullmatch('[a-f0-9]{64}', ident) or receipt['generation'] != ident:
-        raise Invalid('generation identity mismatch')
-    if receipt['source_sha256'] != m['source_sha256'] or not re.fullmatch('[a-f0-9]{64}', m['source_sha256']):
-        raise Invalid('source hash mismatch')
-    if r2:
-        if not re.fullmatch(r'#[a-fA-F0-9]{8}', str(m.get('seed',''))) or m.get('requested_spec') not in (2021,2025) or m.get('effective_spec') not in (2021,2025):
-            raise Invalid('unsupported Monet metadata')
-        if m.get('variant') not in ('monochrome','neutral','tonal_spot','vibrant','expressive','fidelity','rainbow','fruit_salad'):
-            raise Invalid('unsupported Monet variant')
-        if receipt.get('complete') is not True or receipt.get('source_status') not in ('snapshot_verified', 'EXPLICIT_LOCAL', 'CONFIGURED_CANDIDATE'):
-            raise Invalid('incomplete or unsupported source status')
-        if receipt['source_status'] != m.get('source_status', 'snapshot_verified'):
-            raise Invalid('source status mismatch')
-        for key in ('seed','variant','requested_spec','effective_spec','screen','activity','containment'):
-            if receipt.get(key) != m.get(key):
-                raise Invalid('incompatible receipt metadata: ' + key)
-        for mode in ('light','dark'):
-            if receipt.get(mode + '_file') != 'MonetKDE' + mode.title() + '.colors':
-                raise Invalid('invalid receipt filename')
-        event = m.get('generation_event', {'origin':'explicit_image'})
-        if receipt.get('generation_event') != event:
-            raise Invalid('event mismatch')
-        m.setdefault('generation_event', event)
-    if not isinstance(m['generation_event']['origin'], str) or not m['generation_event']['origin']:
-        raise Invalid('event origin missing')
-    files = {}
-    for mode in ('light', 'dark'):
-        path = root / ('MonetKDE' + mode.title() + '.colors')
-        if Path(m[mode + '_path']) != path:
-            raise Invalid('external or relocated scheme path')
-        data = local(path.name)
-        if receipt[mode + '_sha256'] != digest(data):
-            raise Invalid('scheme hash mismatch')
-        c = schema(data)
-        if polarity(c) != mode:
-            raise Invalid('Light/Dark mismatch')
-        files[mode] = (path, data, c)
-    # A current publication pointer is required: age alone cannot order immutable generations.
-    comparison = dict(m)
-    if 'generation_event' not in current and comparison.get('generation_event') == {'origin':'explicit_image'}:
-        comparison.pop('generation_event', None)
-    if current != comparison:
-        raise Invalid('obsolete or conflicting publication')
-    return m, receipt, files
+        return reader['load_generation'](directory)
+    except reader['Invalid'] as error:
+        raise Invalid(str(error)) from error
+
 
 def inspect(path):
     data = read(path)
