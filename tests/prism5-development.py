@@ -290,7 +290,7 @@ class Bridge(unittest.TestCase):
 if __name__ == '__main__':
     build = Path(sys.argv[1]).resolve()
     if not build.is_relative_to(ROOT) or build == ROOT:
-        sys.exit('Use a private build directory inside prism-5.')
+        sys.exit(f'Use a private build directory inside {ROOT}.')
     with tempfile.TemporaryDirectory(dir=build/'scratch') as tmp:
         tmp=Path(tmp)
         os.environ.update(TMPDIR=str(tmp), HOME=str(tmp), QT_QPA_PLATFORM='offscreen',
