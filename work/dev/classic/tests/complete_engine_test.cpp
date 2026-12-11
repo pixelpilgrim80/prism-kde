@@ -37,7 +37,30 @@ int main(int argc,char**argv)try{
             }
         }return 0;
     }
-    if(op=="api"){
+    if(op=="single_seed"){
+        for(auto seed:{0xff4285f4u,0xff21c0cbu,0xfff1ef8au}){
+            const auto generated=e::generate_from_seed(seed);
+            check(generated.seed_argb==seed,"seed not preserved");
+            check(generated.effective_spec==e::Spec::v2025,"effective spec differs");
+            check(generated.light.size()==67 && generated.dark.size()==67,"catalog incomplete");
+            for(bool dark:{false,true}){
+                e::Scheme reference({seed,e::Variant::tonal_spot,dark,0,e::Spec::v2025,e::Catalog::ruby});
+                const auto roles=reference.roles();
+                const auto& actual=dark?generated.dark:generated.light;
+                check(actual.size()==roles.size(),"role count differs from reference");
+                for(std::size_t i=0;i<actual.size();++i){
+                    check(roles[i].status==e::RoleStatus::supported,"reference role unsupported");
+                    check(actual[i].name==roles[i].name,"role order/name changed");
+                    check(actual[i].argb==reference.color(roles[i].name).argb,"role ARGB changed");
+                }
+            }
+            const auto repeated=e::generate_from_seed(seed);
+            for(std::size_t i=0;i<generated.light.size();++i)
+                check(generated.light[i].argb==repeated.light[i].argb,"light not deterministic");
+            for(std::size_t i=0;i<generated.dark.size();++i)
+                check(generated.dark[i].argb==repeated.dark[i].argb,"dark not deterministic");
+        }
+    }else if(op=="api"){
         for(auto spec:{e::Spec::v2021,e::Spec::v2025,e::Spec::v2026}){
             e::Scheme s({0xff4285f4,e::Variant::tonal_spot,false,0,spec,e::Catalog::ruby});
             auto roles=s.roles();check(roles.size()==(spec==e::Spec::v2021?63:67),"catalog count");

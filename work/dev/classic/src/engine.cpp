@@ -52,4 +52,22 @@ Color Scheme::color(std::string_view name) const {
     const auto r=integration::catalog_role(name,data_->palettes.effective_spec);
     return {integration::resolve_argb(*r,data_->palettes),effective_spec()};
 }
+
+GeneratedRoles generate_from_seed(std::uint32_t seed_argb) {
+    GeneratedRoles output{seed_argb, Spec::v2025, {}, {}};
+    for (bool dark : {false, true}) {
+        const Scheme scheme(Config{seed_argb, Variant::tonal_spot, dark, 0.0,
+                                   Spec::v2025, Catalog::ruby});
+        if (!dark) output.effective_spec = scheme.effective_spec();
+        else if (output.effective_spec != scheme.effective_spec())
+            throw std::logic_error("Light/Dark effective specifications differ");
+        auto& destination = dark ? output.dark : output.light;
+        for (const RoleInfo& role : scheme.roles()) {
+            if (role.status != RoleStatus::supported)
+                throw Unsupported("unresolved Google role in complete snapshot");
+            destination.push_back({role.name, scheme.color(role.name).argb});
+        }
+    }
+    return output;
+}
 }

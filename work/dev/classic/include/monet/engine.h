@@ -39,5 +39,20 @@ private:
     struct Data;
     std::shared_ptr<const Data> data_;
 };
+
+// A KDE-independent snapshot for both display modes. Role names have static
+// lifetime; ARGB values are produced by Scheme without remapping or tuning.
+struct ResolvedRole { std::string_view name; std::uint32_t argb; };
+struct GeneratedRoles {
+    std::uint32_t seed_argb;
+    Spec effective_spec;
+    std::vector<ResolvedRole> light;
+    std::vector<ResolvedRole> dark;
+};
+
+// One chromatic input: the seed. Fixed v5 policy: PHONE, Tonal Spot,
+// Ruby catalog, 2025 (effective), contrast 0; Light + Dark returned together.
+// This does not change the existing Scheme(Config) API or its defaults.
+GeneratedRoles generate_from_seed(std::uint32_t seed_argb);
 }
 #endif
