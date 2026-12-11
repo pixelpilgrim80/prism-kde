@@ -1,0 +1,43 @@
+{
+  "initial_count": 1083,
+  "unchanged_initial_count": 1078,
+  "modified": {
+    "src/dynamic_two_background.h": {
+      "before": "c7537f6cd2c947104aa6e57b4333be532bffc5a7e29972545b8059d632290263",
+      "after": "f1df1927fd70106b9ad70020ab807f5a15f404fb41893701afea1838e529c9da"
+    },
+    "src/dynamic_two_background.cpp": {
+      "before": "c0ea3ff621d4f6cadb9a848ea7fbdbc02fdaba21bbb886d3da86f6a3fc036f77",
+      "after": "12c2d8314083f7d974437852a0e5d7007862fa36941d0cf51fefee740e640828"
+    },
+    "src/dynamic_tone_delta.h": {
+      "before": "41d27fd6b1649f2dcc453388c5d0ae8869efdf304749f9ab12c3407fb5311db0",
+      "after": "e3b15205e08df96a3a509353c063b78012480b74053036164e764be15ebe1231"
+    },
+    "src/dynamic_tone_delta.cpp": {
+      "before": "3e869c7d1d25c8e095ba304551f5eaf7cecf50a6fa973f103d5c19cdcf437f43",
+      "after": "2b42b372cb1bf872d72f88f6e4c8a92243ad8e963faf3a2ca1697f429da77848"
+    },
+    "CMakeLists.txt": {
+      "before": "b954188384c9cb3329a25d9ce1c4a20096c82be4142a28fb8316d30d64145c84",
+      "after": "0bd55561bf0c7fb4f78b81e8975fcd78266a406eb95245bcb7f7bf63390a3480"
+    }
+  },
+  "created_excluding_this_record": {
+    "src/role_resolver.h": "7037d8cdd21490dcd93de00e6592ed76806405274e50809ddb7e11cc22a49181",
+    "src/role_resolver.cpp": "0fda1d27bf2674f60d1ec96668f562654c42746053245f8d425ba566d4a4c963",
+    "src/engine.cpp": "ccb5ad5b4fabc95a9bbbf2a5f8a4740bc49027616ada48bc38a5b597aa36c6d0",
+    "include/monet/engine.h": "7cf6aec99eb2197092139d1efa3e6b0a84212aacb67a8a65f7c7416a958b3c17",
+    "tests/engine_test.cpp": "7c3a9f93ae15272d0429a234776adae49932f2b475e908ad61ee4fc346505d8e",
+    "tests/engine_reference.py": "12a2e2bdb6cb44e3bbeda1ecaddf67167c4da28b652369aab964d50f65091c26",
+    "tests/engine_dex.py": "81ebc332da404fb4a02cad71157d5e9bf83247436d4b836972085c2aa359adf5",
+    "tests/external-consumer/CMakeLists.txt": "e0fb02c4d41e6af46b8de60cc1e43cb32017f028b813ef4d633037cb37aa0a67",
+    "tests/external-consumer/main.cpp": "f360c729fb35a89be8d493a0330a96c52c459cb5390275c8afb641d7de3c1884",
+    "tests/fixtures/monet-integration-r1/sources.sha256": "ef1d6203599f1dd1d6d2fdffd688f3e3311d666e3fb13541ba0d22aec69e0d9c",
+    "tests/fixtures/monet-integration-r1/validation.json": "540e6f58b4349106ab686a8c30c9aea937a3fffec8653e039a85e31ebce44aa0",
+    "reports/monet-integration-build-validation-r1.md": "d2ecf9a11a0ca5fea4a2a7c81b77355e40999878b36c07f7f451e41db6292b26"
+  },
+  "deleted": [],
+  "historical_CMake_prefix_preserved": true,
+  "scope": "workspace snapshot; historical checkpoint manifests audited only in preflight"
+}

@@ -1,0 +1,3 @@
+Total: 5100
+Exact: 5100
+Different: 0

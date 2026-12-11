@@ -1,0 +1,15 @@
+/*
+!/.gitignore
+!/work/
+/work/*
+!/work/CMakeLists.txt
+!/work/dev/
+!/patches/
+/patches/*
+!/patches/prism5-development.diff
+!/tests/
+/tests/*
+!/tests/prism5-development.py
+
+__pycache__/
+*.pyc

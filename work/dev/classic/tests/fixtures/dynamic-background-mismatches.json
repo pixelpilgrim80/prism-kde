@@ -1,0 +1,1089 @@
+{
+  "decision_divergences": 0,
+  "documented_numeric_mismatches": 36,
+  "exact_trace_matches": 7783,
+  "final_tone_mismatches": 36,
+  "mismatches": {
+    "6048": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6049": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6050": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6051": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6052": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6053": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6054": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6055": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6056": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6057": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6058": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6059": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6060": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6061": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6062": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6063": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6064": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6065": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6066": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6067": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6068": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6069": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6070": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6071": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6072": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6073": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6074": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6075": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6076": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6077": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6078": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6079": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6080": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    },
+    "6081": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636198221599860227,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ]
+    },
+    "6082": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "dark_pow",
+        "dark_lab",
+        "dark_times116",
+        "dark_minus16",
+        "darker",
+        "dark_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "dark_pow",
+      "java_final_bits": 4630591779430945217,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ]
+    },
+    "6083": {
+      "all_origins_in_historical_three": true,
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "contrast_tone",
+        "tone",
+        "light_pow",
+        "light_lab",
+        "light_times116",
+        "light_minus16",
+        "lighter",
+        "light_ratio",
+        "foreground"
+      ],
+      "downstream_replay": "PASS",
+      "final_tone_changed": true,
+      "first_divergent_stage": "light_pow",
+      "java_final_bits": 4636339732407697470,
+      "pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ]
+    }
+  },
+  "records": 7819
+}

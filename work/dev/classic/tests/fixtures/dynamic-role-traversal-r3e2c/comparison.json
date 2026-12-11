@@ -1,0 +1,860 @@
+{
+  "E1_traces_sha256": "a7aabbe8fab912079c1d502a09adbd52b03116af7e0319e37f645290de3e8fd3",
+  "E1_harness_sha256": "7d3e715c5d3daabc7eab379eb936cfb0b22af24485d0a2b67d81e079d4949638",
+  "cases": [
+    {
+      "id": "leaf_repeat_0",
+      "context_spec": 2021,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 2,
+          "event": "r.pair:null",
+          "request": 2,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 1
+        }
+      ],
+      "design_return_bridges": [
+        1,
+        2
+      ],
+      "commands": "root r event:0\ncomplete 1 bridge:return-not-logged\nroot r event:2\ncomplete 2 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2021 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 2 r 0 root event:2 2021 repeat:1",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "single_0",
+      "context_spec": 2021,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2021 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2021 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "two_0",
+      "context_spec": 2021,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 10,
+          "event": "b.pair:null",
+          "request": 3,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 2
+        },
+        {
+          "event_index": 13,
+          "event": "c.pair:null",
+          "request": 4,
+          "role_symbol": "c",
+          "parent": 1,
+          "kind": "second",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "commands": "declare r b background\ndeclare r c second\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\nchild 1 b background event:10\ncomplete 3 bridge:return-not-logged\nchild 1 c second event:13\ncomplete 4 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2021 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2021 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 3 b 1 background event:10 2021 repeat:2",
+        "DESIGN_CHOICE complete 3 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 4 c 1 second event:13 2021 repeat:0",
+        "DESIGN_CHOICE complete 4 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "curve_absent_0",
+      "context_spec": 2021,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2021 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "missing_tone_0",
+      "context_spec": 2021,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "NULL_POINTER",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "a.pair:null",
+          "request": 1,
+          "role_symbol": "a",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [],
+      "commands": "root a event:0\nfail 1 observed:NULL_POINTER\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 a 0 root event:0 2021 repeat:0",
+        "DESIGN_CHOICE fail 1 observed:NULL_POINTER"
+      ]
+    },
+    {
+      "id": "leaf_repeat_1",
+      "context_spec": 2025,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 2,
+          "event": "r.pair:null",
+          "request": 2,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 1
+        }
+      ],
+      "design_return_bridges": [
+        1,
+        2
+      ],
+      "commands": "root r event:0\ncomplete 1 bridge:return-not-logged\nroot r event:2\ncomplete 2 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2025 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 2 r 0 root event:2 2025 repeat:1",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "single_1",
+      "context_spec": 2025,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2025 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2025 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "two_1",
+      "context_spec": 2025,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 10,
+          "event": "b.pair:null",
+          "request": 3,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 2
+        },
+        {
+          "event_index": 13,
+          "event": "c.pair:null",
+          "request": 4,
+          "role_symbol": "c",
+          "parent": 1,
+          "kind": "second",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "commands": "declare r b background\ndeclare r c second\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\nchild 1 b background event:10\ncomplete 3 bridge:return-not-logged\nchild 1 c second event:13\ncomplete 4 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2025 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2025 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 3 b 1 background event:10 2025 repeat:2",
+        "DESIGN_CHOICE complete 3 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 4 c 1 second event:13 2025 repeat:0",
+        "DESIGN_CHOICE complete 4 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "curve_absent_1",
+      "context_spec": 2025,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2025 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "missing_tone_1",
+      "context_spec": 2025,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "NULL_POINTER",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "a.pair:null",
+          "request": 1,
+          "role_symbol": "a",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [],
+      "commands": "root a event:0\nfail 1 observed:NULL_POINTER\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 a 0 root event:0 2025 repeat:0",
+        "DESIGN_CHOICE fail 1 observed:NULL_POINTER"
+      ]
+    },
+    {
+      "id": "leaf_repeat_2",
+      "context_spec": 2026,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 2,
+          "event": "r.pair:null",
+          "request": 2,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 1
+        }
+      ],
+      "design_return_bridges": [
+        1,
+        2
+      ],
+      "commands": "root r event:0\ncomplete 1 bridge:return-not-logged\nroot r event:2\ncomplete 2 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2026 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 2 r 0 root event:2 2026 repeat:1",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "single_2",
+      "context_spec": 2026,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2026 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2026 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "two_2",
+      "context_spec": 2026,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 5,
+          "event": "b.pair:null",
+          "request": 2,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 0
+        },
+        {
+          "event_index": 10,
+          "event": "b.pair:null",
+          "request": 3,
+          "role_symbol": "b",
+          "parent": 1,
+          "kind": "background",
+          "repeat_of": 2
+        },
+        {
+          "event_index": 13,
+          "event": "c.pair:null",
+          "request": 4,
+          "role_symbol": "c",
+          "parent": 1,
+          "kind": "second",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "commands": "declare r b background\ndeclare r c second\nroot r event:0\nchild 1 b background event:5\ncomplete 2 bridge:return-not-logged\nchild 1 b background event:10\ncomplete 3 bridge:return-not-logged\nchild 1 c second event:13\ncomplete 4 bridge:return-not-logged\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2026 repeat:0",
+        "REFERENCE_MATCH entry 2 b 1 background event:5 2026 repeat:0",
+        "DESIGN_CHOICE complete 2 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 3 b 1 background event:10 2026 repeat:2",
+        "DESIGN_CHOICE complete 3 bridge:return-not-logged",
+        "REFERENCE_MATCH entry 4 c 1 second event:13 2026 repeat:0",
+        "DESIGN_CHOICE complete 4 bridge:return-not-logged",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "curve_absent_2",
+      "context_spec": 2026,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "OK",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "r.pair:null",
+          "request": 1,
+          "role_symbol": "r",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [
+        1
+      ],
+      "commands": "declare r b background\nroot r event:0\ncomplete 1 bridge:return-not-logged\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 r 0 root event:0 2026 repeat:0",
+        "DESIGN_CHOICE complete 1 bridge:return-not-logged"
+      ]
+    },
+    {
+      "id": "missing_tone_2",
+      "context_spec": 2026,
+      "classification": "REFERENCE_MATCH",
+      "observed_status": "NULL_POINTER",
+      "observed_entries": [
+        {
+          "event_index": 0,
+          "event": "a.pair:null",
+          "request": 1,
+          "role_symbol": "a",
+          "parent": 0,
+          "kind": "root",
+          "repeat_of": 0
+        }
+      ],
+      "design_return_bridges": [],
+      "commands": "root a event:0\nfail 1 observed:NULL_POINTER\n",
+      "expected": [
+        "REFERENCE_MATCH entry 1 a 0 root event:0 2026 repeat:0",
+        "DESIGN_CHOICE fail 1 observed:NULL_POINTER"
+      ]
+    }
+  ],
+  "DESIGN_CHOICE": [
+    "session_request_ids",
+    "state_machine_and_stack_discipline",
+    "immutable_graph_snapshot",
+    "rejection_events",
+    "missing_edge_annotation",
+    "active_recurrence_annotation",
+    "unlogged_return_bridges",
+    "exception_status_to_explicit_failure"
+  ],
+  "UNVERIFIED": [
+    {
+      "id": "background_null_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "curve_null_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "second_null_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_light_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_dark_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "changing_selector_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "base_tone_alias_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "resolved_tone_alias_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_background_null_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_missing_curve_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "mutual_pair_bounded_cycle_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "self_tone_bounded_cycle_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_null_background_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_tone_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_null_pair_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_chroma_default_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_hit_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_identity_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_threshold_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_distinct_role_objects_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_chroma_multiplier_0",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "background_null_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "curve_null_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "second_null_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_light_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_dark_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "changing_selector_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "base_tone_alias_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "resolved_tone_alias_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_background_null_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_missing_curve_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "mutual_pair_bounded_cycle_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "self_tone_bounded_cycle_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_null_background_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_tone_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_null_pair_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_chroma_default_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_hit_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_identity_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_threshold_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_distinct_role_objects_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_chroma_multiplier_1",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "background_null_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "curve_null_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "second_null_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_light_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "selector_dark_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "changing_selector_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "base_tone_alias_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "resolved_tone_alias_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_background_null_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "pair_missing_curve_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "mutual_pair_bounded_cycle_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "self_tone_bounded_cycle_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "default_tone_null_background_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_tone_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_null_pair_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "version_chroma_default_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_hit_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_identity_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_cache_threshold_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_distinct_role_objects_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "argb_chroma_multiplier_2",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "original_selector26_0x1.c8p5",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "original_selector26_0x1.c800000000001p5",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "original_pair26_PHONE",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    },
+    {
+      "id": "original_pair26_WATCH",
+      "reason": "Not projected: call identities/parentage/returns not validated by this adapter"
+    }
+  ],
+  "MISMATCH": []
+}

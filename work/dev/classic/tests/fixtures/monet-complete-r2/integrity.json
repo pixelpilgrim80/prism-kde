@@ -1,0 +1,45 @@
+{
+  "initial_count": 1096,
+  "unchanged_initial_count": 1091,
+  "modified": {
+    "src/role_resolver.h": {
+      "before": "7037d8cdd21490dcd93de00e6592ed76806405274e50809ddb7e11cc22a49181",
+      "after": "3e96a018fb39dad9348f93ff954044d08b3e0fdc61fd667d674f81c265af1913"
+    },
+    "src/role_resolver.cpp": {
+      "before": "0fda1d27bf2674f60d1ec96668f562654c42746053245f8d425ba566d4a4c963",
+      "after": "28176e8f7bf58406e3ec07a340abfa8e49b045b0eb7a2b007702f1965b6baaed"
+    },
+    "src/engine.cpp": {
+      "before": "ccb5ad5b4fabc95a9bbbf2a5f8a4740bc49027616ada48bc38a5b597aa36c6d0",
+      "after": "24ae184ba2b1b0371f41c9a0cdbba59e9744af5c1392bdadf24cb25724d20bc4"
+    },
+    "include/monet/engine.h": {
+      "before": "7cf6aec99eb2197092139d1efa3e6b0a84212aacb67a8a65f7c7416a958b3c17",
+      "after": "884c2ee779ee321a3bc25e2b9095d468abfd6a28ffadaa64a272137624d4d6de"
+    },
+    "CMakeLists.txt": {
+      "before": "0bd55561bf0c7fb4f78b81e8975fcd78266a406eb95245bcb7f7bf63390a3480",
+      "after": "99a29d1dddbd738e403b0f6055072499f748501aa3887b79eb82a2368340d581"
+    }
+  },
+  "created_excluding_this_record": {
+    "src/semantic_catalog.h": "b3a27881e37e2f718270fafc22c5e8d1f9056e1a8bc3761ac96544bbde654d0c",
+    "src/catalog_helpers.h": "bbd837507464429f425b29f908410b16c3ec1b5b9a22fb669a96d8c6d0928d2c",
+    "src/catalog_helpers.cpp": "23b585cdc82f4b245874a4105081e478f60918e923e31d32411d7c09e0750125",
+    "src/semantic_catalog.cpp": "7f96086a738229813c1e6bc220ab5fcd460816c9206274717957605e75d107d7",
+    "tests/catalog_sources.py": "66392ab9fe85049efaa85eb5a99be930372643ed3d8e41ac3068e42aed88dd43",
+    "tests/generate_catalog.py": "86c89c84a27c5ab5380da260d3694a72b46b67bcbc3613563023f398675da6c6",
+    "tests/catalog_dex.py": "c5a591b6870f69843991c16243de9bf6fd36245806b42664a8e27248125bb7ae",
+    "tests/complete_reference.py": "ac4b9aa58f8191e6584cbd2d03b804215518a1aef31ba487b7747960f9a983b3",
+    "tests/complete_engine_test.cpp": "63e742e3cc56d322566211b6f2828031d76e82603b3bbd48627e7ebbd2a3cb31",
+    "tests/complete-consumer/CMakeLists.txt": "38b92b213f935aeb5880ac2f3ef31c0f88062358ceabb289d38dc77365c8c3f6",
+    "tests/complete-consumer/main.cpp": "bbd65f42fd17eaa11adf4c7ba76cb0f3f592bc61b4fe42ac470918ebd6f6e3a9",
+    "tests/fixtures/monet-complete-r2/inventory.json": "445adc10f74e95ad4bdf2cb3bf1000d49488ee92947c4fa552cf93574ddf0f6c",
+    "tests/fixtures/monet-complete-r2/sources.sha256": "ec1bc37b1c214d7950406bd1098161b165fa7cf0f6a211932c2094e21cdd0c5b",
+    "tests/fixtures/monet-complete-r2/validation.json": "bf0d4681cb614e23a4e92c7c7734e84f9aac6cd563a83197bfa9a718f125907a",
+    "reports/monet-complete-color-engine-r2.md": "252a00836c9b2cef1ab1b7d681bdc3d8d2a074b5855ef7da826856ab60e25d4e"
+  },
+  "deleted": [],
+  "scope": "R2 workspace snapshot; no repeated historical audit"
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Monet KDE wallpaper colors for Plasma screen %i
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/monet-kde-theme-controller --native-integration --observe --dry-run --allow-read-only-live --duration 0 --screen-policy blocked --output %S/monet-kde/native/instance-%i
+KillMode=control-group
+TimeoutStopSec=15
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical-session.target

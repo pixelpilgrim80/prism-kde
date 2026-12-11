@@ -1,0 +1,679 @@
+--- a/prism-kde-5.1.0-ciclo-unico-20261204/sources/wallpaper/monet-kde-4.0.0rc1/orchestrator/controller_contract/controller.py
++++ b/prism-kde-5.1.0-ciclo-unico-20261204/sources/wallpaper/monet-kde-4.0.0rc1/orchestrator/controller_contract/controller.py
+@@ -1,347 +1,6 @@
+-#!/usr/bin/env python3
+-"""Monet theme controller R4. R3 lab commands and explicit native KDE integration."""
+-import argparse
+-import configparser
+-import hashlib
+-import json
+-import os
++"""Use the receipt reader shipped by Wallpaper's integration package."""
+ from pathlib import Path
+-import re
+-import stat
+-import subprocess
+-import tempfile
++from runpy import run_path
+ 
+-class Invalid(ValueError):
+-    pass
+-
+-def digest(data):
+-    return hashlib.sha256(data).hexdigest()
+-
+-def read(path, limit=1048576):
+-    path = Path(os.path.abspath(path))
+-    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
+-    try:
+-        for part in path.parts[1:-1]:
+-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+-            os.close(fd)
+-            fd = child
+-        leaf = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+-        try:
+-            before = os.fstat(leaf)
+-            if not stat.S_ISREG(before.st_mode):
+-                raise Invalid('regular file required')
+-            data = os.read(leaf, limit + 1)
+-            after = os.fstat(leaf)
+-            if len(data) > limit or (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+-                raise Invalid('file too large or changed during read')
+-            return data
+-        finally:
+-            os.close(leaf)
+-    finally:
+-        os.close(fd)
+-
+-def document(data):
+-    def unique(pairs):
+-        result = {}
+-        for k, v in pairs:
+-            if k in result:
+-                raise Invalid('duplicate JSON key')
+-            result[k] = v
+-        return result
+-    result = json.loads(data, object_pairs_hook=unique, parse_constant=lambda x: (_ for _ in ()).throw(Invalid(x)))
+-    if not isinstance(result, dict):
+-        raise Invalid('JSON object required')
+-    return result
+-
+-def ini(data):
+-    c = configparser.ConfigParser(interpolation=None, strict=True)
+-    c.optionxform = str
+-    c.read_string(data.decode('utf-8'))
+-    if c.defaults():
+-        raise Invalid('INI defaults forbidden')
+-    return c
+-
+-SETS = 'View Window Button Selection Tooltip Complementary Header'.split()
+-ROLES = 'BackgroundNormal BackgroundAlternate ForegroundNormal ForegroundInactive ForegroundActive ForegroundLink ForegroundVisited ForegroundNegative ForegroundNeutral ForegroundPositive DecorationFocus DecorationHover'.split()
+-
+-def rgb(value):
+-    if not re.fullmatch(r'\d{1,3},\d{1,3},\d{1,3}', value):
+-        raise Invalid('RGB syntax')
+-    v = tuple(map(int, value.split(',')))
+-    if max(v) > 255:
+-        raise Invalid('RGB range')
+-    return v
+-
+-def schema(data):
+-    c = ini(data)
+-    allowed = {'General', 'KDE', 'WM', 'ColorEffects:Disabled', 'ColorEffects:Inactive'}
+-    allowed.update('Colors:' + s + suffix for s in SETS for suffix in ('', '][Inactive'))
+-    if set(c.sections()) != allowed:
+-        raise Invalid('incompatible KDE groups')
+-    for s in SETS:
+-        for suffix in ('', '][Inactive'):
+-            group = c['Colors:' + s + suffix]
+-            if set(group) != set(ROLES):
+-                raise Invalid('incompatible KDE roles')
+-            for value in group.values():
+-                rgb(value)
+-    if set(c['General']) != {'Name', 'shadeSortColumn'} or c['General']['shadeSortColumn'] != 'false':
+-        raise Invalid('unsupported scheme policy')
+-    if set(c['KDE']) != {'contrast'} or c['KDE']['contrast'] != '7':
+-        raise Invalid('unsupported contrast')
+-    if set(c['WM']) != {'activeBackground', 'activeForeground', 'inactiveBackground', 'inactiveForeground'}:
+-        raise Invalid('WM roles')
+-    for value in c['WM'].values():
+-        rgb(value)
+-    expected = {'ColorEffects:Disabled': {'ColorEffect':'0', 'ContrastAmount':'0.55', 'ContrastEffect':'1', 'Enable':'true', 'IntensityEffect':'0'}, 'ColorEffects:Inactive': {'ChangeSelectionColor':'false', 'Enable':'false'}}
+-    for key, values in expected.items():
+-        if dict(c[key]) != values:
+-            raise Invalid('unsupported effects')
+-    return c
+-
+-def polarity(c):
+-    # Contract rule: encoded RGB weighted brightness ordering, not scheme name.
+-    def brightness(key):
+-        r, g, b = rgb(c['Colors:Window'][key])
+-        return 299*r + 587*g + 114*b
+-    delta = brightness('BackgroundNormal') - brightness('ForegroundNormal')
+-    if abs(delta) < 10000:
+-        raise Invalid('ambiguous Window palette')
+-    return 'light' if delta > 0 else 'dark'
+-
+-def load_generation(directory):
+-    root = Path(directory).absolute()
+-    pointer = root if root.name == 'current.json' else root.parent / 'current.json'
+-    current = document(read(pointer))
+-    if root.name == 'current.json':
+-        ident = current.get('generation', '')
+-        if not re.fullmatch('[a-f0-9]{64}', ident):
+-            raise Invalid('invalid manifest generation')
+-        root = root.parent / ident
+-    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
+-    try:
+-        for part in root.parts[1:]:
+-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+-            os.close(fd)
+-            fd = child
+-        return _generation(root, current, fd)
+-    finally:
+-        os.close(fd)
+-
+-def _generation(root, current, directory_fd):
+-    def local(name):
+-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd)
+-        try:
+-            before = os.fstat(fd)
+-            if not stat.S_ISREG(before.st_mode) or before.st_size > 1048576:
+-                raise Invalid('unsafe generation member')
+-            data = os.read(fd, 1048577)
+-            after = os.fstat(fd)
+-            if len(data) != before.st_size or (before.st_mtime_ns,before.st_ctime_ns) != (after.st_mtime_ns,after.st_ctime_ns):
+-                raise Invalid('generation member changed during read')
+-            return data
+-        finally:
+-            os.close(fd)
+-    meta_bytes = local('metadata.json')
+-    m = document(meta_bytes)
+-    try:
+-        receipt_bytes = local('receipt.json')
+-        r2 = True
+-    except FileNotFoundError:
+-        receipt_bytes = local('controller-input.json')
+-        r2 = False
+-    receipt = document(receipt_bytes)
+-    if receipt['version'] != (2 if r2 else 1) or receipt['metadata_sha256'] != digest(meta_bytes):
+-        raise Invalid('metadata hash mismatch')
+-    ident = m['generation']
+-    if not re.fullmatch('[a-f0-9]{64}', ident) or receipt['generation'] != ident:
+-        raise Invalid('generation identity mismatch')
+-    if receipt['source_sha256'] != m['source_sha256'] or not re.fullmatch('[a-f0-9]{64}', m['source_sha256']):
+-        raise Invalid('source hash mismatch')
+-    if r2:
+-        if not re.fullmatch(r'#[a-fA-F0-9]{8}', str(m.get('seed',''))) or m.get('requested_spec') not in (2021,2025) or m.get('effective_spec') not in (2021,2025):
+-            raise Invalid('unsupported Monet metadata')
+-        if m.get('variant') not in ('monochrome','neutral','tonal_spot','vibrant','expressive','fidelity','rainbow','fruit_salad'):
+-            raise Invalid('unsupported Monet variant')
+-        if receipt.get('complete') is not True or receipt.get('source_status') not in ('snapshot_verified', 'EXPLICIT_LOCAL', 'CONFIGURED_CANDIDATE'):
+-            raise Invalid('incomplete or unsupported source status')
+-        if receipt['source_status'] != m.get('source_status', 'snapshot_verified'):
+-            raise Invalid('source status mismatch')
+-        for key in ('seed','variant','requested_spec','effective_spec','screen','activity','containment'):
+-            if receipt.get(key) != m.get(key):
+-                raise Invalid('incompatible receipt metadata: ' + key)
+-        for mode in ('light','dark'):
+-            if receipt.get(mode + '_file') != 'MonetKDE' + mode.title() + '.colors':
+-                raise Invalid('invalid receipt filename')
+-        event = m.get('generation_event', {'origin':'explicit_image'})
+-        if receipt.get('generation_event') != event:
+-            raise Invalid('event mismatch')
+-        m.setdefault('generation_event', event)
+-    if not isinstance(m['generation_event']['origin'], str) or not m['generation_event']['origin']:
+-        raise Invalid('event origin missing')
+-    files = {}
+-    for mode in ('light', 'dark'):
+-        path = root / ('MonetKDE' + mode.title() + '.colors')
+-        if Path(m[mode + '_path']) != path:
+-            raise Invalid('external or relocated scheme path')
+-        data = local(path.name)
+-        if receipt[mode + '_sha256'] != digest(data):
+-            raise Invalid('scheme hash mismatch')
+-        c = schema(data)
+-        if polarity(c) != mode:
+-            raise Invalid('Light/Dark mismatch')
+-        files[mode] = (path, data, c)
+-    # A current publication pointer is required: age alone cannot order immutable generations.
+-    comparison = dict(m)
+-    if 'generation_event' not in current and comparison.get('generation_event') == {'origin':'explicit_image'}:
+-        comparison.pop('generation_event', None)
+-    if current != comparison:
+-        raise Invalid('obsolete or conflicting publication')
+-    return m, receipt, files
+-
+-def inspect(path):
+-    data = read(path)
+-    c = ini(data)
+-    return {'path': str(Path(path).absolute()), 'sha256': digest(data),
+-            'scheme': c.get('General', 'ColorScheme', fallback=None),
+-            'mode': polarity(c), 'origin': 'explicit_kdeglobals_snapshot',
+-            'accent': c.get('General', 'AccentColor', fallback=None)}, c
+-
+-def plan(directory, state_path, mode, _loaded=None):
+-    m, receipt, files = _loaded if _loaded is not None else load_generation(directory)
+-    state, current = inspect(state_path)
+-    selected = state['mode'] if mode == 'follow-kde' else mode
+-    path, data, c = files[selected]
+-    name = 'MonetController-' + m['generation'] + '-' + selected
+-    changes = {s: dict(c[s]) for s in c.sections() if s != 'General'}
+-    changes['General'] = {'ColorScheme': name, 'ColorSchemeHash': hashlib.sha1(data).hexdigest()}
+-    result = {'version': 1, 'laboratory_only': True, 'executable': False,
+-              'generation': m['generation'], 'event': m['generation_event'],
+-              'identity': {k: m.get(k) for k in ('screen','activity','containment')},
+-              'source_sha256': m['source_sha256'], 'receipt': receipt,
+-              'current': state, 'requested_mode': mode, 'desired_mode': selected,
+-              'install': [{'source': str(files[kind][0]), 'sha256': digest(files[kind][1]),
+-                           'destination': '${XDG_DATA_HOME}/color-schemes/MonetController-' + m['generation'] + '-' + kind + '.colors',
+-                           'policy': 'private test root only; create or reuse identical bytes'} for kind in ('light','dark')],
+-              'conflicts': [], 'execution_scope': 'explicit verified private test root; no session notifications',
+-              'kconfig': {'target': '${XDG_CONFIG_HOME}/kdeglobals', 'merge': changes,
+-                          'accent_policy': 'executor rejects AccentColor and KConfig flags',
+-                          'semantics': 'controller exact palette intent; not plasma applyScheme emulation'},
+-              'notifications': [{'interface': 'org.kde.KGlobalSettings', 'path': '/KGlobalSettings',
+-                                 'signal': 'notifyChange', 'arguments': [0, 0], 'stability': 'implementation detail'}],
+-              'preconditions': ['revalidate generation/current receipt and hashes', 'compare snapshot hashes under exclusive lock',
+-                                'reject immutable KConfig keys and unmanaged overrides', 'verify pacman ownership of every destination',
+-                                'resolve effective KConfig using KF6; reject changed session/identity', 'resolve accent policy before execution'],
+-              'rollback': ['durable snapshot bytes/modes/existence and manifest before mutations',
+-                           'fsync staged files; atomic rename per file; fsync parent',
+-                           'persist journal before and after each mutation',
+-                           'restore only if current hash equals recorded transaction postimage',
+-                           'on concurrent change stop for reconciliation; never overwrite it',
+-                           'recover unfinished journal before new transaction; notify palette after restoration']}
+-    result['plan_id'] = digest(json.dumps(result, sort_keys=True).encode())
+-    return result
+-
+-def publish(output, result):
+-    # Output is an explicit laboratory root, marked once. Refuse conventional live locations.
+-    root = Path(output).absolute()
+-    home = Path.home()
+-    forbidden = [Path('/usr'), Path('/etc'), home / '.config', home / '.local/share']
+-    forbidden += [Path(os.environ[k]).absolute() for k in ('XDG_CONFIG_HOME','XDG_DATA_HOME') if os.environ.get(k)]
+-    if any(root == p or p in root.parents for p in forbidden) or any(p.is_symlink() for p in [root, *root.parents]):
+-        raise Invalid('output must be a laboratory directory')
+-    root.mkdir(parents=True, exist_ok=True)
+-    target = root / ('plan-' + result['plan_id'] + '.json')
+-    data = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+-    if target.exists():
+-        if read(target) != data:
+-            raise Invalid('output conflict')
+-        return
+-    fd, temp = tempfile.mkstemp(prefix='.plan-', dir=root)
+-    try:
+-        with os.fdopen(fd, 'wb') as f:
+-            f.write(data)
+-            f.flush()
+-            os.fsync(f.fileno())
+-        os.link(temp, target)  # create-only publication, concurrent writers cannot overwrite
+-    finally:
+-        os.unlink(temp)
+-
+-def main():
+-    p = argparse.ArgumentParser(description=__doc__)
+-    action = p.add_mutually_exclusive_group(required=True)
+-    action.add_argument('--inspect', action='store_true')
+-    action.add_argument('--plan', action='store_true')
+-    for name in ('init-test-root','execute','recover','rollback','watch','kde-inspect','kde-apply','kde-observe'):
+-        action.add_argument('--'+name, action='store_true')
+-    p.add_argument('--test-root')
+-    p.add_argument('--screen', type=int)
+-    p.add_argument('--activity')
+-    p.add_argument('--containment', type=int)
+-    p.add_argument('--interval', type=float, default=1.0)
+-    p.add_argument('--iterations', type=int, default=0, help='watch polls; zero runs until interrupted')
+-    p.add_argument('--fault', choices=['before-preparation','after-snapshot','after-one-schema','after-both-schemas','before-kconfig','after-kconfig','during-rollback'])
+-    p.add_argument('--mode', choices=['light','dark','follow-kde'], default='follow-kde')
+-    p.add_argument('--generation')
+-    p.add_argument('--output')
+-    p.add_argument('--state', help='explicit read-only kdeglobals snapshot; never auto-discovers live config')
+-    p.add_argument('--json', action='store_true')
+-    a = p.parse_args()
+-    try:
+-        if a.kde_inspect or a.kde_apply or a.kde_observe:
+-            import native
+-            if a.kde_inspect:
+-                result = native.inspect_kde()
+-            elif a.kde_apply:
+-                if not a.generation:
+-                    raise Invalid('--kde-apply requires --generation')
+-                result = native.apply_generation(a.generation, a.mode)
+-            else:
+-                if not a.output:
+-                    raise Invalid('--kde-observe requires --output')
+-                selectors = []
+-                for key in ('screen', 'activity', 'containment'):
+-                    value = getattr(a, key)
+-                    if value is not None:
+-                        if key != 'activity' and value < 0:
+-                            raise Invalid('source ID must be nonnegative')
+-                        selectors.extend(['--'+key, str(value)])
+-                result = native.observe(a.output, selectors, a.mode)
+-            print(json.dumps(result, sort_keys=True))
+-            return 0
+-        if a.watch:
+-            from automatic import watch
+-            if not a.test_root or not a.generation:
+-                raise Invalid('--watch requires --test-root and --generation current.json')
+-            result = watch(a.test_root, a.generation, a.mode, a.interval, a.iterations,
+-                           emit=lambda event: print(json.dumps(event, sort_keys=True), flush=True))
+-            print(json.dumps(result, sort_keys=True))
+-            return 0
+-        if a.init_test_root or a.execute or a.recover or a.rollback:
+-            from transaction import initialize, execute
+-            if a.init_test_root:
+-                result = {'test_root':str(initialize())}
+-            else:
+-                if not a.test_root or (a.execute and not a.generation):
+-                    raise Invalid('--test-root and generation for execute required')
+-                result = execute(a.test_root,a.generation,a.mode,'execute' if a.execute else 'recover' if a.recover else 'rollback',a.fault)
+-            print(json.dumps(result,sort_keys=True))
+-            return 0
+-        if not a.state:
+-            raise Invalid('--state required for inspect/plan')
+-        if a.plan and not a.generation:
+-            raise Invalid('--generation required')
+-        result = plan(a.generation, a.state, a.mode) if a.plan else inspect(a.state)[0]
+-        if a.output:
+-            if not a.plan:
+-                raise Invalid('--output requires --plan')
+-            publish(a.output, result)
+-        print(json.dumps(result, sort_keys=True, indent=None if a.json else 2))
+-        return 0
+-    except KeyboardInterrupt:
+-        return 130
+-    except (ValueError, OSError, KeyError, TypeError, configparser.Error, subprocess.SubprocessError) as e:
+-        print(json.dumps({'error': str(e), 'laboratory_only': not (a.kde_apply or a.kde_observe)}))
+-        return 2
+-
+-if __name__ == '__main__':
+-    raise SystemExit(main())
++_reader = Path(__file__).resolve().parents[2] / "integration/reused/controller_contract/controller.py"
++load_generation = run_path(str(_reader))["load_generation"]
+--- a/prism-kde-5.1.0-ciclo-unico-20261204/sources/controller/monet-kde-theme-controller-4.0.0rc1/controller.py
++++ b/prism-kde-5.1.0-ciclo-unico-20261204/sources/controller/monet-kde-theme-controller-4.0.0rc1/controller.py
+@@ -2,11 +2,13 @@
+ """Monet theme controller R4. R3 lab commands and explicit native KDE integration."""
+ import argparse
+ import configparser
++from functools import lru_cache
+ import hashlib
+ import json
+ import os
+ from pathlib import Path
+ import re
++from runpy import run_path
+ import stat
+ import subprocess
+ import tempfile
+@@ -109,95 +111,20 @@
+         raise Invalid('ambiguous Window palette')
+     return 'light' if delta > 0 else 'dark'
+ 
++@lru_cache(maxsize=1)
++def _receipt_reader(prefix):
++    reader = prefix / 'lib/monet-kde-wallpaper/integration/reused/controller_contract/controller.py'
++    return run_path(str(reader))
++
++
+ def load_generation(directory):
+-    root = Path(directory).absolute()
+-    pointer = root if root.name == 'current.json' else root.parent / 'current.json'
+-    current = document(read(pointer))
+-    if root.name == 'current.json':
+-        ident = current.get('generation', '')
+-        if not re.fullmatch('[a-f0-9]{64}', ident):
+-            raise Invalid('invalid manifest generation')
+-        root = root.parent / ident
+-    fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY)
+-    try:
+-        for part in root.parts[1:]:
+-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+-            os.close(fd)
+-            fd = child
+-        return _generation(root, current, fd)
+-    finally:
+-        os.close(fd)
+-
+-def _generation(root, current, directory_fd):
+-    def local(name):
+-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd)
+-        try:
+-            before = os.fstat(fd)
+-            if not stat.S_ISREG(before.st_mode) or before.st_size > 1048576:
+-                raise Invalid('unsafe generation member')
+-            data = os.read(fd, 1048577)
+-            after = os.fstat(fd)
+-            if len(data) != before.st_size or (before.st_mtime_ns,before.st_ctime_ns) != (after.st_mtime_ns,after.st_ctime_ns):
+-                raise Invalid('generation member changed during read')
+-            return data
+-        finally:
+-            os.close(fd)
+-    meta_bytes = local('metadata.json')
+-    m = document(meta_bytes)
+-    try:
+-        receipt_bytes = local('receipt.json')
+-        r2 = True
+-    except FileNotFoundError:
+-        receipt_bytes = local('controller-input.json')
+-        r2 = False
+-    receipt = document(receipt_bytes)
+-    if receipt['version'] != (2 if r2 else 1) or receipt['metadata_sha256'] != digest(meta_bytes):
+-        raise Invalid('metadata hash mismatch')
+-    ident = m['generation']
+-    if not re.fullmatch('[a-f0-9]{64}', ident) or receipt['generation'] != ident:
+-        raise Invalid('generation identity mismatch')
+-    if receipt['source_sha256'] != m['source_sha256'] or not re.fullmatch('[a-f0-9]{64}', m['source_sha256']):
+-        raise Invalid('source hash mismatch')
+-    if r2:
+-        if not re.fullmatch(r'#[a-fA-F0-9]{8}', str(m.get('seed',''))) or m.get('requested_spec') not in (2021,2025) or m.get('effective_spec') not in (2021,2025):
+-            raise Invalid('unsupported Monet metadata')
+-        if m.get('variant') not in ('monochrome','neutral','tonal_spot','vibrant','expressive','fidelity','rainbow','fruit_salad'):
+-            raise Invalid('unsupported Monet variant')
+-        if receipt.get('complete') is not True or receipt.get('source_status') not in ('snapshot_verified', 'EXPLICIT_LOCAL', 'CONFIGURED_CANDIDATE'):
+-            raise Invalid('incomplete or unsupported source status')
+-        if receipt['source_status'] != m.get('source_status', 'snapshot_verified'):
+-            raise Invalid('source status mismatch')
+-        for key in ('seed','variant','requested_spec','effective_spec','screen','activity','containment'):
+-            if receipt.get(key) != m.get(key):
+-                raise Invalid('incompatible receipt metadata: ' + key)
+-        for mode in ('light','dark'):
+-            if receipt.get(mode + '_file') != 'MonetKDE' + mode.title() + '.colors':
+-                raise Invalid('invalid receipt filename')
+-        event = m.get('generation_event', {'origin':'explicit_image'})
+-        if receipt.get('generation_event') != event:
+-            raise Invalid('event mismatch')
+-        m.setdefault('generation_event', event)
+-    if not isinstance(m['generation_event']['origin'], str) or not m['generation_event']['origin']:
+-        raise Invalid('event origin missing')
+-    files = {}
+-    for mode in ('light', 'dark'):
+-        path = root / ('MonetKDE' + mode.title() + '.colors')
+-        if Path(m[mode + '_path']) != path:
+-            raise Invalid('external or relocated scheme path')
+-        data = local(path.name)
+-        if receipt[mode + '_sha256'] != digest(data):
+-            raise Invalid('scheme hash mismatch')
+-        c = schema(data)
+-        if polarity(c) != mode:
+-            raise Invalid('Light/Dark mismatch')
+-        files[mode] = (path, data, c)
+-    # A current publication pointer is required: age alone cannot order immutable generations.
+-    comparison = dict(m)
+-    if 'generation_event' not in current and comparison.get('generation_event') == {'origin':'explicit_image'}:
+-        comparison.pop('generation_event', None)
+-    if current != comparison:
+-        raise Invalid('obsolete or conflicting publication')
+-    return m, receipt, files
++    prefix = Path(os.environ.get('MONET_KDE_PREFIX') or Path(__file__).resolve().parents[2])
++    reader = _receipt_reader(prefix)
++    try:
++        return reader['load_generation'](directory)
++    except reader['Invalid'] as error:
++        raise Invalid(str(error)) from error
++
+ 
+ def inspect(path):
+     data = read(path)
+--- a/prism-kde-5.1.0-ciclo-unico-20261204/sources/controller/monet-kde-theme-controller-4.0.0rc1/writer_guard.py
++++ b/prism-kde-5.1.0-ciclo-unico-20261204/sources/controller/monet-kde-theme-controller-4.0.0rc1/writer_guard.py
+@@ -117,6 +117,39 @@
+     os.fsync(fd)
+ 
+ 
++def check_auto_follow_pending(state_fd):
++    try:
++        directory_fd = os.open('auto-follow', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
++                               dir_fd=state_fd)
++    except FileNotFoundError:
++        return
++    try:
++        info = os.fstat(directory_fd)
++        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
++            raise WriterDenied("unsafe Auto Follow authority directory")
++        try:
++            fd = os.open('state.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
++                         dir_fd=directory_fd)
++        except FileNotFoundError:
++            return
++        with os.fdopen(fd, 'rb') as stream:
++            verify_file(stream.fileno())
++            data = stream.read(65537)
++        row = json.loads(data)
++        if (len(data) > 65536 or not isinstance(row, dict) or type(row.get('version')) is not int
++                or row['version'] != 1
++                or row.get('phase') not in ('ARMED', 'DISARMED', 'SUSPENDED', 'PENDING')):
++            raise WriterDenied("invalid Auto Follow authority state")
++        if row['phase'] == 'PENDING':
++            raise WriterDenied("Auto Follow PENDING requires reconciliation")
++    except (OSError, ValueError) as error:
++        if isinstance(error, WriterDenied):
++            raise
++        raise WriterDenied("cannot verify Auto Follow authority state") from error
++    finally:
++        os.close(directory_fd)
++
++
+ @contextmanager
+ def authority():
+     base = state_path()
+@@ -125,6 +158,7 @@
+         stack.enter_context(lock(state, 'authority.lock'))
+         runtime = stack.enter_context(directory(runtime_path()))
+         stack.enter_context(lock(runtime, 'prism-kde-wallpaper-bridge.lock'))
++        check_auto_follow_pending(state)
+         if 'prism-kde-writer.pending' in os.listdir(runtime):
+             raise WriterDenied('legacy runtime PENDING requires reconciliation')
+         info = os.fstat(runtime)
+--- a/prism-kde-5.1.0-ciclo-unico-20261204/auto-follow-autostart-fix-20261204/sources/autofollow.py
++++ b/prism-kde-5.1.0-ciclo-unico-20261204/auto-follow-autostart-fix-20261204/sources/autofollow.py
+@@ -360,52 +360,12 @@
+         return
+     if digest==state['digest']:
+         return
+-    with tempfile.TemporaryDirectory(prefix='generate-',dir=path.parent) as temp:
+-        payloads=generate(image,digest,Path(temp))
+     with common.authority():
+         legacy_stopped()
+         guarded_kde(state)
+-        if fresh(state['screen'])!=candidate:
++        if fresh(state['screen']) != candidate:
+             raise Unsupported('sorgente sostituita prima del commit')
+-        catalog=guarded_catalog()
+-        selected=state['expected']['scheme']
+-        targets={}
+-        for mode,payload in payloads.items():
+-            first=f'PRISM-Auto-{mode}-A'
+-            name=f'PRISM-Auto-{mode}-B' if selected==first else first
+-            # Alternate the applied ID; the non-selected polarity retains a single slot.
+-            if mode==state['mode'] and state.get('last')==first:
+-                name=f'PRISM-Auto-{mode}-B'
+-            label=f'PRISM Auto {mode} ({name[-1]})'.encode()
+-            data,count=re.subn(rb'(?m)^Name=[^\r\n]*$',b'Name='+label,payload)
+-            if count!=1 or name==selected:
+-                raise Hold('Slot non sicuro o nome schema ambiguo')
+-            targets[name]=data
+-        target=next(name for name in targets if name.startswith(f'PRISM-Auto-{state["mode"]}-'))
+-        state.update(phase='PENDING',intent={'scheme':target,'digest':digest,
+-                    'files':{name:sha(data) for name,data in targets.items()}})
+-        state_write(path,state)
+-        for name,data in targets.items():
+-            guarded_kde(state)
+-            dest=catalog/(name+'.colors')
+-            publish(dest,data,state['owned'].get(name))
+-        guarded_kde(state)
+-        if fresh(state['screen'])!=candidate:
+-            raise Hold('Sorgente mutata dopo la pubblicazione, nessun apply')
+-        guarded_kde(state)
+-        for name,data in targets.items():
+-            if current_bytes(catalog/(name+'.colors'))!=data:
+-                raise Hold('File del catalogo mutato prima dell’apply')
+-        # KDE offers no atomic compare-and-swap for this transition.
+-        command([APPLY,target],30)
+-        after=kde()
+-        if after['scheme']!=target or current_bytes(catalog/(target+'.colors'))!=targets[target]:
+-            raise Hold('Selezione KDE o contenuto non confermati')
+-        state['owned'].update(state['intent']['files'])
+-        state.update(phase='ARMED',expected=after,digest=digest,last=target)
+-        state.pop('intent')
+-        state_write(path,state)
+-        emit('APPLIED',scheme=target,mode=state['mode'],digest=digest,source=str(image))
++        raise Hold('Apply automatico sospeso: KDE non offre un commit condizionale')
+ 
+ 
+ def bus_id():
+--- a/prism-kde-5.1.0-ciclo-unico-20261204/sources/bridge/bridge.py
++++ b/prism-kde-5.1.0-ciclo-unico-20261204/sources/bridge/bridge.py
+@@ -154,19 +154,22 @@
+                      inode=s.st_ino,device=s.st_dev)
+ 
+ 
+-def generation(image, data, dest, identity):
++def generation(image, data, dest, identity, *, replay=True):
+     dest.mkdir()
+     asset=dest/image.name
+     write(asset,data)
+     seed=json.loads(command('seed',[ROOT/'seed',asset],private=True))
+     if seed['sha256']!=sha(data) or seed['used_fallback'] or not re.fullmatch(r'ff[0-9a-f]{6}',seed['seed']):
+         raise RuntimeError('Invalid or fallback seed')
+-    cfg=f'{int(seed["seed"],16)} 2 1'
+-    roles=command('argb',[ROOT/'classic_replay'],private=True,
+-                  data=f'{cfg} 0 0\n{cfg} 1 0\n'.encode())
+-    write(dest/'roles.tsv',roles)
+-    canonical = b'\n'.join(b' '.join(line.split()[3:]) for line in roles.splitlines())
+-    write(dest/'canonical-roles.tsv',canonical)
++    argb_sha = None
++    if replay:
++        cfg=f'{int(seed["seed"],16)} 2 1'
++        roles=command('argb',[ROOT/'classic_replay'],private=True,
++                      data=f'{cfg} 0 0\n{cfg} 1 0\n'.encode())
++        write(dest/'roles.tsv',roles)
++        canonical = b'\n'.join(b' '.join(line.split()[3:]) for line in roles.splitlines())
++        write(dest/'canonical-roles.tsv',canonical)
++        argb_sha = sha(canonical)
+     output=dest/'schemes'
+     command('adapter',[ROOT/'monet_kde_generate','--seed',seed['seed'],
+                         '--variant','tonal_spot','--spec','2025','--contrast','0','--output',output],private=True)
+@@ -176,9 +179,9 @@
+         raise RuntimeError('Unexpected adapter schema name fields')
+     write(dest/(identity+'.colors'),named)
+     event(kind='ENGINE_GENERATED_MAPPED_PRIVATE',image=str(image),image_sha256=seed['sha256'],
+-          seed=seed['seed'],argb_sha256=sha(canonical),scheme_sha256=sha(named),scheme=identity,
++          seed=seed['seed'],argb_sha256=argb_sha,scheme_sha256=sha(named),scheme=identity,
+           adapter_sha256=sha(colors),provider_sha256=PIN,variant='tonal_spot',spec=2025,contrast=0,screen=0)
+-    return named,sha(canonical),seed['seed']
++    return named,argb_sha,seed['seed']
+ 
+ 
+ 
+@@ -252,19 +255,19 @@
+         raise RuntimeError('PRISM pin differs before commit')
+ 
+ 
+-def watch_private():
++def watch_private(*, replay=True):
+     path, baseline = observation(snapshot())
+     if baseline['preview'] is not None:
+         raise RuntimeError('Start from committed wallpaper')
+     data, previous_meta = read_file(path)
+-    generation(path, data, RUN/'initial', 'prism-private-initial')
++    generation(path, data, RUN/'initial', 'prism-private-initial', replay=replay)
+     previous = path
+     for index in (1, 2):
+         expected = next(image for image in IMAGES if image != previous)
+         path, observed, data, meta = await_change(
+             previous, expected, baseline, previous_meta, lambda: None)
+         recheck_commit(path, observed, meta)
+-        generation(path, data, RUN/f'generation-{index}', f'prism-private-{index}')
++        generation(path, data, RUN/f'generation-{index}', f'prism-private-{index}', replay=replay)
+         previous, previous_meta = path, meta
+     event(kind='WATCHER_FINISHED', mode='SAFE_MANUAL')
+ 
+@@ -281,6 +284,7 @@
+     mode.add_argument('--revoke-export', action='store_true')
+     mode.add_argument('--live', action='store_true', help='Retired: fails closed')
+     mode.add_argument('--rollback', metavar='RUN', help='Retired: no removal of legacy trials')
++    parser.add_argument('--no-replay', action='store_true', help='Skip diagnostic ARGB replay; preserve seed, provider and scheme pins')
+     args=parser.parse_args()
+     os.umask(0o077)
+     try:
+@@ -305,7 +309,7 @@
+         if image is not None:
+             path = image.absolute()
+             dest = RUN/'analysis'
+-            generation(path,read_file(path)[0],dest,'analysis-private')
++            generation(path,read_file(path)[0],dest,'analysis-private', replay=not args.no_replay)
+             if args.export_private is not None:
+                 schemes = {mode: (dest/'schemes'/f'MonetKDE{mode.title()}.colors').read_bytes()
+                            for mode in ('light', 'dark')}
+@@ -313,7 +317,7 @@
+         else:
+             if not (os.environ.get('WAYLAND_DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS')):
+                 raise RuntimeError('Private observation requires the Plasma Wayland session')
+-            watch_private()
++            watch_private(replay=not args.no_replay)
+     except (Exception,KeyboardInterrupt) as error:
+         if RUN is not None and (RUN/'raw').is_dir():
+             event(kind='STOP',reason=str(error))

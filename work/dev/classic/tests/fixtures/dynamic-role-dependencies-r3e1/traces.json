@@ -1,0 +1,1332 @@
+{
+  "cases": [
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.pair:null",
+        "r.tone"
+      ],
+      "id": "leaf_repeat_0",
+      "result": "4630826316843712512:4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "single_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->c",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.second->c",
+        "c.pair:null",
+        "c.tone"
+      ],
+      "id": "two_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background:null"
+      ],
+      "id": "background_null_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve:null"
+      ],
+      "id": "curve_null_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b"
+      ],
+      "id": "curve_absent_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second:null"
+      ],
+      "id": "second_null_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:light",
+        "r.curve",
+        "r.select:light",
+        "light.pair:null",
+        "light.tone",
+        "r.curve"
+      ],
+      "id": "selector_light_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:dark",
+        "r.curve",
+        "r.select:dark",
+        "dark.pair:null",
+        "dark.tone",
+        "r.curve"
+      ],
+      "id": "selector_dark_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->a",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->d",
+        "r.background->c",
+        "c.pair:null",
+        "c.tone",
+        "r.second->d",
+        "d.pair:null",
+        "d.tone"
+      ],
+      "id": "changing_selector_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:base",
+        "b.tone"
+      ],
+      "id": "base_tone_alias_0",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:resolved",
+        "b.pair:null",
+        "b.tone",
+        "b.background->c",
+        "b.curve",
+        "b.background->c",
+        "c.pair:null",
+        "c.tone",
+        "b.curve"
+      ],
+      "id": "resolved_tone_alias_0",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.tone",
+        "a.background->bg",
+        "a.curve",
+        "b.curve",
+        "bg.pair:null",
+        "bg.tone"
+      ],
+      "id": "pair_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.tone",
+        "a.background:null",
+        "a.curve",
+        "b.curve"
+      ],
+      "id": "pair_background_null_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.tone"
+      ],
+      "id": "pair_missing_curve_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.tone"
+      ],
+      "id": "mutual_pair_bounded_cycle_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone"
+      ],
+      "id": "self_tone_bounded_cycle_0",
+      "result": "",
+      "status": "HARNESS_LIMIT"
+    },
+    {
+      "events": [
+        "a.pair:null"
+      ],
+      "id": "missing_tone_0",
+      "result": "",
+      "status": "NULL_POINTER"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background->b",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "default_tone_0",
+      "result": "4634626229029306368",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background:null",
+        "r.background:null"
+      ],
+      "id": "default_tone_null_background_0",
+      "result": "4632233691727265792",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "legacy.tone"
+      ],
+      "id": "version_tone_0",
+      "result": "4621819117588971520",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "legacy.pair",
+        "r.tone"
+      ],
+      "id": "version_null_pair_0",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [],
+      "id": "version_chroma_default_0",
+      "result": "4607182418800017408",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.pair:null",
+        "r.tone",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_hit_0",
+      "result": "2148676694:2148676694",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2"
+      ],
+      "id": "argb_cache_identity_0",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:3",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:4",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:5",
+        "cache.hit_at_five:5",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_threshold_0",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample",
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample"
+      ],
+      "id": "argb_distinct_role_objects_0",
+      "result": "1:1",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample"
+      ],
+      "id": "argb_chroma_multiplier_0",
+      "result": "4279383126",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.pair:null",
+        "r.tone"
+      ],
+      "id": "leaf_repeat_1",
+      "result": "4630826316843712512:4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "single_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->c",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.second->c",
+        "c.pair:null",
+        "c.tone"
+      ],
+      "id": "two_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background:null"
+      ],
+      "id": "background_null_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve:null"
+      ],
+      "id": "curve_null_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b"
+      ],
+      "id": "curve_absent_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second:null"
+      ],
+      "id": "second_null_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:light",
+        "r.curve",
+        "r.select:light",
+        "light.pair:null",
+        "light.tone",
+        "r.curve"
+      ],
+      "id": "selector_light_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:dark",
+        "r.curve",
+        "r.select:dark",
+        "dark.pair:null",
+        "dark.tone",
+        "r.curve"
+      ],
+      "id": "selector_dark_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->a",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->d",
+        "r.background->c",
+        "c.pair:null",
+        "c.tone",
+        "r.second->d",
+        "d.pair:null",
+        "d.tone"
+      ],
+      "id": "changing_selector_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:base",
+        "b.tone"
+      ],
+      "id": "base_tone_alias_1",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:resolved",
+        "b.pair:null",
+        "b.tone",
+        "b.background->c",
+        "b.curve",
+        "b.background->c",
+        "c.pair:null",
+        "c.tone",
+        "b.curve"
+      ],
+      "id": "resolved_tone_alias_1",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone",
+        "a.background->bg",
+        "a.curve",
+        "bg.pair:null",
+        "bg.tone"
+      ],
+      "id": "pair_1",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone",
+        "a.background:null",
+        "a.curve"
+      ],
+      "id": "pair_background_null_1",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone"
+      ],
+      "id": "pair_missing_curve_1",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone"
+      ],
+      "id": "mutual_pair_bounded_cycle_1",
+      "result": "",
+      "status": "HARNESS_LIMIT"
+    },
+    {
+      "events": [
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone"
+      ],
+      "id": "self_tone_bounded_cycle_1",
+      "result": "",
+      "status": "HARNESS_LIMIT"
+    },
+    {
+      "events": [
+        "a.pair:null"
+      ],
+      "id": "missing_tone_1",
+      "result": "",
+      "status": "NULL_POINTER"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background->b",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "default_tone_1",
+      "result": "4634626229029306368",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background:null",
+        "r.background:null"
+      ],
+      "id": "default_tone_null_background_1",
+      "result": "4632233691727265792",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "override.tone"
+      ],
+      "id": "version_tone_1",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.tone"
+      ],
+      "id": "version_null_pair_1",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [],
+      "id": "version_chroma_default_1",
+      "result": "4607182418800017408",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.pair:null",
+        "r.tone",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_hit_1",
+      "result": "2148676694:2148676694",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2"
+      ],
+      "id": "argb_cache_identity_1",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:3",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:4",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:5",
+        "cache.hit_at_five:5",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_threshold_1",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample",
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample"
+      ],
+      "id": "argb_distinct_role_objects_1",
+      "result": "1:1",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "r.chromaMultiplier",
+        "hct.from"
+      ],
+      "id": "argb_chroma_multiplier_1",
+      "result": "4279383126",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.pair:null",
+        "r.tone"
+      ],
+      "id": "leaf_repeat_2",
+      "result": "4630826316843712512:4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "single_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->c",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.second->c",
+        "c.pair:null",
+        "c.tone"
+      ],
+      "id": "two_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background:null"
+      ],
+      "id": "background_null_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve:null"
+      ],
+      "id": "curve_null_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b"
+      ],
+      "id": "curve_absent_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second:null"
+      ],
+      "id": "second_null_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:light",
+        "r.curve",
+        "r.select:light",
+        "light.pair:null",
+        "light.tone",
+        "r.curve"
+      ],
+      "id": "selector_light_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.select:dark",
+        "r.curve",
+        "r.select:dark",
+        "dark.pair:null",
+        "dark.tone",
+        "r.curve"
+      ],
+      "id": "selector_dark_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.tone",
+        "r.background->a",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve",
+        "r.second->d",
+        "r.background->c",
+        "c.pair:null",
+        "c.tone",
+        "r.second->d",
+        "d.pair:null",
+        "d.tone"
+      ],
+      "id": "changing_selector_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:base",
+        "b.tone"
+      ],
+      "id": "base_tone_alias_2",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.alias:resolved",
+        "b.pair:null",
+        "b.tone",
+        "b.background->c",
+        "b.curve",
+        "b.background->c",
+        "c.pair:null",
+        "c.tone",
+        "b.curve"
+      ],
+      "id": "resolved_tone_alias_2",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone",
+        "a.background->bg",
+        "a.curve",
+        "bg.pair:null",
+        "bg.tone"
+      ],
+      "id": "pair_2",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone",
+        "a.background:null",
+        "a.curve"
+      ],
+      "id": "pair_background_null_2",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair:null",
+        "b.tone"
+      ],
+      "id": "pair_missing_curve_2",
+      "result": "4635329916471083008",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone",
+        "a.pair",
+        "a.tone",
+        "b.pair",
+        "b.tone"
+      ],
+      "id": "mutual_pair_bounded_cycle_2",
+      "result": "",
+      "status": "HARNESS_LIMIT"
+    },
+    {
+      "events": [
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone",
+        "a.pair:null",
+        "a.self_tone"
+      ],
+      "id": "self_tone_bounded_cycle_2",
+      "result": "",
+      "status": "HARNESS_LIMIT"
+    },
+    {
+      "events": [
+        "a.pair:null"
+      ],
+      "id": "missing_tone_2",
+      "result": "",
+      "status": "NULL_POINTER"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background->b",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.background->b",
+        "r.curve",
+        "r.background->b",
+        "b.pair:null",
+        "b.tone",
+        "r.curve"
+      ],
+      "id": "default_tone_2",
+      "result": "4634626229029306368",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "r.background:null",
+        "r.background:null"
+      ],
+      "id": "default_tone_null_background_2",
+      "result": "4632233691727265792",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.pair:null",
+        "override.tone"
+      ],
+      "id": "version_tone_2",
+      "result": "4626322717216342016",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.tone"
+      ],
+      "id": "version_null_pair_2",
+      "result": "4630826316843712512",
+      "status": "OK"
+    },
+    {
+      "events": [],
+      "id": "version_chroma_default_2",
+      "result": "4607182418800017408",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.opacity",
+        "r.pair:null",
+        "r.tone",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_hit_2",
+      "result": "2148676694:2148676694",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2"
+      ],
+      "id": "argb_cache_identity_2",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:2",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:3",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:4",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:5",
+        "cache.hit_at_five:5",
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "palette.sample",
+        "cache.size:1"
+      ],
+      "id": "argb_cache_threshold_2",
+      "result": "done",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample",
+        "palette.property",
+        "same.pair:null",
+        "same.tone",
+        "palette.sample"
+      ],
+      "id": "argb_distinct_role_objects_2",
+      "result": "1:1",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "r.palette",
+        "r.pair:null",
+        "r.tone",
+        "r.chromaMultiplier",
+        "hct.from"
+      ],
+      "id": "argb_chroma_multiplier_2",
+      "result": "4279383126",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "factory.primaryFixed",
+        "fixed.pair:null",
+        "fixed.tone",
+        "factory.primaryFixed",
+        "selected:fixed"
+      ],
+      "id": "original_selector26_0x1.c8p5",
+      "result": "fixed",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "factory.primaryFixed",
+        "fixed.pair:null",
+        "fixed.tone",
+        "factory.primaryFixedDim",
+        "selected:dim"
+      ],
+      "id": "original_selector26_0x1.c800000000001p5",
+      "result": "dim",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "factory.primaryContainer",
+        "factory.primary",
+        "pair:container/primary"
+      ],
+      "id": "original_pair26_PHONE",
+      "result": "FARTHER:5.0",
+      "status": "OK"
+    },
+    {
+      "events": [
+        "pair:null"
+      ],
+      "id": "original_pair26_WATCH",
+      "result": "null",
+      "status": "OK"
+    }
+  ],
+  "cycle_event_budget": 24,
+  "event_budget": 160,
+  "runs": [
+    "default_1",
+    "default_2",
+    "-Xint"
+  ],
+  "runs_identical": true,
+  "scope": "original getTone/getArgb/getHct and selected callbacks, instrumented properties; HCT and catalog leaves are stubs"
+}

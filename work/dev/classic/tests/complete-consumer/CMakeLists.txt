@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(monet_complete_consumer LANGUAGES CXX)
+find_package(MonetEngine CONFIG REQUIRED)
+add_executable(complete_consumer main.cpp)
+target_link_libraries(complete_consumer PRIVATE Monet::Engine)
+set_target_properties(complete_consumer PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)

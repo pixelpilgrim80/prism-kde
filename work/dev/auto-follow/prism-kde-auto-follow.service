@@ -1,0 +1,13 @@
+[Unit]
+Description=PRISM KDE Auto Follow opt-in
+PartOf=graphical-session.target plasma-workspace-wayland.target
+After=plasma-plasmashell.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/prism-kde-auto-follow run
+UMask=0077
+NoNewPrivileges=yes
+KillMode=control-group
+TimeoutStopSec=10

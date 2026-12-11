@@ -1,0 +1,3 @@
+Experimental local package. Repository redistribution licensing has not been
+resolved. No claim of permission to redistribute the complete repository.
+KDE sources studied are referenced, not bundled in the package.

@@ -1,0 +1,5 @@
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(MonetEngine @MONET_PACKAGE_VERSION@ EXACT CONFIG)
+include("${CMAKE_CURRENT_LIST_DIR}/MonetKDETargets.cmake")
+check_required_components(MonetKDE)

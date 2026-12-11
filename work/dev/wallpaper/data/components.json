@@ -1,0 +1,18 @@
+{
+  "pipeline_version": {
+    "engine_sources_sha256": "f47886db089b1a269cdd1b8ae99a8757a45df4408921b476de946a875d0a61be",
+    "pipeline_source_sha256": "bfcfab3120177eed476c2d8cf32e9f0b630d1e92da70e07e22a108b1065a5487",
+    "package_contract": "4.0.0rc1-1"
+  },
+  "component_versions": {
+    "resolver": "R7.6-Plasma-6.8.2",
+    "orchestrator_contract": 1,
+    "pipeline_contract": "R7.7",
+    "controller_receipt": 2,
+    "native_event_bridge": 2,
+    "display_evidence": 2,
+    "controller_delivery": 1,
+    "native_controller_result": 1
+  },
+  "release": "4.0.0rc1-1"
+}

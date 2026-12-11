@@ -1,0 +1,5125 @@
+{
+  "status": "ADAPTER_PASS",
+  "preflight": {
+    "R2_checked_files": 20,
+    "unexpected": [],
+    "initial_count": 1112,
+    "versions": "qt6-base 6.12.0-3.1\nkcolorscheme 6.31.0-1.1\nkconfig 6.31.0-1.1\nkconfigwidgets 6.31.0-1.1\nplasma-workspace 6.8.2-1.1\nplasma-desktop 6.8.2-1.1\n",
+    "system_schemes": [
+      "BreezeClassic.colors",
+      "BreezeDark.colors",
+      "BreezeLight.colors",
+      "CachyOSNord.colors",
+      "CachyOSNordLightly.colors",
+      "Emerald.colors",
+      "EmeraldDark.colors",
+      "EmeraldLight.colors",
+      "EmeraldSmooth.colors",
+      "IridescentLightly.colors",
+      "IridescentLightly2.colors",
+      "IridescentLightly3.colors",
+      "KvAdapta.colors",
+      "KvAdaptaDark.colors",
+      "KvAmbiance.colors",
+      "KvAmbience.colors",
+      "KvArc.colors",
+      "KvArcDark.colors",
+      "KvBeige.colors",
+      "KvBlender.colors",
+      "KvBrown.colors",
+      "KvCurves.colors",
+      "KvCurves3d1.colors",
+      "KvCurvesLight.colors",
+      "KvCyan.colors",
+      "KvDark.colors",
+      "KvDarkRed.colors",
+      "KvFlat.colors",
+      "KvFlatLight.colors",
+      "KvFlatRed.colors",
+      "KvGnome.colors",
+      "KvGnomeAlt.colors",
+      "KvGnomeDark.colors",
+      "KvGnomish.colors",
+      "KvGray.colors",
+      "KvMojave.colors",
+      "KvMojaveLight.colors",
+      "KvMojaveMixed.colors",
+      "KvMojaveMixed1.colors",
+      "KvOxygen.colors",
+      "KvRoughGlass.colors",
+      "KvSimplicity.colors",
+      "KvSimplicityDark.colors",
+      "KvSimplicityDarkLight.colors",
+      "KvSimplicityTurquoise.colors",
+      "KvYaru.colors",
+      "Kvantum.colors",
+      "KvantumAlt.colors"
+    ],
+    "baseline_strategy": "Run 127 existing tests; defer complete_engine.java_host_end_to_end to the single final campaign as requested. R2 checkpoint baseline:126 PASS/2 FAIL on128."
+  },
+  "artifacts": {
+    "MonetKDEDark.colors": {
+      "bytes": 5494,
+      "sha256": "326a531830e243662c58b2f2fe71a5fdc7dffea5acdd3127c8c6c7ca2d88ea96"
+    },
+    "MonetKDELight.colors": {
+      "bytes": 5465,
+      "sha256": "dcc58c31e91ec7e3c9e742110580e72b597bdb29a1565add40111c3570a2e780"
+    },
+    "contrast.tsv": {
+      "bytes": 35696,
+      "sha256": "e6629277356b99b8d7ddef3b7032abf5647e2fb6f01f73a571ce3fc25d06f24c"
+    },
+    "mapping-dark.tsv": {
+      "bytes": 12841,
+      "sha256": "02f8ba67062efc9ce7e8c8995c96e103f94e72db0211b357a0017c6ad305e569"
+    },
+    "mapping-light.tsv": {
+      "bytes": 12811,
+      "sha256": "410054ab79c70f54f86b961f00a3208a149e31533a23e265599a5ce9a5a8d22f"
+    },
+    "metadata.json": {
+      "bytes": 397,
+      "sha256": "683e9736e451b975e37406b199bdb6980b761160ee9c340b212035262fd7f378"
+    }
+  },
+  "builds": {
+    "debug": {
+      "total": 143,
+      "pass": 141,
+      "fail": 2,
+      "ctest_exit": 8,
+      "seconds": 59.12,
+      "tests": [
+        {
+          "name": "wallpaper_colors.argb",
+          "seconds": 0.00134789,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.zero",
+          "seconds": 0.00120236,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.positive",
+          "seconds": 0.00138732,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.duplicates",
+          "seconds": 0.00126556,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.main_order",
+          "seconds": 0.00129265,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.limits",
+          "seconds": 0.00130419,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.hints",
+          "seconds": 0.00135085,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.serialization",
+          "seconds": 0.00126479,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.malformed",
+          "seconds": 0.00190816,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.metadata",
+          "seconds": 0.00170134,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.raster",
+          "seconds": 0.00125008,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.dimensions",
+          "seconds": 0.0118992,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.map",
+          "seconds": 0.00150989,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.random",
+          "seconds": 0.00170495,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wu",
+          "seconds": 0.00746959,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.lab",
+          "seconds": 0.00111632,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wsmeans",
+          "seconds": 0.00194663,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.integration",
+          "seconds": 0.00151454,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.determinism",
+          "seconds": 0.366701,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.fixtures",
+          "seconds": 1.24453,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.android_host_differential",
+          "seconds": 3.57322,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.cam",
+          "seconds": 0.00154326,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.main",
+          "seconds": 0.00215092,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.zero",
+          "seconds": 0.00189981,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.thresholds",
+          "seconds": 0.00142807,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.stop",
+          "seconds": 0.00136851,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.integration",
+          "seconds": 0.00172082,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.fixtures",
+          "seconds": 0.0324784,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.repeat",
+          "seconds": 0.151138,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.framework_fixture",
+          "seconds": 0.0039794,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.android_host_differential",
+          "seconds": 1.66592,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.hct",
+          "seconds": 0.00587688,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.tonal",
+          "seconds": 0.0031119,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.spec",
+          "seconds": 0.00214725,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.recipes",
+          "seconds": 0.00738183,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.temperature",
+          "seconds": 0.0084481,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.fixtures",
+          "seconds": 0.587764,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.repeat",
+          "seconds": 1.60778,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.android_host_differential",
+          "seconds": 3.14318,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.model",
+          "seconds": 0.0025212,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.limits",
+          "seconds": 0.00282082,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.unsupported",
+          "seconds": 0.00361507,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.fixtures",
+          "seconds": 0.0243306,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.java_host_differential",
+          "seconds": 3.21081,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.primitives",
+          "seconds": 0.00835331,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_contrast.limits",
+          "seconds": 0.00448033,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.unsupported",
+          "seconds": 0.00390562,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.java_host_primitives",
+          "seconds": 3.55872,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_color.curve",
+          "seconds": 0.00364496,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.role",
+          "seconds": 0.622786,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.unsupported",
+          "seconds": 0.0087579,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.android_host_differential",
+          "seconds": 4.46655,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.rules",
+          "seconds": 0.00427882,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.limits",
+          "seconds": 0.00325427,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.unsupported",
+          "seconds": 0.00416028,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.java_host_differential",
+          "seconds": 4.19621,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.fixtures",
+          "seconds": 0.600604,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.rules",
+          "seconds": 0.00518629,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.limits",
+          "seconds": 0.00535244,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.unsupported",
+          "seconds": 0.00425946,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.fixtures",
+          "seconds": 2.12964,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.java_host_differential",
+          "seconds": 5.789,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.rules",
+          "seconds": 0.00718498,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.limits",
+          "seconds": 0.00842514,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.unsupported",
+          "seconds": 0.00350824,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.fixtures",
+          "seconds": 0.983185,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.java_host_differential",
+          "seconds": 5.56763,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.same_name",
+          "seconds": 0.00300133,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.lookup",
+          "seconds": 0.00284367,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.missing",
+          "seconds": 0.0029272,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.duplicate",
+          "seconds": 0.00712569,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.contexts",
+          "seconds": 0.0086069,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.versions",
+          "seconds": 0.00577907,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.absent",
+          "seconds": 0.00363199,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.null_override",
+          "seconds": 0.00538485,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.requests",
+          "seconds": 0.00682179,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.stability",
+          "seconds": 0.00897432,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.invalid",
+          "seconds": 0.00571343,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.order",
+          "seconds": 0.00359689,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.fixtures",
+          "seconds": 0.218846,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.java_structural",
+          "seconds": 3.31174,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.empty",
+          "seconds": 0.00704536,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.leaf",
+          "seconds": 0.00422729,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.chain",
+          "seconds": 0.00309507,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.multiple",
+          "seconds": 0.00311447,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.repeated",
+          "seconds": 0.00365196,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.names",
+          "seconds": 0.00612264,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.missing",
+          "seconds": 0.00718183,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.cycle",
+          "seconds": 0.00509291,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.self",
+          "seconds": 0.00652215,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.contexts",
+          "seconds": 0.00581512,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.states",
+          "seconds": 0.00363196,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.filters",
+          "seconds": 0.00405653,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.invalid",
+          "seconds": 0.00679641,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.order",
+          "seconds": 0.00388597,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.e1_structural",
+          "seconds": 0.221918,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.empty",
+          "seconds": 0.0069617,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.root",
+          "seconds": 0.00930793,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.child",
+          "seconds": 0.0035447,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.chain",
+          "seconds": 0.00643116,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.siblings",
+          "seconds": 0.00307058,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.repeated",
+          "seconds": 0.00290866,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.names",
+          "seconds": 0.00551703,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.contexts",
+          "seconds": 0.00660515,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unrequested",
+          "seconds": 0.0134733,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.undeclared",
+          "seconds": 0.00872158,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unknown",
+          "seconds": 0.0225236,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.closed_parent",
+          "seconds": 0.00361123,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.double_complete",
+          "seconds": 0.00465773,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.failure",
+          "seconds": 0.00413757,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.self",
+          "seconds": 0.0121768,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.cycle",
+          "seconds": 0.00396345,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.untraversed_cycle",
+          "seconds": 0.00547238,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.order",
+          "seconds": 0.0034882,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.invalid",
+          "seconds": 0.00901557,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.snapshot",
+          "seconds": 0.00474693,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.e1_replay",
+          "seconds": 0.284448,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pipeline",
+          "seconds": 0.0921409,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.conditional",
+          "seconds": 0.00886363,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pair",
+          "seconds": 0.0148199,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.versions",
+          "seconds": 0.00664807,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.repeated",
+          "seconds": 0.099265,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.java_host_integration",
+          "seconds": 11.8622,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.api",
+          "seconds": 0.0120465,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.surfaces",
+          "seconds": 0.792048,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.accents",
+          "seconds": 3.2377,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.extras",
+          "seconds": 0.376612,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.java_host_end_to_end",
+          "seconds": 45.5185,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.light",
+          "seconds": 0.0459366,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.dark",
+          "seconds": 0.045367,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.determinism",
+          "seconds": 0.096244,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.syntax",
+          "seconds": 0.044957,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.mapping",
+          "seconds": 0.0741535,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.required",
+          "seconds": 0.0441355,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.limits",
+          "seconds": 0.148216,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.contrast",
+          "seconds": 0.0448628,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.states",
+          "seconds": 0.0409587,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.seeds",
+          "seconds": 0.189033,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.variants",
+          "seconds": 0.49603,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.versions",
+          "seconds": 0.165451,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.unsupported",
+          "seconds": 0.0423546,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.native",
+          "seconds": 0.158586,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.cli_audit",
+          "seconds": 0.197461,
+          "status": "PASS"
+        }
+      ],
+      "native": {
+        "Header_supported": true,
+        "disabled_max_ratio": 3.844734069417244,
+        "disabled_min_ratio": 1.995532603961346,
+        "mismatches": 0,
+        "native_comparisons": 2356,
+        "states": [
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 16.390797822614072,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 8.859441878694934,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 17.19123816595002,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 9.292090415751714,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff98989b",
+            "ratio": 2.8768360173490484,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.194054528900767,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff959cb1",
+            "ratio": 2.120255523828322,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff445e91",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffffffff",
+            "ratio": 6.450152616153688,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.412781198385684,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 10.914791764602203,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.973492542549762,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 11.339418176212932,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6c6d73",
+            "ratio": 3.743752658263479,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 5.4657236245209315,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff858da1",
+            "ratio": 2.801142099324548,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffadc6ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff102f60",
+            "ratio": 7.698369732606916,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.236691946601848,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.089669088503392,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.81890025305971,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.379408827182597,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ffa1a3a6",
+            "ratio": 2.5286199741998874,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 4.939019414523181,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9aa1b6",
+            "ratio": 1.995532603961346,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff495f8b",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "fff9f8ff",
+            "ratio": 6.042802806226322,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 15.369458192641497,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 8.411575527450324,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 16.73215736821013,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 9.157369353935229,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff66676c",
+            "ratio": 3.721597187121415,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 4.87414794672647,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f768a",
+            "ratio": 2.466660336532447,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffb6c6ee",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff304060",
+            "ratio": 6.065890316084463,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          }
+        ],
+        "tooltip_QPalette_policy": "Active tooltip in all QPalette groups; explicit KColorScheme state remains separate"
+      },
+      "java_end_to_end": {
+        "ARGB_callback_HOST_MATCH": 9,
+        "decision_divergences_in_ARGB_callback_probes": 0,
+        "catalog_branch_trace_coverage": "not exhaustive; numeric equality alone is not branch parity",
+        "DEX_surface_checks": 13824,
+        "DEX_repairs": {
+          "secondary_fidelity": {
+            "offset": 3613256,
+            "method_sha256": "d07f6a4eca019c7ab881580ad1435569c13e5fd9cf9bf0a2184641c9027eca8b",
+            "exit_pc": "0x1db -> 0x1fb"
+          },
+          "primary_2025": {
+            "offset": 3637060,
+            "method_sha256": "e6e1eb8de3d12d79e07b749b69a12089d5125d5b98b4f64c6682ea41de7f2ecf",
+            "join_pc": "0x342 -> 0x33a; v3 T98"
+          }
+        },
+        "records": 148224,
+        "HOST_MATCH": 148224,
+        "differences": [],
+        "excluded": [
+          "Content",
+          "CMF/effective 2026",
+          "WATCH",
+          "Android ART"
+        ],
+        "scope": "independent seed/palette recipes + recovered role callbacks/getTone/getHct; reconstructed host HCT inverse; not ART"
+      },
+      "cli_audit": {
+        "artifact_hashes": {
+          "Light": "dcc58c31e91ec7e3c9e742110580e72b597bdb29a1565add40111c3570a2e780",
+          "Dark": "326a531830e243662c58b2f2fe71a5fdc7dffea5acdd3127c8c6c7ca2d88ea96"
+        },
+        "RGB_entries": 344,
+        "contrast_checks": 312,
+        "determinism": "BYTE_MATCH",
+        "unsupported_cli_cases": 6
+      },
+      "adapter_archive": {
+        "bytes": 1089792,
+        "sha256": "68e38ea2bfe2b3b82982f87682945ab0156e2e7374c099ca7d036878348432c6"
+      }
+    },
+    "release": {
+      "total": 143,
+      "pass": 141,
+      "fail": 2,
+      "ctest_exit": 8,
+      "seconds": 40.8,
+      "tests": [
+        {
+          "name": "wallpaper_colors.argb",
+          "seconds": 0.00364199,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.zero",
+          "seconds": 0.00520112,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.positive",
+          "seconds": 0.00379508,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.duplicates",
+          "seconds": 0.00591021,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.main_order",
+          "seconds": 0.00695975,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.limits",
+          "seconds": 0.00451962,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.hints",
+          "seconds": 0.00697042,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.serialization",
+          "seconds": 0.00683669,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.malformed",
+          "seconds": 0.00962883,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.metadata",
+          "seconds": 0.0073317,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.raster",
+          "seconds": 0.00502471,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.dimensions",
+          "seconds": 0.00927197,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.map",
+          "seconds": 0.00330007,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.random",
+          "seconds": 0.00238486,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wu",
+          "seconds": 0.00732815,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.lab",
+          "seconds": 0.00350062,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wsmeans",
+          "seconds": 0.00433005,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.integration",
+          "seconds": 0.00565022,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.determinism",
+          "seconds": 0.0262491,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.fixtures",
+          "seconds": 0.11822,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.android_host_differential",
+          "seconds": 4.97929,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.cam",
+          "seconds": 0.00234524,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.main",
+          "seconds": 0.0069156,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.zero",
+          "seconds": 0.0055346,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.thresholds",
+          "seconds": 0.00685635,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.stop",
+          "seconds": 0.00474196,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.integration",
+          "seconds": 0.00372341,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.fixtures",
+          "seconds": 0.0145076,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.repeat",
+          "seconds": 0.0651381,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.framework_fixture",
+          "seconds": 0.0064486,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.android_host_differential",
+          "seconds": 4.39738,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.hct",
+          "seconds": 0.0072608,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.tonal",
+          "seconds": 0.00663814,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.spec",
+          "seconds": 0.00610586,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.recipes",
+          "seconds": 0.00995468,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.temperature",
+          "seconds": 0.00541679,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.fixtures",
+          "seconds": 0.305729,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.repeat",
+          "seconds": 0.806631,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.android_host_differential",
+          "seconds": 5.17271,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.model",
+          "seconds": 0.00599284,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.limits",
+          "seconds": 0.00952956,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.unsupported",
+          "seconds": 0.00520558,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.fixtures",
+          "seconds": 0.0235144,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.java_host_differential",
+          "seconds": 4.3055,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.primitives",
+          "seconds": 0.0230729,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_contrast.limits",
+          "seconds": 0.00851011,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.unsupported",
+          "seconds": 0.00645221,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.java_host_primitives",
+          "seconds": 3.42493,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_color.curve",
+          "seconds": 0.00538075,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.role",
+          "seconds": 0.24425,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.unsupported",
+          "seconds": 0.0023086,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.android_host_differential",
+          "seconds": 4.34305,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.rules",
+          "seconds": 0.00509561,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.limits",
+          "seconds": 0.00410899,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.unsupported",
+          "seconds": 0.00311223,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.java_host_differential",
+          "seconds": 4.20852,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.fixtures",
+          "seconds": 0.60329,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.rules",
+          "seconds": 0.00353703,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.limits",
+          "seconds": 0.00621852,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.unsupported",
+          "seconds": 0.0052382,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.fixtures",
+          "seconds": 1.82851,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.java_host_differential",
+          "seconds": 5.76971,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.rules",
+          "seconds": 0.0100388,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.limits",
+          "seconds": 0.00514836,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.unsupported",
+          "seconds": 0.00484733,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.fixtures",
+          "seconds": 1.00082,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.java_host_differential",
+          "seconds": 4.78944,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.same_name",
+          "seconds": 0.00315029,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.lookup",
+          "seconds": 0.00441493,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.missing",
+          "seconds": 0.00606779,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.duplicate",
+          "seconds": 0.0082657,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.contexts",
+          "seconds": 0.00602758,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.versions",
+          "seconds": 0.0121318,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.absent",
+          "seconds": 0.00440038,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.null_override",
+          "seconds": 0.0114965,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.requests",
+          "seconds": 0.0147825,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.stability",
+          "seconds": 0.00961862,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.invalid",
+          "seconds": 0.00709897,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.order",
+          "seconds": 0.00574006,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.fixtures",
+          "seconds": 0.240299,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.java_structural",
+          "seconds": 3.27197,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.empty",
+          "seconds": 0.00597453,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.leaf",
+          "seconds": 0.00657635,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.chain",
+          "seconds": 0.00819344,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.multiple",
+          "seconds": 0.00443074,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.repeated",
+          "seconds": 0.00364816,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.names",
+          "seconds": 0.00647137,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.missing",
+          "seconds": 0.00733838,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.cycle",
+          "seconds": 0.00526749,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.self",
+          "seconds": 0.00316058,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.contexts",
+          "seconds": 0.00275346,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.states",
+          "seconds": 0.00295554,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.filters",
+          "seconds": 0.0027943,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.invalid",
+          "seconds": 0.00391252,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.order",
+          "seconds": 0.00414581,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.e1_structural",
+          "seconds": 0.199157,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.empty",
+          "seconds": 0.00450394,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.root",
+          "seconds": 0.00726221,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.child",
+          "seconds": 0.00676665,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.chain",
+          "seconds": 0.00609408,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.siblings",
+          "seconds": 0.00950215,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.repeated",
+          "seconds": 0.00585104,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.names",
+          "seconds": 0.00295509,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.contexts",
+          "seconds": 0.00638868,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unrequested",
+          "seconds": 0.00864756,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.undeclared",
+          "seconds": 0.0121871,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unknown",
+          "seconds": 0.006008,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.closed_parent",
+          "seconds": 0.00890069,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.double_complete",
+          "seconds": 0.0211519,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.failure",
+          "seconds": 0.013081,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.self",
+          "seconds": 0.00800925,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.cycle",
+          "seconds": 0.0101598,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.untraversed_cycle",
+          "seconds": 0.00664352,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.order",
+          "seconds": 0.0118637,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.invalid",
+          "seconds": 0.00550908,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.snapshot",
+          "seconds": 0.00738115,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.e1_replay",
+          "seconds": 0.231067,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pipeline",
+          "seconds": 0.0522367,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.conditional",
+          "seconds": 0.00740439,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pair",
+          "seconds": 0.00757043,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.versions",
+          "seconds": 0.00851037,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.repeated",
+          "seconds": 0.0385947,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.java_host_integration",
+          "seconds": 6.89026,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.api",
+          "seconds": 0.00976541,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.surfaces",
+          "seconds": 0.223254,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.accents",
+          "seconds": 1.09273,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.extras",
+          "seconds": 0.119405,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.java_host_end_to_end",
+          "seconds": 26.9603,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.light",
+          "seconds": 0.0315325,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.dark",
+          "seconds": 0.0246088,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.determinism",
+          "seconds": 0.0460948,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.syntax",
+          "seconds": 0.0245978,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.mapping",
+          "seconds": 0.0481504,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.required",
+          "seconds": 0.0295708,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.limits",
+          "seconds": 0.112835,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.contrast",
+          "seconds": 0.031317,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.states",
+          "seconds": 0.0264057,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.seeds",
+          "seconds": 0.121181,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.variants",
+          "seconds": 0.243494,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.versions",
+          "seconds": 0.066264,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.unsupported",
+          "seconds": 0.0275883,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.native",
+          "seconds": 0.226186,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.cli_audit",
+          "seconds": 0.230226,
+          "status": "PASS"
+        }
+      ],
+      "native": {
+        "Header_supported": true,
+        "disabled_max_ratio": 3.844734069417244,
+        "disabled_min_ratio": 1.995532603961346,
+        "mismatches": 0,
+        "native_comparisons": 2356,
+        "states": [
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 16.390797822614072,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 8.859441878694934,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 17.19123816595002,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 9.292090415751714,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff98989b",
+            "ratio": 2.8768360173490484,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.194054528900767,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff959cb1",
+            "ratio": 2.120255523828322,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff445e91",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffffffff",
+            "ratio": 6.450152616153688,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.412781198385684,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 10.914791764602203,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.973492542549762,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 11.339418176212932,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6c6d73",
+            "ratio": 3.743752658263479,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 5.4657236245209315,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff858da1",
+            "ratio": 2.801142099324548,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffadc6ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff102f60",
+            "ratio": 7.698369732606916,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.236691946601848,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.089669088503392,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.81890025305971,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.379408827182597,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ffa1a3a6",
+            "ratio": 2.5286199741998874,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 4.939019414523181,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9aa1b6",
+            "ratio": 1.995532603961346,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff495f8b",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "fff9f8ff",
+            "ratio": 6.042802806226322,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 15.369458192641497,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 8.411575527450324,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 16.73215736821013,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 9.157369353935229,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff66676c",
+            "ratio": 3.721597187121415,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 4.87414794672647,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f768a",
+            "ratio": 2.466660336532447,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffb6c6ee",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff304060",
+            "ratio": 6.065890316084463,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          }
+        ],
+        "tooltip_QPalette_policy": "Active tooltip in all QPalette groups; explicit KColorScheme state remains separate"
+      },
+      "java_end_to_end": {
+        "ARGB_callback_HOST_MATCH": 9,
+        "decision_divergences_in_ARGB_callback_probes": 0,
+        "catalog_branch_trace_coverage": "not exhaustive; numeric equality alone is not branch parity",
+        "DEX_surface_checks": 13824,
+        "DEX_repairs": {
+          "secondary_fidelity": {
+            "offset": 3613256,
+            "method_sha256": "d07f6a4eca019c7ab881580ad1435569c13e5fd9cf9bf0a2184641c9027eca8b",
+            "exit_pc": "0x1db -> 0x1fb"
+          },
+          "primary_2025": {
+            "offset": 3637060,
+            "method_sha256": "e6e1eb8de3d12d79e07b749b69a12089d5125d5b98b4f64c6682ea41de7f2ecf",
+            "join_pc": "0x342 -> 0x33a; v3 T98"
+          }
+        },
+        "records": 148224,
+        "HOST_MATCH": 148224,
+        "differences": [],
+        "excluded": [
+          "Content",
+          "CMF/effective 2026",
+          "WATCH",
+          "Android ART"
+        ],
+        "scope": "independent seed/palette recipes + recovered role callbacks/getTone/getHct; reconstructed host HCT inverse; not ART"
+      },
+      "cli_audit": {
+        "artifact_hashes": {
+          "Light": "dcc58c31e91ec7e3c9e742110580e72b597bdb29a1565add40111c3570a2e780",
+          "Dark": "326a531830e243662c58b2f2fe71a5fdc7dffea5acdd3127c8c6c7ca2d88ea96"
+        },
+        "RGB_entries": 344,
+        "contrast_checks": 312,
+        "determinism": "BYTE_MATCH",
+        "unsupported_cli_cases": 6
+      },
+      "adapter_archive": {
+        "bytes": 184140,
+        "sha256": "d569837937fe75bb33975d9125ea537fc3078fd47da5e37f21dc75eb4b92dba5"
+      }
+    },
+    "sanitize": {
+      "total": 143,
+      "pass": 141,
+      "fail": 2,
+      "ctest_exit": 8,
+      "seconds": 104.84,
+      "tests": [
+        {
+          "name": "wallpaper_colors.argb",
+          "seconds": 0.00946024,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.zero",
+          "seconds": 0.0145143,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.positive",
+          "seconds": 0.00878184,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.duplicates",
+          "seconds": 0.0127489,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.main_order",
+          "seconds": 0.0128966,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.limits",
+          "seconds": 0.01089,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.hints",
+          "seconds": 0.0114084,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.serialization",
+          "seconds": 0.0112908,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.malformed",
+          "seconds": 0.0144525,
+          "status": "PASS"
+        },
+        {
+          "name": "wallpaper_colors.metadata",
+          "seconds": 0.0126234,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.raster",
+          "seconds": 0.00997266,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.dimensions",
+          "seconds": 0.0542228,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.map",
+          "seconds": 0.0121996,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.random",
+          "seconds": 0.0104824,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wu",
+          "seconds": 0.0482144,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.lab",
+          "seconds": 0.0123154,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.wsmeans",
+          "seconds": 0.0207435,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.integration",
+          "seconds": 0.00800256,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.determinism",
+          "seconds": 2.76487,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.fixtures",
+          "seconds": 8.42803,
+          "status": "PASS"
+        },
+        {
+          "name": "quantizer.android_host_differential",
+          "seconds": 13.6112,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.cam",
+          "seconds": 0.00960673,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.main",
+          "seconds": 0.0122898,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.zero",
+          "seconds": 0.00976777,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.thresholds",
+          "seconds": 0.0123355,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.stop",
+          "seconds": 0.0104386,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.integration",
+          "seconds": 0.0149043,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.fixtures",
+          "seconds": 0.259607,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.repeat",
+          "seconds": 1.27868,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.framework_fixture",
+          "seconds": 0.0411883,
+          "status": "PASS"
+        },
+        {
+          "name": "selection.android_host_differential",
+          "seconds": 5.14555,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.hct",
+          "seconds": 0.0295308,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.tonal",
+          "seconds": 0.0391687,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.spec",
+          "seconds": 0.0192053,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.recipes",
+          "seconds": 0.0602659,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.temperature",
+          "seconds": 0.0444572,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.fixtures",
+          "seconds": 2.20867,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.repeat",
+          "seconds": 6.13294,
+          "status": "PASS"
+        },
+        {
+          "name": "palettes.android_host_differential",
+          "seconds": 7.22639,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.model",
+          "seconds": 0.019373,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.limits",
+          "seconds": 0.0092081,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.unsupported",
+          "seconds": 0.0148184,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.fixtures",
+          "seconds": 0.0921528,
+          "status": "PASS"
+        },
+        {
+          "name": "tone_delta.java_host_differential",
+          "seconds": 4.1508,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.primitives",
+          "seconds": 0.0792826,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_contrast.limits",
+          "seconds": 0.0225262,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.unsupported",
+          "seconds": 0.0119935,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_contrast.java_host_primitives",
+          "seconds": 3.11129,
+          "status": "FAIL"
+        },
+        {
+          "name": "dynamic_color.curve",
+          "seconds": 0.0218235,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.role",
+          "seconds": 1.69806,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.unsupported",
+          "seconds": 0.0162764,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_color.android_host_differential",
+          "seconds": 3.7126,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.rules",
+          "seconds": 0.00765299,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.limits",
+          "seconds": 0.0110837,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.unsupported",
+          "seconds": 0.0107065,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.java_host_differential",
+          "seconds": 2.47367,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_background.fixtures",
+          "seconds": 0.604962,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.rules",
+          "seconds": 0.00988141,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.limits",
+          "seconds": 0.0117844,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.unsupported",
+          "seconds": 0.0112468,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.fixtures",
+          "seconds": 1.71343,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_two_background.java_host_differential",
+          "seconds": 3.76968,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.rules",
+          "seconds": 0.013324,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.limits",
+          "seconds": 0.0116084,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.unsupported",
+          "seconds": 0.0106228,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.fixtures",
+          "seconds": 1.00154,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_tone_delta.java_host_differential",
+          "seconds": 2.67535,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.same_name",
+          "seconds": 0.00969613,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.lookup",
+          "seconds": 0.00807666,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.missing",
+          "seconds": 0.0101248,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.duplicate",
+          "seconds": 0.0112451,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.contexts",
+          "seconds": 0.00945997,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.versions",
+          "seconds": 0.00977718,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.absent",
+          "seconds": 0.010365,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.null_override",
+          "seconds": 0.00978192,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.requests",
+          "seconds": 0.00925547,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.stability",
+          "seconds": 0.0323108,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.invalid",
+          "seconds": 0.00965699,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.order",
+          "seconds": 0.00946794,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.fixtures",
+          "seconds": 0.120601,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_identity.java_structural",
+          "seconds": 1.37468,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.empty",
+          "seconds": 0.00990674,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.leaf",
+          "seconds": 0.00992589,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.chain",
+          "seconds": 0.013794,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.multiple",
+          "seconds": 0.0124831,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.repeated",
+          "seconds": 0.0190722,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.names",
+          "seconds": 0.0103792,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.missing",
+          "seconds": 0.0163071,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.cycle",
+          "seconds": 0.0104052,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.self",
+          "seconds": 0.0101643,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.contexts",
+          "seconds": 0.0112808,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.states",
+          "seconds": 0.00886354,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.filters",
+          "seconds": 0.0112309,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.invalid",
+          "seconds": 0.0111729,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.order",
+          "seconds": 0.00958711,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_dependency.e1_structural",
+          "seconds": 0.181252,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.empty",
+          "seconds": 0.0104445,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.root",
+          "seconds": 0.0101285,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.child",
+          "seconds": 0.0102216,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.chain",
+          "seconds": 0.0115431,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.siblings",
+          "seconds": 0.0115521,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.repeated",
+          "seconds": 0.0121496,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.names",
+          "seconds": 0.0107948,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.contexts",
+          "seconds": 0.0116177,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unrequested",
+          "seconds": 0.0107502,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.undeclared",
+          "seconds": 0.00954577,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.unknown",
+          "seconds": 0.00846125,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.closed_parent",
+          "seconds": 0.00990545,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.double_complete",
+          "seconds": 0.010812,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.failure",
+          "seconds": 0.010433,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.self",
+          "seconds": 0.0113087,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.cycle",
+          "seconds": 0.0120218,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.untraversed_cycle",
+          "seconds": 0.012205,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.order",
+          "seconds": 0.0115125,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.invalid",
+          "seconds": 0.0103159,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.snapshot",
+          "seconds": 0.0102605,
+          "status": "PASS"
+        },
+        {
+          "name": "dynamic_role_traversal.e1_replay",
+          "seconds": 0.300669,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pipeline",
+          "seconds": 0.281784,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.conditional",
+          "seconds": 0.0153436,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.pair",
+          "seconds": 0.0161484,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.versions",
+          "seconds": 0.0147481,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.repeated",
+          "seconds": 0.175864,
+          "status": "PASS"
+        },
+        {
+          "name": "engine.java_host_integration",
+          "seconds": 13.0951,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.api",
+          "seconds": 0.0190729,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.surfaces",
+          "seconds": 1.278,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.accents",
+          "seconds": 5.65384,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.extras",
+          "seconds": 0.877352,
+          "status": "PASS"
+        },
+        {
+          "name": "complete_engine.java_host_end_to_end",
+          "seconds": 84.6682,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.light",
+          "seconds": 0.15178,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.dark",
+          "seconds": 0.15601,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.determinism",
+          "seconds": 0.319681,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.syntax",
+          "seconds": 0.174565,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.mapping",
+          "seconds": 0.249697,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.required",
+          "seconds": 0.178285,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.limits",
+          "seconds": 0.653667,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.contrast",
+          "seconds": 0.140342,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.states",
+          "seconds": 0.119361,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.seeds",
+          "seconds": 0.648425,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.variants",
+          "seconds": 1.60713,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.versions",
+          "seconds": 0.648744,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.unsupported",
+          "seconds": 0.126531,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.native",
+          "seconds": 0.395567,
+          "status": "PASS"
+        },
+        {
+          "name": "kde_adapter.cli_audit",
+          "seconds": 0.500431,
+          "status": "PASS"
+        }
+      ],
+      "native": {
+        "Header_supported": true,
+        "disabled_max_ratio": 3.844734069417244,
+        "disabled_min_ratio": 1.995532603961346,
+        "mismatches": 0,
+        "native_comparisons": 2356,
+        "states": [
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 16.390797822614072,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 8.859441878694934,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 17.19123816595002,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 9.292090415751714,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff98989b",
+            "ratio": 2.8768360173490484,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.194054528900767,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff959cb1",
+            "ratio": 2.120255523828322,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff445e91",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffffffff",
+            "ratio": 6.450152616153688,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff3f4759",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "fff9f9ff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff95959b",
+            "ratio": 2.839949757887463,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.412781198385684,
+            "set": "Window",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 10.914791764602203,
+            "set": "Window",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Window",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 14.973492542549762,
+            "set": "View",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 11.339418176212932,
+            "set": "View",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff0c0e13",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6c6d73",
+            "ratio": 3.743752658263479,
+            "set": "View",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Button",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 5.4657236245209315,
+            "set": "Button",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff858da1",
+            "ratio": 2.801142099324548,
+            "set": "Button",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffadc6ff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff102f60",
+            "ratio": 7.698369732606916,
+            "set": "Selection",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff3f4759",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffdbe2f9",
+            "ratio": 7.203888992462627,
+            "set": "Selection",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff111318",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f7076",
+            "ratio": 3.765062637591162,
+            "set": "Selection",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff1a1b20",
+            "ratio": 14.752464904410383,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff44474f",
+            "ratio": 7.973901380675212,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ffededf4",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff8e8f95",
+            "ratio": 2.766860351323794,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe2e2e9",
+            "ratio": 12.74651257577073,
+            "set": "Header",
+            "state": 0,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffc4c6d0",
+            "ratio": 9.65292739648359,
+            "set": "Header",
+            "state": 2,
+            "version": 2021
+          },
+          {
+            "background": "ff1e1f25",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff76777d",
+            "ratio": 3.6819214140886007,
+            "set": "Header",
+            "state": 1,
+            "version": 2021
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.236691946601848,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.089669088503392,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 12.81890025305971,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 6.379408827182597,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffffffff",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ffa1a3a6",
+            "ratio": 2.5286199741998874,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 4.939019414523181,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9aa1b6",
+            "ratio": 1.995532603961346,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff495f8b",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "fff9f8ff",
+            "ratio": 6.042802806226322,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffdbe2f9",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff4a5264",
+            "ratio": 6.061827469168122,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "fffaf9fe",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9f9fa6",
+            "ratio": 2.510775794267693,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": false,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": false,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 15.369458192641497,
+            "set": "Window",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 8.411575527450324,
+            "set": "Window",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Window",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 16.73215736821013,
+            "set": "View",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 9.157369353935229,
+            "set": "View",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff000000",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff66676c",
+            "ratio": 3.721597187121415,
+            "set": "View",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Button",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 4.87414794672647,
+            "set": "Button",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6f768a",
+            "ratio": 2.466660336532447,
+            "set": "Button",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffb6c6ee",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff304060",
+            "ratio": 6.065890316084463,
+            "set": "Selection",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff343b4d",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffb7bfd5",
+            "ratio": 6.0819779779338905,
+            "set": "Selection",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff0d0e12",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff6d6f76",
+            "ratio": 3.844734069417244,
+            "set": "Selection",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Tooltip",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Tooltip",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Tooltip",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff2f323a",
+            "ratio": 11.015307775513763,
+            "set": "Complementary",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ff5c5f68",
+            "ratio": 5.481839336449534,
+            "set": "Complementary",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ffededf6",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff9899a1",
+            "ratio": 2.4365136646347123,
+            "set": "Complementary",
+            "state": 1,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffe3e5f0",
+            "ratio": 13.897426161062716,
+            "set": "Header",
+            "state": 0,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "WCAG22_AA_normal_text",
+            "dark": true,
+            "foreground": "ffa8abb5",
+            "ratio": 7.605944746114174,
+            "set": "Header",
+            "state": 2,
+            "version": 2025
+          },
+          {
+            "background": "ff171a1f",
+            "criterion": "EXEMPT_inactive_UI_component_WCAG22_1.4.3",
+            "dark": true,
+            "foreground": "ff73757d",
+            "ratio": 3.7954410563222107,
+            "set": "Header",
+            "state": 1,
+            "version": 2025
+          }
+        ],
+        "tooltip_QPalette_policy": "Active tooltip in all QPalette groups; explicit KColorScheme state remains separate"
+      },
+      "java_end_to_end": {
+        "ARGB_callback_HOST_MATCH": 9,
+        "decision_divergences_in_ARGB_callback_probes": 0,
+        "catalog_branch_trace_coverage": "not exhaustive; numeric equality alone is not branch parity",
+        "DEX_surface_checks": 13824,
+        "DEX_repairs": {
+          "secondary_fidelity": {
+            "offset": 3613256,
+            "method_sha256": "d07f6a4eca019c7ab881580ad1435569c13e5fd9cf9bf0a2184641c9027eca8b",
+            "exit_pc": "0x1db -> 0x1fb"
+          },
+          "primary_2025": {
+            "offset": 3637060,
+            "method_sha256": "e6e1eb8de3d12d79e07b749b69a12089d5125d5b98b4f64c6682ea41de7f2ecf",
+            "join_pc": "0x342 -> 0x33a; v3 T98"
+          }
+        },
+        "records": 148224,
+        "HOST_MATCH": 148224,
+        "differences": [],
+        "excluded": [
+          "Content",
+          "CMF/effective 2026",
+          "WATCH",
+          "Android ART"
+        ],
+        "scope": "independent seed/palette recipes + recovered role callbacks/getTone/getHct; reconstructed host HCT inverse; not ART"
+      },
+      "cli_audit": {
+        "artifact_hashes": {
+          "Light": "dcc58c31e91ec7e3c9e742110580e72b597bdb29a1565add40111c3570a2e780",
+          "Dark": "326a531830e243662c58b2f2fe71a5fdc7dffea5acdd3127c8c6c7ca2d88ea96"
+        },
+        "RGB_entries": 344,
+        "contrast_checks": 312,
+        "determinism": "BYTE_MATCH",
+        "unsupported_cli_cases": 6
+      },
+      "adapter_archive": {
+        "bytes": 2892182,
+        "sha256": "30887badf15a4e65c5a0c8502ba61ea7d1128439be24f3c26297a53be76952f4"
+      }
+    }
+  },
+  "consumers": {
+    "debug": {
+      "output": [
+        "Light bytes=5465 colors=172",
+        "Dark bytes=5494 colors=172"
+      ],
+      "link": "/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/adapter_consumer.dir/link.d CMakeFiles/adapter_consumer.dir/main.cpp.o -o adapter_consumer  /tmp/monet-kde-adapter-r1/debug/adapters/kde/libmonet_kde_colors.a /tmp/monet-kde-adapter-r1/debug/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/adapters/kde/include -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -g -std=c++20\n\n"
+    },
+    "release": {
+      "output": [
+        "Light bytes=5465 colors=172",
+        "Dark bytes=5494 colors=172"
+      ],
+      "link": "/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/adapter_consumer.dir/link.d CMakeFiles/adapter_consumer.dir/main.cpp.o -o adapter_consumer  /tmp/monet-kde-adapter-r1/release/adapters/kde/libmonet_kde_colors.a /tmp/monet-kde-adapter-r1/release/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/adapters/kde/include -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -O3 -DNDEBUG -std=c++20\n\n"
+    },
+    "sanitize": {
+      "output": [
+        "Light bytes=5465 colors=172",
+        "Dark bytes=5494 colors=172"
+      ],
+      "link": "/usr/bin/c++ -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -g -fsanitize=address,undefined -no-pie -Wl,--dependency-file=CMakeFiles/adapter_consumer.dir/link.d CMakeFiles/adapter_consumer.dir/main.cpp.o -o adapter_consumer  /tmp/monet-kde-adapter-r1/sanitize/adapters/kde/libmonet_kde_colors.a /tmp/monet-kde-adapter-r1/sanitize/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/adapters/kde/include -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -g -std=c++20\n\n"
+    }
+  },
+  "logs": {
+    "debug-LastTest.log": {
+      "path": "/tmp/monet-kde-adapter-r1/debug/Testing/Temporary/LastTest.log",
+      "sha256": "4f7e3fa51b0f151ba8989a7c05203dce9f8e3d51c5b5d80841be6ee27f5f06ec"
+    },
+    "release-LastTest.log": {
+      "path": "/tmp/monet-kde-adapter-r1/release/Testing/Temporary/LastTest.log",
+      "sha256": "d89cdaf42ac25e41f5b0a2869ea09de0cf1257e9ac655ee01804a4616dfdf7dd"
+    },
+    "sanitize-LastTest.log": {
+      "path": "/tmp/monet-kde-adapter-r1/sanitize/Testing/Temporary/LastTest.log",
+      "sha256": "b5f4abd9045cf66b20f648d9a328857879f415f80573ecb61f221eb11a933a17"
+    },
+    "adapter-local.log": {
+      "path": "/tmp/monet-kde-adapter-r1/adapter-local.log",
+      "sha256": "d2e0d0914ea4b6eadd5ebae08bd76e56caa0ed4825bc39f0491ef814ddcc5a48"
+    },
+    "baseline-build.log": {
+      "path": "/tmp/monet-kde-adapter-r1/baseline-build.log",
+      "sha256": "3ca5b718e05b2368b7ab88cb5791c80e55c5fe0651396dfab0f223ccf18e16d8"
+    },
+    "baseline-config.log": {
+      "path": "/tmp/monet-kde-adapter-r1/baseline-config.log",
+      "sha256": "e6fc2b7791c16f685a392ac85c0b8c80287eb15af4a462f94adfc6be0dfad2ec"
+    },
+    "baseline-test.log": {
+      "path": "/tmp/monet-kde-adapter-r1/baseline-test.log",
+      "sha256": "8a95c76079731682e03d466538a036190f2390e8ffe0909105df283d72f12111"
+    },
+    "consumer-debug.log": {
+      "path": "/tmp/monet-kde-adapter-r1/consumer-debug.log",
+      "sha256": "cbbb36c8bf0ad921ed402725c9c9d20cba89eb7de338f701be61619e14f66255"
+    },
+    "consumer-ldd.log": {
+      "path": "/tmp/monet-kde-adapter-r1/consumer-ldd.log",
+      "sha256": "4f75024a0080365567eb4884fe3ba192cbd80aee61706ba4370c662386c1b437"
+    },
+    "consumer-r2.log": {
+      "path": "/tmp/monet-kde-adapter-r1/consumer-r2.log",
+      "sha256": "68e8009c0cfe809ebfa5568b4cf86df978ce8ca52a7056c4ff2547386dad7ca9"
+    },
+    "consumer-release.log": {
+      "path": "/tmp/monet-kde-adapter-r1/consumer-release.log",
+      "sha256": "77f82e7519d9ac3a8a78dfa84590faddd9b84ac6e553db7911e30f9532a1089b"
+    },
+    "consumer-sanitize.log": {
+      "path": "/tmp/monet-kde-adapter-r1/consumer-sanitize.log",
+      "sha256": "0771e93957b71f74bd16d827929757907642436e1870235268b1570df88305b4"
+    },
+    "debug-build.log": {
+      "path": "/tmp/monet-kde-adapter-r1/debug-build.log",
+      "sha256": "bc97a9b76a36ba46951353e6832191b5394404bb017e9cde070c0d52af80db40"
+    },
+    "debug-config.log": {
+      "path": "/tmp/monet-kde-adapter-r1/debug-config.log",
+      "sha256": "8cf6387756a98ed3c6ccea7a9a2a41dbb79957f2f594f7aef98c9ed797c80c50"
+    },
+    "debug-final.log": {
+      "path": "/tmp/monet-kde-adapter-r1/debug-final.log",
+      "sha256": "4fcb720905a8a669729e79e5ee6ca2fa73eec86be3a53ac6c4f6d0d2dca061c4"
+    },
+    "native-ldd.log": {
+      "path": "/tmp/monet-kde-adapter-r1/native-ldd.log",
+      "sha256": "34010c31b3ad84905ba43fe68ea28d8b17097ad87fe439dceead495fea44a03e"
+    },
+    "release-build.log": {
+      "path": "/tmp/monet-kde-adapter-r1/release-build.log",
+      "sha256": "a1f8fac7a7f3fc2d3fa10169f7396641ea936ccb08014f7643026285a362f533"
+    },
+    "release-config.log": {
+      "path": "/tmp/monet-kde-adapter-r1/release-config.log",
+      "sha256": "641981abd3f23a8a1bdc3ed07ccc1fed90ce2956c8304efb4fe8553a6cd479af"
+    },
+    "release-final.log": {
+      "path": "/tmp/monet-kde-adapter-r1/release-final.log",
+      "sha256": "aaf81a3ce9084768648cb56509b8d77833636246693ef6d4be85afb415acf192"
+    },
+    "sanitize-build.log": {
+      "path": "/tmp/monet-kde-adapter-r1/sanitize-build.log",
+      "sha256": "862d6ad486620ab150d02b9657a02bb47b23fc8396e3240e4e5fdbb9eadbd6af"
+    },
+    "sanitize-config.log": {
+      "path": "/tmp/monet-kde-adapter-r1/sanitize-config.log",
+      "sha256": "25c34b58e83ad96bc111e1a3e1e00a96f6f4ce67134f0b9e213555956eba5311"
+    },
+    "sanitize-final.log": {
+      "path": "/tmp/monet-kde-adapter-r1/sanitize-final.log",
+      "sha256": "1dda5b2ec195df020bd45d938ff5f69662a7b041ff5a03ef2361468d8e09e61d"
+    },
+    "standalone.log": {
+      "path": "/tmp/monet-kde-adapter-r1/standalone.log",
+      "sha256": "d91a5637c1ac53fb65887f5aec34b076f97a6ed78a1cb25083fd56f62c5cff02"
+    }
+  },
+  "core_changed": false,
+  "native_isolation": "child HOME and all XDG directories under TemporaryDirectory, Qt offscreen, disconnected session bus, KConfig SimpleConfig with explicit file",
+  "sources": [
+    "https://develop.kde.org/docs/plasma/",
+    "https://develop.kde.org/docs/plasma/theme/theme-details/",
+    "https://api.kde.org/kcolorscheme.html",
+    "https://docs.kde.org/stable_kf6/en/plasma-workspace/kcontrol/colors/",
+    "https://github.com/KDE/kcolorscheme/blob/v6.31.0/src/kcolorscheme.cpp",
+    "https://github.com/KDE/kcolorscheme/blob/v6.31.0/src/kcolorschemehelpers_p.h",
+    "https://www.w3.org/TR/WCAG22/#contrast-minimum"
+  ],
+  "historic_mismatches": [
+    "OPEN primitive 4916: C++=4636198221599860228 Java=4636198221599860227; 3 4630519780806360954 4618113685626916973",
+    "OPEN primitive 4918: C++=4636198221599860228 Java=4636198221599860227; 5 4630519780806360954 4618113685626916973",
+    "OPEN primitive 8085: C++=4630591779430945218 Java=4630591779430945217; 4 4634377623887436921 4613126932712607346",
+    "OPEN primitive 8086: C++=4630591779430945218 Java=4630591779430945217; 5 4634377623887436921 4613126932712607346",
+    "OPEN primitive 12992: C++=4636339732407697471 Java=4636339732407697470; 3 4630064264791121534 4619322265203422202",
+    "OPEN primitive 12994: C++=4636339732407697471 Java=4636339732407697470; 5 4630064264791121534 4619322265203422202"
+  ],
+  "r2_consumer": "iterations=1 colors=63 us/scheme+catalog=427.553 checksum=266413131994",
+  "adapter_runtime_dependencies": "\tlinux-vdso.so.1 (0x00007fe059ce8000)\n\tlibstdc++.so.6 => /usr/lib/libstdc++.so.6 (0x00007fe059800000)\n\tlibm.so.6 => /usr/lib/libm.so.6 (0x00007fe0596f8000)\n\tlibgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007fe059bee000)\n\tlibc.so.6 => /usr/lib/libc.so.6 (0x00007fe059400000)\n\t/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007fe059cea000)\n",
+  "native_runtime_dependencies": "\tlinux-vdso.so.1 (0x00007f4898d49000)\n\tlibKF6ColorScheme.so.6 => /usr/lib/libKF6ColorScheme.so.6 (0x00007f4898b97000)\n\tlibKF6GuiAddons.so.6 => /usr/lib/libKF6GuiAddons.so.6 (0x00007f4898b2b000)\n\tlibQt6Gui.so.6 => /usr/lib/libQt6Gui.so.6 (0x00007f4898000000)\n\tlibGLX.so.0 => /usr/lib/libGLX.so.0 (0x00007f4898af9000)\n\tlibOpenGL.so.0 => /usr/lib/libOpenGL.so.0 (0x00007f4898ad3000)\n\tlibKF6ConfigCore.so.6 => /usr/lib/libKF6ConfigCore.so.6 (0x00007f4898a42000)\n\tlibQt6Core.so.6 => /usr/lib/libQt6Core.so.6 (0x00007f4897800000)\n\tlibstdc++.so.6 => /usr/lib/libstdc++.so.6 (0x00007f4897400000)\n\tlibm.so.6 => /usr/lib/libm.so.6 (0x00007f48972f8000)\n\tlibgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f4897fca000)\n\tlibc.so.6 => /usr/lib/libc.so.6 (0x00007f4897000000)\n\tlibKF6ConfigGui.so.6 => /usr/lib/libKF6ConfigGui.so.6 (0x00007f4897f89000)\n\tlibKF6I18n.so.6 => /usr/lib/libKF6I18n.so.6 (0x00007f489775f000)\n\t/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f4898d4b000)\n\tlibQt6WaylandClient.so.6 => /usr/lib/libQt6WaylandClient.so.6 (0x00007f4896ede000)\n\tlibwayland-client.so.0 => /usr/lib/libwayland-client.so.0 (0x00007f4898a2f000)\n\tlibQt6DBus.so.6 => /usr/lib/libQt6DBus.so.6 (0x00007f4896e0e000)\n\tlibX11.so.6 => /usr/lib/libX11.so.6 (0x00007f4896c96000)\n\tlibEGL.so.1 => /usr/lib/libEGL.so.1 (0x00007f4898a1b000)\n\tlibglib-2.0.so.0 => /usr/lib/libglib-2.0.so.0 (0x00007f4896b10000)\n\tlibxkbcommon.so.0 => /usr/lib/libxkbcommon.so.0 (0x00007f489728b000)\n\tlibpng16.so.16 => /usr/lib/libpng16.so.16 (0x00007f4897f34000)\n\tlibharfbuzz.so.0 => /usr/lib/libharfbuzz.so.0 (0x00007f489696c000)\n\tlibmd4c.so.0 => /usr/lib/libmd4c.so.0 (0x00007f4897744000)\n\tlibfreetype.so.6 => /usr/lib/libfreetype.so.6 (0x00007f489683c000)\n\tlibfontconfig.so.1 => /usr/lib/libfontconfig.so.1 (0x00007f48967b5000)\n\tlibz.so.1 => /usr/lib/libz.so.1 (0x00007f489677d000)\n\tlibGLdispatch.so.0 => /usr/lib/libGLdispatch.so.0 (0x00007f4896704000)\n\tliburing.so.2 => /usr/lib/liburing.so.2 (0x00007f4898a0f000)\n\tlibicui18n.so.78 => /usr/lib/libicui18n.so.78 (0x00007f4896200000)\n\tlibicuuc.so.78 => /usr/lib/libicuuc.so.78 (0x00007f4895e00000)\n\tlibsystemd.so.0 => /usr/lib/libsystemd.so.0 (0x00007f48960b6000)\n\tlibdouble-conversion.so.3 => /usr/lib/libdouble-conversion.so.3 (0x00007f4897270000)\n\tlibb2.so.1 => /usr/lib/libb2.so.1 (0x00007f48966e8000)\n\tlibpcre2-16.so.0 => /usr/lib/libpcre2-16.so.0 (0x00007f4896628000)\n\tlibcrypto.so.3 => /usr/lib/libcrypto.so.3 (0x00007f4895600000)\n\tlibzstd.so.1 => /usr/lib/libzstd.so.1 (0x00007f4895c9d000)\n\tlibwayland-cursor.so.0 => /usr/lib/libwayland-cursor.so.0 (0x00007f4897f29000)\n\tlibffi.so.8 => /usr/lib/libffi.so.8 (0x00007f4897735000)\n\tlibdbus-1.so.3 => /usr/lib/libdbus-1.so.3 (0x00007f4896057000)\n\tlibxcb.so.1 => /usr/lib/libxcb.so.1 (0x00007f48965fb000)\n\tlibpcre2-8.so.0 => /usr/lib/libpcre2-8.so.0 (0x00007f4895530000)\n\tlibgraphite2.so.3 => /usr/lib/libgraphite2.so.3 (0x00007f48965d8000)\n\tlibbz2.so.1.0 => /usr/lib/libbz2.so.1.0 (0x00007f489725d000)\n\tlibbrotlidec.so.1 => /usr/lib/libbrotlidec.so.1 (0x00007f4895520000)\n\tlibexpat.so.1 => /usr/lib/libexpat.so.1 (0x00007f48954e8000)\n\tlibicudata.so.78 => /usr/lib/libicudata.so.78 (0x00007f4893400000)\n\tlibgomp.so.1 => /usr/lib/libgomp.so.1 (0x00007f489547b000)\n\tlibbrotlienc.so.1 => /usr/lib/libbrotlienc.so.1 (0x00007f4893310000)\n\tlibXau.so.6 => /usr/lib/libXau.so.6 (0x00007f4897730000)\n\tlibXdmcp.so.6 => /usr/lib/libXdmcp.so.6 (0x00007f48965d0000)\n\tlibbrotlicommon.so.1 => /usr/lib/libbrotlicommon.so.1 (0x00007f4895458000)\n",
+  "sanitizers": {
+    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
+    "leak_detection": false,
+    "new_diagnostics": 0,
+    "system_Qt_KF6_libraries": "not rebuilt with sanitizers"
+  },
+  "contrast": {
+    "Light": {
+      "required_pairs": 128,
+      "minimum": {
+        "mode": "Light",
+        "group": "Colors:Button",
+        "foreground": "ForegroundActive",
+        "background": "BackgroundNormal",
+        "ratio": "4.937291511900737",
+        "requirement": "WCAG22_AA_normal_text",
+        "result": "CONFORMING"
+      },
+      "unscored_decoration_pairs": 28
+    },
+    "Dark": {
+      "required_pairs": 128,
+      "minimum": {
+        "mode": "Dark",
+        "group": "Colors:Button",
+        "foreground": "ForegroundInactive",
+        "background": "BackgroundNormal",
+        "ratio": "4.8741479467264703",
+        "requirement": "WCAG22_AA_normal_text",
+        "result": "CONFORMING"
+      },
+      "unscored_decoration_pairs": 28
+    },
+    "native_disabled_2025": {
+      "minimum": 1.995532603961346,
+      "maximum": 3.844734069417244,
+      "classification": "WCAG22_SC1.4.3 inactive UI component exception; ratios recorded, no threshold imposed"
+    },
+    "initial_mapping_observation": {
+      "group": "Button Dark ForegroundNegative",
+      "role": "error",
+      "ratio": 4.147672777454405,
+      "result": "INSUFFICIENT for normal AA text",
+      "final_policy": "on_error_container in both modes/states; Ruby ARGB unchanged"
+    }
+  }
+}

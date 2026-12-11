@@ -1,0 +1,25 @@
+R7.6 licensing / provenance (research artifacts, no package or installation)
+
+The adapted PackageFinder algorithm in resolver.cpp derives from KDE Plasma
+v6.8.2 wallpapers/image/plugin/finder/packagefinder.cpp:
+ SPDX-FileCopyrightText: 2007 Paolo Capriotti <p.capriotti@gmail.com>
+ SPDX-FileCopyrightText: 2022 Fushan Wen <qydwhotmail@gmail.com>
+ SPDX-License-Identifier: GPL-2.0-or-later
+Credits and SPDX are retained in the adaptation. GPL text is preserved in
+ evidence/upstream/GPL-2.0-or-later.txt.
+
+The original-source oracle compiles these downloaded, unmodified KDE files:
+ packagefinder.cpp/.h, suffixcheck.cpp/.h, findsymlinktarget.h.
+Their own notices apply (GPL-2.0-or-later). The oracle is not a public KDE SDK API.
+
+KPackage package.cpp / packageloader.cpp and the Wallpaper/Images structure
+source carry LGPL-2.0-or-later. They are studied as sources; the prototypes link
+against the already installed KF6::Package library and runtime structure plugin.
+Qt/KF libraries retain their respective licenses; a public API does not waive
+source/redistribution license requirements. No claim that this GPL adaptation
+can be relicensed as a permissive Monet component is made here.
+
+This work does not change the license or dependencies of the existing Monet
+engine. The future engine boundary is a data contract of paths, not linkage to
+this research executable. Copied test raster fixtures retain their original
+provenance; installed wallpapers are read only, not redistributed in this tree.

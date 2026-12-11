@@ -1,0 +1,2 @@
+Private PRISM KDE integration. Classic Ruby provenance unresolved.
+No public distribution. This component invokes existing installed providers.

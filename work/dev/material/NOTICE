@@ -1,0 +1,18 @@
+Monet KDE — RMCC C++20 Experimental Probe
+
+Source provenance:
+- This project is a C++20 experimental adaptation of the algorithms and mapping
+  rules examined in monet-kde-laboratorio-v0.9-misure-percettive.html.
+- Referenced laboratory SHA-256:
+  0d710baaaecec3b40f0ada1471093856eb64f836be7e5c9e2df56db2bb6d85dc
+- The HCT/CAM16 mathematics and tonal-spot palette rules in that laboratory
+  derive from Google's Material Color Utilities (Apache License 2.0).
+  Upstream: https://github.com/material-foundation/material-color-utilities
+  Original project authors/copyright: Google LLC and contributors.
+- The experimental KDE role mapping, contrast policy RMCC and visual context
+  assumptions are not official Google, KDE or W3C implementations.
+- The purple auxiliary seed #A142F4 is a study candidate; do not describe it as
+  an officially verified Google purple color.
+
+The full Apache License 2.0 text accompanies this source. Do not present the
+experimental output as a certified Material DynamicColor or KDE theme.

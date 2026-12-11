@@ -1,0 +1,262 @@
+{
+  "status": "INTEGRATED_BUILD_PASS",
+  "preflight": {
+    "historical_count": 1080,
+    "historical_mismatches": [],
+    "manifests": {
+      "tests/fixtures/dynamic-background-sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-color-sources.sha256": {
+        "count": 23,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-contrast-sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-role-dependencies-r3e1/sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-role-dependencies-r3e2b/sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-role-identity-r3e2a/sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-role-traversal-r3e2c/sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-tone-delta-sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/dynamic-two-background-sources.sha256": {
+        "count": 26,
+        "errors": []
+      },
+      "tests/fixtures/palettes-sources.sha256": {
+        "count": 25,
+        "errors": []
+      },
+      "tests/fixtures/selection-sources.sha256": {
+        "count": 22,
+        "errors": []
+      },
+      "tests/fixtures/tone-delta-sources.sha256": {
+        "count": 26,
+        "errors": []
+      }
+    },
+    "snapshot_count": 1083,
+    "git": "metadata unavailable; git status reports not a git repository"
+  },
+  "baseline": {
+    "total": 117,
+    "pass": 115,
+    "fail": 2
+  },
+  "builds": {
+    "debug": {
+      "total": 123,
+      "pass": 121,
+      "fail": 2,
+      "failed": [
+        "dynamic_contrast.primitives",
+        "dynamic_contrast.java_host_primitives"
+      ],
+      "seconds": 15.66,
+      "ctest_exit": 8
+    },
+    "release": {
+      "total": 123,
+      "pass": 121,
+      "fail": 2,
+      "failed": [
+        "dynamic_contrast.primitives",
+        "dynamic_contrast.java_host_primitives"
+      ],
+      "seconds": 15.58,
+      "ctest_exit": 8
+    },
+    "sanitize": {
+      "total": 123,
+      "pass": 121,
+      "fail": 2,
+      "failed": [
+        "dynamic_contrast.primitives",
+        "dynamic_contrast.java_host_primitives"
+      ],
+      "seconds": 28.15,
+      "ctest_exit": 8
+    }
+  },
+  "differential": {
+    "resolver_tone_and_callback_HOST_MATCH": 150,
+    "decision_divergences": 0,
+    "known_numeric_differences_in_new_corpus": 0,
+    "surface_dim_DEX_evidence": {
+      "code_item_offset": "0x37358c",
+      "case26_pc": "0x42",
+      "high_branch_pc": "0x7a..0x8f",
+      "high_constant": 75,
+      "high_return_register": 9,
+      "dex_sha256": "19e98270dee5e714a9af5e325b4cc1689fe15a8dd766cbc8b20c2c20510cc8b0",
+      "method_sha256": "0eb112d2cea84471f1f10eb9605b78a2cddb5caf95fcb9cec75645b003e890a8"
+    },
+    "cases": 7200,
+    "HOST_MATCH": 7200,
+    "new_numeric_differences": [],
+    "scope": "whole recovered getTone; selected source callback bodies; shared palette parameters; reconstructed Java host HCT inverse; not ART",
+    "unsupported": [
+      "CMF effective 2026",
+      "2025 foreground/chromaMultiplier roles",
+      "Content",
+      "independent full Java seed-to-ARGB"
+    ]
+  },
+  "benchmark": {
+    "runs": [
+      "iterations=1000 us/scheme+5roles=171.157 checksum=21430552811804",
+      "iterations=1000 us/scheme+5roles=165.32 checksum=21430552811804",
+      "iterations=1000 us/scheme+5roles=164.384 checksum=21430552811804"
+    ],
+    "platform": "Linux-7.3.1-1-cachyos-x86_64-with-glibc2.44",
+    "scope": "Release; each iteration new seed, Scheme palette construction and five ARGB roles; no tone cache; includes alpha/result checks; unknown-role exception outside timer"
+  },
+  "artifacts": {
+    "debug": {
+      "path": "/tmp/monet-integration-r1/debug/libmonet_engine.a",
+      "bytes": 4704054,
+      "sha256": "faccedcec6b15eb861910bff8ce98f31d3568e2bc82ea3f1b08b5006a5773075"
+    },
+    "release": {
+      "path": "/tmp/monet-integration-r1/release/libmonet_engine.a",
+      "bytes": 515488,
+      "sha256": "7d30bbf9f5de6b90e6fda2a357c3917adf3c1e05f1df28c384bea8af42bbe989"
+    },
+    "sanitize": {
+      "path": "/tmp/monet-integration-r1/sanitize/libmonet_engine.a",
+      "bytes": 12330652,
+      "sha256": "c22e7855da85af54c0375367f41e9b6bc823e83a7167543fc9e8ab088f85efc7"
+    }
+  },
+  "logs": {
+    "baseline-build.log": {
+      "path": "/tmp/monet-integration-r1/baseline-build.log",
+      "sha256": "7137e4180631a783751bfb9985a7df9773476ca5238c9947e34514b7c901d0ff"
+    },
+    "baseline-config.log": {
+      "path": "/tmp/monet-integration-r1/baseline-config.log",
+      "sha256": "d8f830ab588039c815b66ba7b8982ce2f9da387f9f2e1036b7d5baa735f37e87"
+    },
+    "baseline-test.log": {
+      "path": "/tmp/monet-integration-r1/baseline-test.log",
+      "sha256": "ccdf6c038c4ff81e1bf0347f67d0805673e2da3d16c3cde57e523172877ebf3f"
+    },
+    "consumer-debug.log": {
+      "path": "/tmp/monet-integration-r1/consumer-debug.log",
+      "sha256": "1a9b5fbb2f332786805804d24eb85022abde05f332b69b3012bc72aa526ffc66"
+    },
+    "consumer-direct.log": {
+      "path": "/tmp/monet-integration-r1/consumer-direct.log",
+      "sha256": "25457f40b638c5761c2e4af968e8cf3db66f2e9f8813753c12d6c50b5dd86eb2"
+    },
+    "consumer-ldd.log": {
+      "path": "/tmp/monet-integration-r1/consumer-ldd.log",
+      "sha256": "8aaecf18bed6e40d14e3d1c11ab4ba237598c37e0ceba0490f71555916cfbbf9"
+    },
+    "consumer-release.log": {
+      "path": "/tmp/monet-integration-r1/consumer-release.log",
+      "sha256": "6208d20c66ecbd43dec2dd3b4e7d20920d62d9761dc6d1356b97a608af1f178b"
+    },
+    "consumer-sanitize.log": {
+      "path": "/tmp/monet-integration-r1/consumer-sanitize.log",
+      "sha256": "988a3b2bb9127a48daf3992c25fcfa610c1fcefa044935a3553c3b37472bd664"
+    },
+    "debug-build.log": {
+      "path": "/tmp/monet-integration-r1/debug-build.log",
+      "sha256": "e97f0a9db04617e6f76660a4804e468311ebdb845be157afa2da8df4439b6e20"
+    },
+    "debug-config.log": {
+      "path": "/tmp/monet-integration-r1/debug-config.log",
+      "sha256": "4d348c4d171a096c2429b774dfe8bfa4864206ebd72168053a3dca2d7df49d70"
+    },
+    "debug-final.log": {
+      "path": "/tmp/monet-integration-r1/debug-final.log",
+      "sha256": "4c312305e7e98fe008e06bc30be9de324eb8ce19f6f63657acc74d46f3944a62"
+    },
+    "integration-java.log": {
+      "path": "/tmp/monet-integration-r1/integration-java.log",
+      "sha256": "066988cc7a9754101f3ad4047ccb60f73e8c916d280dcfaed5f91a20a7963ff6"
+    },
+    "release-build.log": {
+      "path": "/tmp/monet-integration-r1/release-build.log",
+      "sha256": "bbfd277cfec2c40667814beaa446f87411d7fd19bc3fdb784c0a2078ea345eb3"
+    },
+    "release-config.log": {
+      "path": "/tmp/monet-integration-r1/release-config.log",
+      "sha256": "a42e3da5b3647730694467f76c9b7e44d852c5fef25b69cb7dbf5094b5b6bb6a"
+    },
+    "release-final.log": {
+      "path": "/tmp/monet-integration-r1/release-final.log",
+      "sha256": "e7d204b874cf48832d89f67eaf73e5fe8eb98cfa46782419340b8ca62cc778b7"
+    },
+    "sanitize-build.log": {
+      "path": "/tmp/monet-integration-r1/sanitize-build.log",
+      "sha256": "37779c4659326e2f2a1eab6878fb11706c2cca3694d31f5a9a5c430b81835080"
+    },
+    "sanitize-config.log": {
+      "path": "/tmp/monet-integration-r1/sanitize-config.log",
+      "sha256": "07e0e464f53065491b40394151c036c68000b2e251d764d62d9a496fc3890d72"
+    },
+    "sanitize-final.log": {
+      "path": "/tmp/monet-integration-r1/sanitize-final.log",
+      "sha256": "cde9a8164cf14ded6c5b81bccf1ec750fbae78f94f308f8bf0e889898b57ff0d"
+    },
+    "targeted.log": {
+      "path": "/tmp/monet-integration-r1/targeted.log",
+      "sha256": "ee6bdaf7b52edd4a019044549db9dc144322d624817f18a0408718cf4cd68d6e"
+    }
+  },
+  "consumers": {
+    "debug": {
+      "result": "iterations=1 us/scheme+5roles=557.375 checksum=21434653022",
+      "link": "/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/consumer.dir/link.d CMakeFiles/consumer.dir/main.cpp.o -o consumer  /tmp/monet-integration-r1/debug/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -g -std=c++20\n\n"
+    },
+    "release": {
+      "result": "iterations=1 us/scheme+5roles=228.178 checksum=21434653022",
+      "link": "/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/consumer.dir/link.d CMakeFiles/consumer.dir/main.cpp.o -o consumer  /tmp/monet-integration-r1/release/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -O3 -DNDEBUG -std=c++20\n\n"
+    },
+    "sanitize": {
+      "result": "iterations=1 us/scheme+5roles=2113 checksum=21434653022",
+      "link": "/usr/bin/c++ -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -g -fsanitize=address,undefined -no-pie -Wl,--dependency-file=CMakeFiles/consumer.dir/link.d CMakeFiles/consumer.dir/main.cpp.o -o consumer  /tmp/monet-integration-r1/sanitize/libmonet_engine.a",
+      "flags": "# CMAKE generated file: DO NOT EDIT!\n# Generated by \"Unix Makefiles\" Generator, CMake Version 4.4\n\n# compile CXX with /usr/bin/c++\nCXX_DEFINES = \n\nCXX_INCLUDES = -isystem /home/francesco/Progetti/monet-kde/include\n\nCXX_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -g -std=c++20\n\n"
+    }
+  },
+  "historic_mismatch_lines": [
+    "OPEN primitive 4916: C++=4636198221599860228 Java=4636198221599860227; 3 4630519780806360954 4618113685626916973",
+    "OPEN primitive 4918: C++=4636198221599860228 Java=4636198221599860227; 5 4630519780806360954 4618113685626916973",
+    "OPEN primitive 8085: C++=4630591779430945218 Java=4630591779430945217; 4 4634377623887436921 4613126932712607346",
+    "OPEN primitive 8086: C++=4630591779430945218 Java=4630591779430945217; 5 4634377623887436921 4613126932712607346",
+    "OPEN primitive 12992: C++=4636339732407697471 Java=4636339732407697470; 3 4630064264791121534 4619322265203422202",
+    "OPEN primitive 12994: C++=4636339732407697471 Java=4636339732407697470; 5 4630064264791121534 4619322265203422202"
+  ],
+  "sanitizers": {
+    "address": true,
+    "undefined": true,
+    "leak_detection": false,
+    "new_diagnostics": 0,
+    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "direct_consumer": "iterations=1 us/scheme+5roles=223.589 checksum=21434653022",
+  "runtime_dependencies": "\tlinux-vdso.so.1 (0x00007f18313f4000)\n\tlibstdc++.so.6 => /usr/lib/libstdc++.so.6 (0x00007f1831000000)\n\tlibm.so.6 => /usr/lib/libm.so.6 (0x00007f1830ef8000)\n\tlibgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f183135c000)\n\tlibc.so.6 => /usr/lib/libc.so.6 (0x00007f1830c00000)\n\t/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f18313f6000)\n"
+}

@@ -1,0 +1,24 @@
+pkgname=monet-kde-theme-controller
+pkgver=0.4.0
+pkgrel=2
+pkgdesc='Monet KDE controller with native Plasma color application and wallpaper events'
+arch=('x86_64')
+license=('LicenseRef-MonetKDE-Undetermined')
+depends=('python' 'qt6-base' 'kconfig' 'kcolorscheme' 'plasma-workspace' 'monet-kde-wallpaper>=0.1.0-6')
+makedepends=('cmake' 'gcc')
+checkdepends=('qt6-base' 'kconfig' 'kcolorscheme')
+options=('!debug')
+source=("$pkgname-$pkgver.tar.gz")
+# Template: build_r7.py inserts the SHA-256 of the local source archive.
+sha256sums=('SKIP')
+build() {
+  cmake -S "$srcdir/$pkgname-$pkgver" -B "$srcdir/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build "$srcdir/build"
+}
+check() {
+  ctest --test-dir "$srcdir/build" --output-on-failure
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+  install -Dm644 "$srcdir/$pkgname-$pkgver/packaging/LICENSE-STATUS.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE-STATUS.txt"
+}

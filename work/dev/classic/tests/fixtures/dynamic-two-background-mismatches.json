@@ -1,0 +1,2966 @@
+{
+  "decision_divergences": 0,
+  "documented_numeric_mismatches": 72,
+  "exact_trace_matches": 24912,
+  "final_tone_mismatches": 54,
+  "mismatches": {
+    "24019": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24020": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24021": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24022": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24023": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24024": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24025": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24026": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24027": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24028": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24029": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24030": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24031": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24032": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24033": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24034": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24035": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24036": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24037": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24038": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24039": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24040": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24041": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24042": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24043": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24044": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24045": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24046": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24047": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24048": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24049": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24050": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24051": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "24052": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606556523900765407,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605432188995947494,
+          "java_pow_bits": 4606556523900765406,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636198221599860227
+    },
+    "24053": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "two_darker",
+        "two_tone",
+        "two_dark_pow",
+        "two_dark_lab",
+        "two_dark_times116",
+        "two_dark_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4602171544806703939,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4592233895047513574,
+          "java_pow_bits": 4602171544806703938,
+          "side": "dark"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_dark_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4630591779430945217
+    },
+    "24054": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "two_lighter",
+        "two_tone",
+        "two_light_pow",
+        "two_light_lab",
+        "two_light_times116",
+        "two_light_minus16"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [
+        {
+          "cpp_pow_bits": 4606712673757689261,
+          "exponent_bits": 4599676419421066581,
+          "input_bits": 4605845400715831133,
+          "java_pow_bits": 4606712673757689260,
+          "side": "light"
+        }
+      ],
+      "final_tone_changed": true,
+      "first_divergence": "two_light_pow",
+      "first_stage_diagnosis": null,
+      "java_final_bits": 4636339732407697470
+    },
+    "6048": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636198221599860227
+    },
+    "6049": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6050": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    },
+    "6051": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6052": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4629723646697540153,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4629723646697540153
+    },
+    "6053": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6054": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6055": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6056": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    },
+    "6057": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636198221599860227
+    },
+    "6058": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6059": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6060": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6061": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6062": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    },
+    "6063": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636198221599860227
+    },
+    "6064": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6065": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6066": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6067": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6068": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6069": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636198221599860227
+    },
+    "6070": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6071": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    },
+    "6072": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6073": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4629723646697540153,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4629723646697540153
+    },
+    "6074": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6075": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6076": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6077": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    },
+    "6078": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636198221599860228,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636198221599860227
+    },
+    "6079": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6080": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6081": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636737291354636288,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": false,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636198221599860228,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636198221599860227,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606556523900765407,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605432188995947494,
+            "java_pow_bits": 4606556523900765406,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636737291354636288
+    },
+    "6082": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4630591779430945218,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_dark_pow",
+        "first_dark_lab",
+        "first_dark_times116",
+        "first_dark_minus16",
+        "first_darker",
+        "first_dark_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "dark_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4630591779430945218,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "dark_pow",
+          "dark_lab",
+          "dark_times116",
+          "dark_minus16",
+          "darker",
+          "dark_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "dark_pow",
+        "java_final_bits": 4630591779430945217,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4602171544806703939,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4592233895047513574,
+            "java_pow_bits": 4602171544806703938,
+            "side": "dark"
+          }
+        ]
+      },
+      "java_final_bits": 4630591779430945217
+    },
+    "6083": {
+      "classification": "documented_numeric_mismatch",
+      "cpp_final_bits": 4636339732407697471,
+      "decision_changes": [],
+      "different_fields": [
+        "first_contrast_tone",
+        "first_tone",
+        "first_light_pow",
+        "first_light_lab",
+        "first_light_times116",
+        "first_light_minus16",
+        "first_lighter",
+        "first_light_ratio",
+        "first_foreground",
+        "two_maximum_ratio",
+        "two_minimum_ratio",
+        "two_tone"
+      ],
+      "downstream_replay": "PASS",
+      "dual_origins_historical": true,
+      "dual_pow_origins": [],
+      "final_tone_changed": true,
+      "first_divergence": "light_pow",
+      "first_stage_diagnosis": {
+        "all_origins_in_historical_three": true,
+        "classification": "documented_numeric_mismatch",
+        "cpp_final_bits": 4636339732407697471,
+        "decision_changes": [],
+        "different_fields": [
+          "contrast_tone",
+          "tone",
+          "light_pow",
+          "light_lab",
+          "light_times116",
+          "light_minus16",
+          "lighter",
+          "light_ratio",
+          "foreground"
+        ],
+        "downstream_replay": "PASS",
+        "final_tone_changed": true,
+        "first_divergent_stage": "light_pow",
+        "java_final_bits": 4636339732407697470,
+        "pow_origins": [
+          {
+            "cpp_pow_bits": 4606712673757689261,
+            "exponent_bits": 4599676419421066581,
+            "input_bits": 4605845400715831133,
+            "java_pow_bits": 4606712673757689260,
+            "side": "light"
+          }
+        ]
+      },
+      "java_final_bits": 4636339732407697470
+    }
+  },
+  "records": 24984
+}
