@@ -5,7 +5,6 @@ umask 077
 export LC_ALL=C
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-DOSSIER="$ROOT/prism-5.1.0-installazione-privata-20261204"
 CORE_NAME='prism-color-engine-5.1.0-1-x86_64.pkg.tar.zst'
 BRIDGE_NAME='prism-kde-wallpaper-bridge-5.1.0-1-x86_64.pkg.tar.zst'
 OLD_CORE='prism-color-engine-5.1rc-1-x86_64.pkg.tar.zst'
@@ -13,12 +12,19 @@ OLD_BRIDGE='prism-kde-wallpaper-bridge-0.1.0rc2-1-x86_64.pkg.tar.zst'
 CORE_SHA='4d52de957ac03829e080b924709bcfcd6864bcd2e5253171f35a63f8c96e4393'
 
 [[ -d "$ROOT" ]] || { echo "STOP: progetto assente: $ROOT" >&2; exit 2; }
-mkdir -p -- "$DOSSIER"
-[[ -w "$DOSSIER" ]] || { echo 'STOP: dossier non scrivibile' >&2; exit 2; }
+OUTPUT_ROOT="$ROOT/work/.build/scratch"
+if [[ ! -d "$OUTPUT_ROOT" || "$(realpath -e -- "$OUTPUT_ROOT")" != "$OUTPUT_ROOT" || ! -w "$OUTPUT_ROOT" ]]; then
+  echo 'STOP: configurare prima la build di sviluppo per predisporre work/.build/scratch' >&2
+  exit 2
+fi
+DOSSIER="$(mktemp -d -- "$OUTPUT_ROOT/prism-install-preflight.XXXXXXXX")"
 probe="$DOSSIER/WRITE-PROBE.txt"
 printf 'PRISM install gate %s\n' "$(date -Is)" > "$probe"
-sha256sum "$probe" > "$probe.sha256"
-(cd "$DOSSIER" && sha256sum -c --quiet "$(basename "$probe.sha256")") || exit 2
+(
+  cd -- "$DOSSIER"
+  sha256sum -- WRITE-PROBE.txt > WRITE-PROBE.txt.sha256
+  sha256sum --strict -c --quiet WRITE-PROBE.txt.sha256
+) || exit 2
 
 stamp="$(date +%Y%m%dT%H%M%S)"
 LOG="$DOSSIER/PREFLIGHT-$stamp.txt"
@@ -55,26 +61,13 @@ select_core() {
   ((${#candidates[@]})) || fail 'Core FINAL con SHA ufficiale non trovato'
   CORE="${candidates[0]}"
 }
-select_bridge() {
-  local p
-  local -a delivery=() all=()
-  while IFS= read -r -d '' p; do
-    all+=("$p")
-    [[ "$p" == */artifacts/* ]] && delivery+=("$p")
-  done < <(find "$ROOT" -type f -name "$BRIDGE_NAME" -print0)
-  ((${#all[@]})) || fail 'Bridge 5.1.0-1 non trovato'
-  if ((${#delivery[@]} == 1)); then
-    BRIDGE="${delivery[0]}"
-  elif ((${#all[@]} == 1)); then
-    BRIDGE="${all[0]}"
-  else
-    record 'Candidati Bridge non univoci:'
-    printf '%s\n' "${all[@]}" | tee -a "$LOG"
-    fail 'selezionare esplicitamente artefatto consegnato tramite dossier Codex'
-  fi
-}
 select_core
-select_bridge
+# Use the exact Bridge delivery recorded in the historical preflight receipt.
+BRIDGE="$ROOT/archive/prism-kde-5.1.0-suite-release-20261204/artifacts/$BRIDGE_NAME"
+BRIDGE_SHA='345bde57540fa4202db2cddb3919450bd2a8fbf91019a7ecdf49d305cd72df9e'
+[[ -f "$BRIDGE" && ! -L "$BRIDGE" ]] || fail 'artefatto Bridge consegnato assente'
+bridge_sha="$(sha256sum -- "$BRIDGE" | cut -d' ' -f1)"
+[[ "$bridge_sha" == "$BRIDGE_SHA" ]] || fail 'mismatch Bridge consegnato'
 record "CORE=$CORE"
 record "BRIDGE=$BRIDGE"
 record '===== SHA-256 pacchetti ====='
@@ -82,7 +75,6 @@ sha256sum -- "$CORE" "$BRIDGE" | tee -a "$LOG"
 [[ "$(sha256sum -- "$CORE" | cut -d' ' -f1)" == "$CORE_SHA" ]] || fail 'mismatch Core'
 
 # Require the Bridge hash to appear in an existing project build receipt/manifest.
-bridge_sha="$(sha256sum -- "$BRIDGE" | cut -d' ' -f1)"
 found_receipt=0
 while IFS= read -r -d '' receipt; do
   [[ "$receipt" == "$LOG" ]] && continue

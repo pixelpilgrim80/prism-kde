@@ -71,3 +71,26 @@ Verifiche conclusive:
 - Packaging: SHA-256 del TGZ privato verificato. La suite sul pacchetto estratto ha superato 37/37 test offline. Nessuna installazione o prova live.
 - Il solo disallineamento rilevato nei manifest confrontati è quello già presente in schemi.txt nel dossier del ciclo unico.
 - Esito PASS_WITH_RESERVATIONS: 15 trasferimenti, 1 dossier operativo conservato in radice, 14 voci finali di primo livello. Il registro è l'unico file aggiunto a Git; i dossier rimangono esclusi come prima.
+
+Chiusura ultimo dossier — 2026-12-11T13:44:48.410377+01:00
+Baseline Git aebfabc, sviluppo 56d8e9c. Origine /home/francesco/Progetti/prism-5/prism-5.1.0-installazione-privata-20261204
+Destinazione /home/francesco/Progetti/prism-5/archive/prism-5.1.0-installazione-privata-20261204
+Il solo installer individuato è tools/installazione/PRISM-5.1.0-INSTALLA-CORE-BRIDGE-20261204.sh, launcher operativo fuori dalle release. Il percorso precedente era derivato da BASH_SOURCE e fissato sotto ROOT. Nessun invocante automatico o consumer operativo individuato per le ricevute; i pin e le istruzioni congelate del ciclo 5.1 ne attestano invece la funzione storica. CMake, test e CPack non invocano il launcher.
+Modifica: output per singola esecuzione sotto work/.build/scratch, area già esistente. Checksum WRITE-PROBE relativo. Gate di installazione, selezione, rollback e inventario KDE invariati. SHA-256 launcher precedente 9db64db107509e7163078a72a1fb1598af1b75ce901d7511da64ddc90507cd82; nuovo 85239361e1624c3d00e55dfda0ad5ae8f6d11005358b88db758a27c2965d9fab.
+Stesso Btrfs, destinazione assente, nessun mount o processo visibile sul dossier; PID parzialmente inaccessibili=0.
+Manifest prima dello spostamento (modo, uid, gid, byte, inode, nlink, mtime_ns, target, SHA-256, xattr):
+  . ('0o40700', 1000, 1000, 204, 6056152, 1, 1796396543053532134, None, None, ())
+  PREFLIGHT-20261204T160157.txt ('0o100600', 1000, 1000, 4112, 6056155, 1, 1796396543050532104, None, '3d7d7f8c635c0d0399ec6a563f1627b2cc725939c88564176f7c15c06ba7ae02', ())
+  PREFLIGHT-20261204T160157.txt.sha256 ('0o100600', 1000, 1000, 96, 6056158, 1, 1796396543054532144, None, 'af86f17bd556454cf998efc8a95146a73106b6199e93dcb9e3c85fb0625f603c', ())
+  WRITE-PROBE.txt ('0o100600', 1000, 1000, 45, 6056153, 1, 1796396517109268650, None, '57462d0d6dc64bfcf9cf004e6c378aec2888d4e04275372b7b0a0f309832e023', ())
+  WRITE-PROBE.txt.sha256 ('0o100600', 1000, 1000, 183, 6056154, 1, 1796396517110269201, None, '09c9382d73e07c1a679974def8f58d679feb62c88e0b7f65329130ecbdaae48e', ())
+Procedura inversa: prima verificare che la vecchia radice sia libera, poi dalla radice di progetto eseguire mv -T --no-copy --update=none-fail -- "archive/prism-5.1.0-installazione-privata-20261204" "prism-5.1.0-installazione-privata-20261204". Solo se occorre ripristinare anche il vecchio comportamento del launcher, invertire la modifica operativa registrata in Git. Nessun alias.
+RIPRISTINATO il dossier dopo errore di verifica.
+Primo tentativo: rinomina annullata dopo il blocco del preflight su due artefatti Bridge. I due tarball consegnati hanno lo stesso digest. Il launcher ora seleziona il percorso della suite attestato dalla ricevuta storica, verifica il relativo pin SHA-256 e conserva il controllo su un manifesto di build. SHA-256 del launcher definitivo 3f94936f5c96be9413038d1fdad6c6754bd3b8f9f9a6fc0809c9382cfe78c9c8.
+TRASFERITO con rinomina sullo stesso Btrfs. Vecchia posizione assente. Manifest prima/dopo identico (quattro file e directory); due pin storici verificati alla nuova posizione senza riscriverli.
+WRITE-PROBE e PREFLIGHT generati nel nuovo percorso e verificati 2/2. SHA-256 ricevuta di collaudo 7a4d06ef819f810eaca45383fcb9a3df496975f7c4b8f225c499e676c0281bde.
+Preflight a sola lettura: selezione Core/Bridge, pin, correlazione manifesto e metadati dei pacchetti riusciti. Blocco previsto (exit 3): host Core 5.1.0-1 e Bridge 5.1.0-3, baseline richiesta 5.1rc-1 e 0.1.0rc2-1. Simulazione transazione successiva, installazione e rollback pacman non eseguiti. Hash/presenza di kdeglobals, plasmarc e kwinrc invariati.
+Rimossi gli output dei due soli collaudi dopo la verifica.
+Verifiche finali: build incrementale da work/.build riuscita (nessuna ricompilazione), ingresso CMake e sorgenti/test/patch invariati rispetto a 56d8e9c. SHA-256 del TGZ privato verificato, 37/37 test KDE offline sugli artefatti estratti.
+Il launcher originale, identico al digest iniziale, è registrato in 0545b4d. Per ripristinarlo insieme al percorso originario usare git restore --source=0545b4d -- tools/installazione/PRISM-5.1.0-INSTALLA-CORE-BRIDGE-20261204.sh dopo la rinomina inversa.
+Verdetto: ultimo dossier archiviato, 16/16 dossier in archive/, 13 voci in radice. Restano il gate storico della baseline dell'installatore e la discrepanza SHA-256 già documentata in schemi.txt, fuori dal perimetro di correzione.
