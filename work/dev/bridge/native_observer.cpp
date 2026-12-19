@@ -1,7 +1,12 @@
 // Read-only live contract: fixed audited script, wallpaper(), no autostart.
 #include "binding.h"
+#include "wayland_geometry.h"
 #include <QGuiApplication>
 #include <QScreen>
+#ifdef PRISM_LIVE_THEME
+#include <Plasma/Theme>
+#include <QPalette>
+#endif
 #include <QSet>
 #include <QCryptographicHash>
 #include <KScreen/GetConfigOperation>
@@ -70,10 +75,20 @@ static QJsonObject topologyRead(const QDBusConnection&bus,const QString&owner){
   auto mode=o->currentMode()->size();auto rotation=o->rotation();if(rotation==KScreen::Output::Left||rotation==KScreen::Output::Right||rotation==KScreen::Output::Flipped90||rotation==KScreen::Output::Flipped270)mode.transpose();
   auto g=s->geometry();auto dpr=s->devicePixelRatio();QSize pixels(qRound(g.width()*dpr),qRound(g.height()*dpr));
   auto logical=o->explicitLogicalSizeInt();if(!logical.isValid())logical=QSize(qRound(mode.width()/o->scale()),qRound(mode.height()/o->scale()));
-  if(pixels!=mode||std::abs(dpr-o->scale())>1e-6||logical!=g.size()||o->pos()!=g.topLeft())throw std::runtime_error("Qt/KScreen physical/logical/DPR disagreement");
+  const int pixelRounding = static_cast<int>(std::ceil(dpr / 2));
+  const bool sameGeometry = std::abs(pixels.width()-mode.width())<=pixelRounding
+     &&std::abs(pixels.height()-mode.height())<=pixelRounding
+     &&std::abs(dpr-o->scale())<=1e-6&&logical==g.size();
+  // Wayland can expose the integer output scale to QScreen while KScreen
+  // reports the compositor scale. Keep pixels as the Plasma QML target.
+  const bool fractionalGeometry = !sameGeometry
+     && qGuiApp->platformName() == "wayland"
+     && PrismObserver::fractionalWaylandGeometry(mode,g.size(),logical,o->scale(),dpr);
+  if(o->pos()!=g.topLeft()||(!sameGeometry&&!fractionalGeometry))
+     throw std::runtime_error("Qt/KScreen physical/logical/DPR disagreement");
   bool isPrimary=primary&&primary->name()==s->name();if(isPrimary!=(qGuiApp->primaryScreen()==s))throw std::runtime_error("primary authority disagreement");
   QJsonValue edid=QJsonValue::Null;if(o->edid()&&o->edid()->isValid()&&!o->edid()->rawData().isEmpty())edid=QString::fromLatin1(QCryptographicHash::hash(o->edid()->rawData(),QCryptographicHash::Sha256).toHex());
-  rows.append(QJsonObject{{"plasma_index",index},{"connector",s->name()},{"edid_sha256",edid},{"primary",isPrimary},{"logical_geometry",rect(g)},{"physical_size",QJsonArray{mode.width(),mode.height()}},{"qt_pixel_extent",QJsonArray{pixels.width(),pixels.height()}},{"dpr",dpr},{"kscreen_scale",o->scale()},{"physical_evidence","kscreen_mode_and_qt_screen"},{"binding_evidence","Plasma screenForConnector + Qt name == KScreen connected output name"},{"manufacturer",s->manufacturer()},{"model",s->model()},{"serial_number",s->serialNumber()},{"rotation",int(rotation)}});
+  rows.append(QJsonObject{{"plasma_index",index},{"connector",s->name()},{"edid_sha256",edid},{"primary",isPrimary},{"logical_geometry",rect(g)},{"physical_size",QJsonArray{mode.width(),mode.height()}},{"qt_pixel_extent",QJsonArray{pixels.width(),pixels.height()}},{"dpr",dpr},{"kscreen_scale",o->scale()},{"physical_evidence",fractionalGeometry ? "kscreen_mode_with_fractional_wayland_scale" : "kscreen_mode_and_qt_screen"},{"binding_evidence","Plasma screenForConnector + Qt name == KScreen connected output name"},{"manufacturer",s->manufacturer()},{"model",s->model()},{"serial_number",s->serialNumber()},{"rotation",int(rotation)}});
  }
  for(auto candidate:config->outputs()){
   if(!candidate->isConnected()||!candidate->isEnabled())continue;
@@ -118,6 +133,13 @@ static QJsonObject snapshot(const QDBusConnection&bus){
   out["owner_after"]=ownerAfter.isValid()?ownerAfter.value():QString();
   auto errors=consistencyErrors(binding.errors,match,before,after,topologyBefore,topologyAfter,
                                 owner,ownerAfter.isValid()?ownerAfter.value():QString());
+#ifdef PRISM_LIVE_THEME
+  // Match MediaProxy's choice for packages without a light/dark fragment.
+  Plasma::Theme theme;
+  auto palette = theme.palette();
+  if (palette == QPalette()) palette = qGuiApp->palette();
+  out["plasma_dark"] = qGray(palette.window().color().rgb()) < 192;
+#endif
   out["coherence_errors"]=QJsonArray::fromStringList(errors);
   out["coherent"]=errors.isEmpty();
   static QJsonObject last;static int revision=0;if(last!=topologyAfter){revision++;last=topologyAfter;}
