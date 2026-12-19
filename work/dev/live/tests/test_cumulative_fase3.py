@@ -255,17 +255,20 @@ def main():
         results["regression_Q03_Q04_FIX04"] = test_q03_and_q04_fix04_regression_on_candidate(work)
 
     # Also execute Q05 and Q06 suites as part of the cumulative gate.
-    p5 = subprocess.run([sys.executable, "-B", str(ROOT / "tests/test_q05_prewarm.py")],
-                        capture_output=True, text=True, check=True)
-    r5 = json.loads(p5.stdout)
-    results["gate_Q05"] = {"status": "PASS" if r5["passed"] == r5["total"] else "FAIL",
-                           "passed": r5["passed"], "total": r5["total"]}
-
-    p6 = subprocess.run([sys.executable, "-B", str(ROOT / "tests/test_q06_resilience.py")],
-                        capture_output=True, text=True, check=True)
-    r6 = json.loads(p6.stdout)
-    results["gate_Q06"] = {"status": "PASS" if r6["passed"] == r6["total"] else "FAIL",
-                           "passed": r6["passed"], "total": r6["total"]}
+    for key, script in (("gate_Q05", "tests/test_q05_prewarm.py"),
+                        ("gate_Q06", "tests/test_q06_resilience.py")):
+        proc = subprocess.run([sys.executable, "-B", str(ROOT / script)],
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            sys.stderr.write(f"=== {key} ({script}) FAILED rc={proc.returncode} ===\n")
+            if proc.stdout:
+                sys.stderr.write(proc.stdout + "\n")
+            if proc.stderr:
+                sys.stderr.write(proc.stderr + "\n")
+            raise SystemExit(proc.returncode)
+        sub = json.loads(proc.stdout)
+        results[key] = {"status": "PASS" if sub["passed"] == sub["total"] else "FAIL",
+                        "passed": sub["passed"], "total": sub["total"]}
 
     frozen_verified = verify_frozen_core()
     summary = {
