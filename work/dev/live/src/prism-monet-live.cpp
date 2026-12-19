@@ -59,7 +59,7 @@ void handlePosixSignal(int signum)
 QString galleryFingerprint()
 {
     QStringList dirs;
-    const auto explicitDir = qEnvironmentVariable("PRISM_ALPHA_PREWARM_GALLERY_DIR");
+    const auto explicitDir = qEnvironmentVariable("PRISM_MONET_PREWARM_GALLERY_DIR");
     if (!explicitDir.isEmpty()) {
         dirs << explicitDir;
     } else {
@@ -91,7 +91,7 @@ using Desktop::readFile;
 
 bool exec(const QString &command, const QStringList &args, int timeoutMs,
           QByteArray &out, QString &error) {
-    const auto helpers = qEnvironmentVariable("PRISM_ALPHA_HELPERS");
+    const auto helpers = qEnvironmentVariable("PRISM_MONET_HELPERS");
     if (command != helpers + "/observer" && command != helpers + "/resolver") {
         error = "Helper non autorizzato nel laboratorio";
         return false;
@@ -128,7 +128,7 @@ struct WallpaperSource {
 WallpaperSource wallpaper(const QString &connector) {
     QByteArray output;
     QString error;
-    if (!exec(qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/observer", {"-platform", "wayland", "--snapshot"}, 13000, output, error)) {
+    if (!exec(qEnvironmentVariable("PRISM_MONET_HELPERS") + "/observer", {"-platform", "wayland", "--snapshot"}, 13000, output, error)) {
         const auto info = QJsonDocument::fromJson(output).object();
         const auto detail = info["error"].toString();
         throw std::runtime_error(("Osservatore Plasma: " + (detail.isEmpty() ? error : detail)).toStdString());
@@ -192,7 +192,7 @@ WallpaperSource wallpaper(const QString &connector) {
         // the URI fragment and the Plasma palette when it resolves the package.
         if (variant.isEmpty() && frame.value("plasma_dark").isBool())
             args << "--mode" << (frame["plasma_dark"].toBool() ? "dark" : "light");
-        if (!exec(qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver", args, 12000, output, error))
+        if (!exec(qEnvironmentVariable("PRISM_MONET_HELPERS") + "/resolver", args, 12000, output, error))
             return unavailable("KPackage: errore del resolver (" + error + ')');
 
         const auto resolved = QJsonDocument::fromJson(output).object();
@@ -324,7 +324,7 @@ struct Schemes {
 QByteArray prepareScheme(QByteArray data, const QByteArray &mode)
 {
     require(validScheme(data, "Monet KDE " + mode), "LIVE_VALIDATOR_REJECTED");
-    data.replace("Name=Monet KDE " + mode + '\n', "Name=PRISM Monet Alpha " + mode + '\n');
+    data.replace("Name=Monet KDE " + mode + '\n', "Name=PRISM Monet " + mode + '\n');
     return data;
 }
 
@@ -410,7 +410,7 @@ QByteArray requestEvidence(const QString &request)
     QCryptographicHash hash(QCryptographicHash::Sha256);
     const auto queue = QFileInfo(request).dir();
     const auto receipt = queue.filePath("esiti/" + QFileInfo(request).fileName());
-    for (const auto &path : {request, receipt, qEnvironmentVariable("PRISM_ALPHA_RECIPE")}) {
+    for (const auto &path : {request, receipt, qEnvironmentVariable("PRISM_MONET_RECIPE")}) {
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) {
             hash.addData(QByteArrayLiteral("unreadable"));
@@ -419,7 +419,7 @@ QByteArray requestEvidence(const QString &request)
         hash.addData(QByteArray::number(file.size()));
         hash.addData(file.read(1048576));
     }
-    const QDir build(qEnvironmentVariable("PRISM_ALPHA_BUILD"));
+    const QDir build(qEnvironmentVariable("PRISM_MONET_BUILD"));
     for (const auto *name : {"seed/prism-seed-5.x", "classic/libmonet_engine.a",
                              "translator/prism-monet-translator"}) {
         const auto path = QFile::encodeName(build.filePath(QString::fromLatin1(name)));
@@ -437,11 +437,11 @@ QByteArray requestEvidence(const QString &request)
 
 QJsonObject catalogPolicy()
 {
-    const auto recipe = readObject(qEnvironmentVariable("PRISM_ALPHA_RECIPE"));
+    const auto recipe = readObject(qEnvironmentVariable("PRISM_MONET_RECIPE"));
     const auto generation = recipe.value("generation").toString();
     require(recipe.value("schema").toInt() == 1 && !generation.isEmpty()
             && !recipe.contains("source_sha256"), "RECIPE_POLICY_INVALID");
-    require(generation == qEnvironmentVariable("PRISM_ALPHA_GENERATION"),
+    require(generation == qEnvironmentVariable("PRISM_MONET_GENERATION"),
             "RECIPE_GENERATION_CHANGED_RESTART_REQUIRED");
     return recipe;
 }
@@ -454,7 +454,7 @@ QString recipeIdentity(const QJsonObject &recipe)
 
 Schemes catalogSchemes(const QString &fingerprint, const QJsonObject &recipe)
 {
-    return lookup(qEnvironmentVariable("PRISM_ALPHA_CATALOG"), recipe, fingerprint);
+    return lookup(qEnvironmentVariable("PRISM_MONET_CATALOG"), recipe, fingerprint);
 }
 
 } // namespace
@@ -695,30 +695,30 @@ private:
 
     void maybeStartPrewarm(const QString &generation, const QString &targetSize) {
         if (stopping_ || !watch_) return;
-        if (qEnvironmentVariable("PRISM_ALPHA_PREWARM_ENABLED") == "0") return;
+        if (qEnvironmentVariable("PRISM_MONET_PREWARM_ENABLED") == "0") return;
         if (!active_.id.isEmpty() || producer_.state() != QProcess::NotRunning) return;
         if (prewarm_.state() != QProcess::NotRunning) return;
         const auto effectiveTarget = targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize;
         const auto key = generation + '|' + effectiveTarget + '|' + galleryFingerprint();
         if (prewarmCompletedKey_ == key) return;
         if (clock_.elapsed() < prewarmNextDue_) return;
-        const auto prewarmBin = qEnvironmentVariable("PRISM_ALPHA_PREWARM");
+        const auto prewarmBin = qEnvironmentVariable("PRISM_MONET_PREWARM");
         if (prewarmBin.isEmpty() || !QDir::isAbsolutePath(prewarmBin) || !QFileInfo(prewarmBin).isExecutable())
             return;
-        const auto queue = qEnvironmentVariable("PRISM_ALPHA_QUEUE");
+        const auto queue = qEnvironmentVariable("PRISM_MONET_QUEUE");
         if (!QDir::isAbsolutePath(queue) || !QDir().mkpath(queue)) return;
         QStringList args{
-            "--catalog", qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
+            "--catalog", qEnvironmentVariable("PRISM_MONET_CATALOG"),
             "--queue", queue,
-            "--policy", qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
-            "--build", qEnvironmentVariable("PRISM_ALPHA_BUILD"),
-            "--resolver", qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver",
-            "--launcher", qEnvironmentVariable("PRISM_ALPHA_LAUNCHER"),
-            "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+            "--policy", qEnvironmentVariable("PRISM_MONET_RECIPE"),
+            "--build", qEnvironmentVariable("PRISM_MONET_BUILD"),
+            "--resolver", qEnvironmentVariable("PRISM_MONET_HELPERS") + "/resolver",
+            "--launcher", qEnvironmentVariable("PRISM_MONET_LAUNCHER"),
+            "--worker", qEnvironmentVariable("PRISM_MONET_WORKER"),
             "--target", effectiveTarget,
             "--low-priority"
         };
-        const auto galleryDir = qEnvironmentVariable("PRISM_ALPHA_PREWARM_GALLERY_DIR");
+        const auto galleryDir = qEnvironmentVariable("PRISM_MONET_PREWARM_GALLERY_DIR");
         if (!galleryDir.isEmpty()) args << "--gallery-dir" << galleryDir;
         prewarmGeneration_ = generation;
         prewarmActiveKey_ = key;
@@ -734,7 +734,7 @@ private:
             return "CATALOG_RUNNING";
         // Strict INTERACTIVE > PREWARM priority: preempt background prewarm immediately.
         preemptPrewarm("interactive_requested");
-        const auto queue = qEnvironmentVariable("PRISM_ALPHA_QUEUE");
+        const auto queue = qEnvironmentVariable("PRISM_MONET_QUEUE");
         require(QDir::isAbsolutePath(queue), "QUEUE_PATH_INVALID");
         require(QDir().mkpath(queue), "QUEUE_UNAVAILABLE");
         const auto request = QDir(queue).filePath(fingerprint + ".json");
@@ -771,15 +771,15 @@ private:
         if (retry.status == "INVALID" || (retry.status == "UNKNOWN" && retry.series >= 3))
             return "CATALOG_BLOCKED";
         if (now < retry.due) return "CATALOG_WAIT";
-        const auto launcher = qEnvironmentVariable("PRISM_ALPHA_LAUNCHER");
+        const auto launcher = qEnvironmentVariable("PRISM_MONET_LAUNCHER");
         require(QDir::isAbsolutePath(launcher), "LAUNCHER_PATH_INVALID");
         active_ = {QUuid::createUuid().toString(QUuid::WithoutBraces), key, fingerprint,
                    generation, source.path, request, now + 140000};
         producer_.setProgram(launcher);
-        producer_.setArguments({request, qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
-                                qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
-                                qEnvironmentVariable("PRISM_ALPHA_BUILD"),
-                                "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+        producer_.setArguments({request, qEnvironmentVariable("PRISM_MONET_CATALOG"),
+                                qEnvironmentVariable("PRISM_MONET_RECIPE"),
+                                qEnvironmentVariable("PRISM_MONET_BUILD"),
+                                "--worker", qEnvironmentVariable("PRISM_MONET_WORKER"),
                                 "--asset", source.path, "--generation", generation,
                                 "--attempt-id", active_.id});
         qInfo().noquote() << "PRODUCER_LAUNCH" << fingerprint << generation
@@ -838,15 +838,15 @@ private:
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
-    app.setApplicationName("prism-monet-alpha");
+    app.setApplicationName("prism-monet");
     app.setApplicationVersion(kRelease);
     QCommandLineParser options;
-    options.setApplicationDescription("PRISM Monet Alpha · Plasma Wayland");
+    options.setApplicationDescription("PRISM Monet · Plasma Wayland");
     options.addHelpOption();
     options.addVersionOption();
     options.addOptions({
         {"watch", "Follow the current wallpaper in the dedicated user service"},
-        {"restore", "Restore the colors recorded by this alpha after stopping its service"},
+        {"restore", "Restore the colors recorded by PRISM Monet after stopping its service"},
         {"prewarm", "Pre-catalog missing static gallery wallpapers at low priority (on-demand)"},
         {"dry-run", "With --prewarm, report declarative diff without producing records"},
         {"target", "With --prewarm, target display resolution WxH (default 2560x1600)", "WxH", "2560x1600"},
@@ -862,17 +862,17 @@ int main(int argc, char **argv)
     try {
         require(getuid() != 0, "Eseguire come utente Plasma");
         if (prewarm) {
-            const auto prewarmBin = qEnvironmentVariable("PRISM_ALPHA_PREWARM");
+            const auto prewarmBin = qEnvironmentVariable("PRISM_MONET_PREWARM");
             require(QDir::isAbsolutePath(prewarmBin) && QFileInfo(prewarmBin).isExecutable(),
                     "Helper prewarm non disponibile");
             QStringList args{
-                "--catalog", qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
-                "--queue", qEnvironmentVariable("PRISM_ALPHA_QUEUE"),
-                "--policy", qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
-                "--build", qEnvironmentVariable("PRISM_ALPHA_BUILD"),
-                "--resolver", qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver",
-                "--launcher", qEnvironmentVariable("PRISM_ALPHA_LAUNCHER"),
-                "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+                "--catalog", qEnvironmentVariable("PRISM_MONET_CATALOG"),
+                "--queue", qEnvironmentVariable("PRISM_MONET_QUEUE"),
+                "--policy", qEnvironmentVariable("PRISM_MONET_RECIPE"),
+                "--build", qEnvironmentVariable("PRISM_MONET_BUILD"),
+                "--resolver", qEnvironmentVariable("PRISM_MONET_HELPERS") + "/resolver",
+                "--launcher", qEnvironmentVariable("PRISM_MONET_LAUNCHER"),
+                "--worker", qEnvironmentVariable("PRISM_MONET_WORKER"),
                 "--target", options.value("target"),
                 "--low-priority"
             };
@@ -888,12 +888,12 @@ int main(int argc, char **argv)
         }
         require(QDir().mkpath(stateDir()), "Directory di stato non disponibile");
         QLockFile singleton(stateDir() + "/controller.lock");
-        require(singleton.tryLock(0), "Alpha già in esecuzione");
+        require(singleton.tryLock(0), "PRISM Monet già in esecuzione");
         if (restore) {
             qInfo().noquote() << Desktop::restore();
             return 0;
         }
-        require(qEnvironmentVariableIsSet("INVOCATION_ID"), "Avviare l'unità utente prism-monet-alpha.service");
+        require(qEnvironmentVariableIsSet("INVOCATION_ID"), "Avviare l'unità utente prism-monet.service");
         require(!qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")
              && QDBusConnection::sessionBus().isConnected(), "Sessione Wayland/D-Bus non disponibile");
         const auto settings = stateDir() + "/settings.json";

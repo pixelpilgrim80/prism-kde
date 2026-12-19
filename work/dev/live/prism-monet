@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+umask 077
+runtime=/usr/lib/prism-monet
+state=${XDG_STATE_HOME:-"$HOME/.local/state"}/prism-monet
+IFS= read -r generation < "$runtime/generation"
+case "$generation" in
+    ''|*[!a-zA-Z0-9._-]*) echo "Generazione pacchetto non valida" >&2; exit 78 ;;
+esac
+export PRISM_MONET_GENERATION="$generation"
+export PRISM_MONET_BUILD="$runtime"
+export PRISM_MONET_HELPERS="$runtime/live"
+export PRISM_MONET_RECIPE="$runtime/ricetta.json"
+export PRISM_MONET_CATALOG="$state/generations/$generation/catalog"
+export PRISM_MONET_QUEUE="$state/generations/$generation/queue"
+export PRISM_MONET_LAUNCHER="$runtime/launcher.sh"
+export PRISM_MONET_WORKER="$runtime/worker.sh"
+export PRISM_MONET_PREWARM="$runtime/prewarm.sh"
+exec "$runtime/prism-monet-bin" "$@"

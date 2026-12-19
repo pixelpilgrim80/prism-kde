@@ -24,14 +24,14 @@ DEFAULT_CORE_SHA = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/evidence/C
 SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
 FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))
 SOURCE_RUNTIME = ROOT / "runtime"
-EXACT_BIN = Path(os.environ.get("PRISM_LIVE_EXACT_BIN", str(SCRATCH / "build-exact/prism-monet-alpha-bin")))
-LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-alpha-bin")))
+EXACT_BIN = Path(os.environ.get("PRISM_LIVE_EXACT_BIN", str(SCRATCH / "build-exact/prism-monet-bin")))
+LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-bin")))
 CORE_SHA = Path(os.environ.get("PRISM_LIVE_CORE_SHA", str(DEFAULT_CORE_SHA)))
 
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(SOURCE_RUNTIME))
 import catalogo  # noqa: E402
-from test_q05_prewarm import isolated_env, verify_frozen_core, write_png  # noqa: E402
+from test_q05_prewarm import ensure_static_runtime, isolated_env, verify_frozen_core, write_png  # noqa: E402
 
 
 def make_observer(helpers_dir, wp_file):
@@ -183,12 +183,12 @@ raise SystemExit(produttore.main())
     pw = subprocess.Popen(
         [
             str(SOURCE_RUNTIME / "prewarm.sh"),
-            "--catalog", env_a["PRISM_ALPHA_CATALOG"],
-            "--queue", env_a["PRISM_ALPHA_QUEUE"],
-            "--policy", env_a["PRISM_ALPHA_RECIPE"],
-            "--build", env_a["PRISM_ALPHA_BUILD"],
-            "--resolver", env_a["PRISM_ALPHA_HELPERS"] + "/resolver",
-            "--launcher", env_a["PRISM_ALPHA_LAUNCHER"],
+            "--catalog", env_a["PRISM_MONET_CATALOG"],
+            "--queue", env_a["PRISM_MONET_QUEUE"],
+            "--policy", env_a["PRISM_MONET_RECIPE"],
+            "--build", env_a["PRISM_MONET_BUILD"],
+            "--resolver", env_a["PRISM_MONET_HELPERS"] + "/resolver",
+            "--launcher", env_a["PRISM_MONET_LAUNCHER"],
             "--worker", str(killer_worker),
             "--gallery-dir", str(gallery),
             "--low-priority",
@@ -207,7 +207,7 @@ raise SystemExit(produttore.main())
     os.kill(pw.pid, signal.SIGKILL)
     pw.wait(timeout=5)
 
-    catalog_a = Path(env_a["PRISM_ALPHA_CATALOG"])
+    catalog_a = Path(env_a["PRISM_MONET_CATALOG"])
     # Confirm 1st asset was already atomically committed and staging orphan exists right after SIGKILL.
     assert len(list(catalog_a.glob("*.json"))) == 1
     assert staged_dir.exists(), "Expected orphan .staging-* directory right after SIGKILL"
@@ -228,10 +228,10 @@ raise SystemExit(produttore.main())
     env_b = isolated_env(work / "r1b")
     img_b = work / "r1b/inter.png"
     d_b = write_png(img_b, 320, 200, (220, 40, 120), stripe=5)
-    req_b = Path(env_b["PRISM_ALPHA_QUEUE"]) / f"{d_b}.json"
+    req_b = Path(env_b["PRISM_MONET_QUEUE"]) / f"{d_b}.json"
     req_b.write_text(json.dumps({
         "source_sha256": d_b,
-        "generation": env_b["PRISM_ALPHA_GENERATION"],
+        "generation": env_b["PRISM_MONET_GENERATION"],
         "asset": str(img_b),
     }), encoding="utf-8")
 
@@ -239,8 +239,8 @@ raise SystemExit(produttore.main())
     w_proc = subprocess.Popen(
         [
             "/usr/bin/python3", "-B", str(SOURCE_RUNTIME / "produttore.py"),
-            str(req_b), env_b["PRISM_ALPHA_CATALOG"], env_b["PRISM_ALPHA_RECIPE"],
-            env_b["PRISM_ALPHA_BUILD"], "--pause", "BEFORE_PUBLISH",
+            str(req_b), env_b["PRISM_MONET_CATALOG"], env_b["PRISM_MONET_RECIPE"],
+            env_b["PRISM_MONET_BUILD"], "--pause", "BEFORE_PUBLISH",
         ],
         env=env_b, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
@@ -249,19 +249,19 @@ raise SystemExit(produttore.main())
     os.kill(w_proc.pid, signal.SIGKILL)
     w_proc.wait(timeout=5)
 
-    catalog_b = Path(env_b["PRISM_ALPHA_CATALOG"])
+    catalog_b = Path(env_b["PRISM_MONET_CATALOG"])
     assert not (catalog_b / f"{d_b}.json").exists()
     orphans_b = [p.name for p in catalog_b.iterdir() if p.name.startswith(".staging-")]
     assert len(orphans_b) == 1, orphans_b
-    assert not (Path(env_b["PRISM_ALPHA_QUEUE"]) / "esiti" / f"{d_b}.json").exists()
+    assert not (Path(env_b["PRISM_MONET_QUEUE"]) / "esiti" / f"{d_b}.json").exists()
 
     # Now launch INTERACTIVE via launcher.sh: must clean orphan staging and publish confirmed READY receipt!
     rec_proc = subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_b), env_b["PRISM_ALPHA_CATALOG"], env_b["PRISM_ALPHA_RECIPE"],
-            env_b["PRISM_ALPHA_BUILD"], "--worker", env_b["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_b), "--generation", env_b["PRISM_ALPHA_GENERATION"],
+            str(req_b), env_b["PRISM_MONET_CATALOG"], env_b["PRISM_MONET_RECIPE"],
+            env_b["PRISM_MONET_BUILD"], "--worker", env_b["PRISM_MONET_WORKER"],
+            "--asset", str(img_b), "--generation", env_b["PRISM_MONET_GENERATION"],
             "--attempt-id", "r1b-recover",
         ],
         env=env_b, capture_output=True, text=True, timeout=30,
@@ -300,13 +300,13 @@ def test_r2_concurrent_productions_worker_lock(work):
     ]
     procs = []
     for img, dig, aid in launch_specs:
-        req = Path(env["PRISM_ALPHA_QUEUE"]) / f"{dig}.json"
+        req = Path(env["PRISM_MONET_QUEUE"]) / f"{dig}.json"
         p = subprocess.Popen(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(img), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(img), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", aid,
             ],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -326,26 +326,27 @@ def test_r2_concurrent_productions_worker_lock(work):
 
     # Complete remaining assets sequentially and verify zero orphans and 4/4 valid records.
     for img, dig in assets:
-        req = Path(env["PRISM_ALPHA_QUEUE"]) / f"{dig}.json"
+        req = Path(env["PRISM_MONET_QUEUE"]) / f"{dig}.json"
         r = subprocess.run(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(img), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(img), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", f"final-{dig[:8]}",
             ],
             env=env, capture_output=True, text=True, timeout=30,
         )
         assert r.returncode == 0 and json.loads(r.stdout)["status"] == "READY"
 
-    catalog = Path(env["PRISM_ALPHA_CATALOG"])
+    catalog = Path(env["PRISM_MONET_CATALOG"])
     leftovers = [p.name for p in catalog.iterdir() if p.name.startswith(".staging-") or p.name.endswith(".pending")]
     assert not leftovers, leftovers
-    policy = json.loads((FROZEN_RUNTIME / "ricetta.json").read_text(encoding="utf-8"))
+    rt = ensure_static_runtime()
+    policy = json.loads((rt / "ricetta.json").read_text(encoding="utf-8"))
     for _, dig in assets:
         catalogo.validate(json.loads((catalog / f"{dig}.json").read_text(encoding="utf-8")),
-                          catalogo.recipe(dig, FROZEN_RUNTIME, policy["generation"]))
+                          catalogo.recipe(dig, rt, policy["generation"]))
 
     return {
         "status": "PASS",
@@ -366,13 +367,13 @@ def test_r3_wallpaper_and_recipe_change_mid_flight(work):
     d_b = write_png(img_b, 320, 200, (220, 120, 20), stripe=5)
 
     # Pre-populate B in catalog so B is immediately READY when switched to.
-    req_b = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_b}.json"
+    req_b = Path(env["PRISM_MONET_QUEUE"]) / f"{d_b}.json"
     subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_b), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_b), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_b), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(img_b), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "seed-b",
         ],
         env=env, check=True, capture_output=True, text=True,
@@ -397,22 +398,22 @@ exec "{SOURCE_RUNTIME / 'worker.sh'}" "$@"
 
     env.update({
         "INVOCATION_ID": "test-q06-r3a",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_WORKER": str(delayed_worker),
-        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_WORKER": str(delayed_worker),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
         "Q05_STOP": str(work / "r3a/stop"),
         "Q05_TICK": str(work / "r3a/tick"),
     })
 
     switched = {"done": False}
-    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
 
     def cond(_proc):
         if a_started.exists() and not switched["done"]:
             wp_file.write_text(str(img_b), encoding="utf-8")
             Path(env["Q05_TICK"]).write_text("1", encoding="utf-8")
             switched["done"] = True
-        if switched["done"] and (Path(env["PRISM_ALPHA_CATALOG"]) / f"{d_a}.json").exists() and journal_path.exists():
+        if switched["done"] and (Path(env["PRISM_MONET_CATALOG"]) / f"{d_a}.json").exists() and journal_path.exists():
             j = json.loads(journal_path.read_text(encoding="utf-8"))
             if j.get("digest") == d_b:
                 # Let one more scan tick pass after A finished to confirm A never overwrites B!
@@ -431,13 +432,13 @@ exec "{SOURCE_RUNTIME / 'worker.sh'}" "$@"
     img_r = work / "r3b/img.png"
     d_r = write_png(img_r, 320, 200, (60, 170, 120), stripe=4)
     # Produce under Generation 1
-    req_r1 = Path(env_r["PRISM_ALPHA_QUEUE"]) / f"{d_r}.json"
+    req_r1 = Path(env_r["PRISM_MONET_QUEUE"]) / f"{d_r}.json"
     r1 = subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_r1), env_r["PRISM_ALPHA_CATALOG"], env_r["PRISM_ALPHA_RECIPE"],
-            env_r["PRISM_ALPHA_BUILD"], "--worker", env_r["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_r), "--generation", env_r["PRISM_ALPHA_GENERATION"],
+            str(req_r1), env_r["PRISM_MONET_CATALOG"], env_r["PRISM_MONET_RECIPE"],
+            env_r["PRISM_MONET_BUILD"], "--worker", env_r["PRISM_MONET_WORKER"],
+            "--asset", str(img_r), "--generation", env_r["PRISM_MONET_GENERATION"],
             "--attempt-id", "gen1",
         ],
         env=env_r, capture_output=True, text=True, check=True,
@@ -445,19 +446,19 @@ exec "{SOURCE_RUNTIME / 'worker.sh'}" "$@"
     assert json.loads(r1.stdout)["status"] == "READY"
     # Create a distinct recipe/generation policy file (simulating recipe_id change) pointing to the SAME catalog dir:
     # must be rejected as recipe mismatch (strict isolation, NOT quarantined/overwritten!).
-    alt_policy = json.loads((FROZEN_RUNTIME / "ricetta.json").read_text(encoding="utf-8"))
-    alt_policy["generation"] = "alpha-static-alt-recipe-test-generation"
+    alt_policy = json.loads((ensure_static_runtime() / "ricetta.json").read_text(encoding="utf-8"))
+    alt_policy["generation"] = "static-alt-recipe-test-generation"
     alt_policy_path = work / "r3b/ricetta-alt.json"
     alt_policy_path.write_text(json.dumps(alt_policy, indent=2), encoding="utf-8")
 
-    req_r2 = Path(env_r["PRISM_ALPHA_QUEUE"]) / f"{d_r}.json"
+    req_r2 = Path(env_r["PRISM_MONET_QUEUE"]) / f"{d_r}.json"
     # Attempting to use gen2 policy on gen1 catalog entry MUST fail cleanly with INVALID without destroying gen1 record!
-    orig_bytes = (Path(env_r["PRISM_ALPHA_CATALOG"]) / f"{d_r}.json").read_bytes()
+    orig_bytes = (Path(env_r["PRISM_MONET_CATALOG"]) / f"{d_r}.json").read_bytes()
     r2 = subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_r2), env_r["PRISM_ALPHA_CATALOG"], str(alt_policy_path),
-            env_r["PRISM_ALPHA_BUILD"], "--worker", env_r["PRISM_ALPHA_WORKER"],
+            str(req_r2), env_r["PRISM_MONET_CATALOG"], str(alt_policy_path),
+            env_r["PRISM_MONET_BUILD"], "--worker", env_r["PRISM_MONET_WORKER"],
             "--asset", str(img_r), "--generation", alt_policy["generation"],
             "--attempt-id", "gen2-conflict",
         ],
@@ -465,8 +466,8 @@ exec "{SOURCE_RUNTIME / 'worker.sh'}" "$@"
     )
     r2_json = json.loads(r2.stdout)
     assert r2.returncode == 2 and r2_json["status"] == "INVALID", r2_json
-    assert (Path(env_r["PRISM_ALPHA_CATALOG"]) / f"{d_r}.json").read_bytes() == orig_bytes
-    assert not (Path(env_r["PRISM_ALPHA_CATALOG"]) / ".quarantine").exists()
+    assert (Path(env_r["PRISM_MONET_CATALOG"]) / f"{d_r}.json").read_bytes() == orig_bytes
+    assert not (Path(env_r["PRISM_MONET_CATALOG"]) / ".quarantine").exists()
 
     # Using a separate generation catalog directory succeeds cleanly (strict per-generation isolation).
     alt_cat = work / "r3b/catalog-gen2"
@@ -477,7 +478,7 @@ exec "{SOURCE_RUNTIME / 'worker.sh'}" "$@"
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
             str(alt_q / f"{d_r}.json"), str(alt_cat), str(alt_policy_path),
-            env_r["PRISM_ALPHA_BUILD"], "--worker", env_r["PRISM_ALPHA_WORKER"],
+            env_r["PRISM_MONET_BUILD"], "--worker", env_r["PRISM_MONET_WORKER"],
             "--asset", str(img_r), "--generation", alt_policy["generation"],
             "--attempt-id", "gen2-isolated",
         ],
@@ -512,20 +513,20 @@ def test_r4_corrupt_catalog_quarantine_and_manual_protection_preserved(work):
     )
     assert json.loads(r0.stdout)["produced"] == 3
 
-    # First let LiveController publish SLOTS_PUBLISHED so PrismMonetAlphaLight is owned in desktop.json.
+    # First let LiveController publish SLOTS_PUBLISHED so PrismMonetLight is owned in desktop.json.
     wp_file = work / "r4/current_wp.txt"
     wp_file.write_text(str(img_trunc), encoding="utf-8")
     helpers = work / "r4/helpers"
     make_observer(helpers, wp_file)
     env.update({
         "INVOCATION_ID": "test-q06-r4-live",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
         "Q05_STOP": str(work / "r4/stop"),
         "Q05_TICK": str(work / "r4/tick"),
     })
-    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
-    status_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/status.json"
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
+    status_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/status.json"
     rc0, out0, err0 = run_watch_until(
         env,
         lambda _p: journal_path.exists()
@@ -534,13 +535,13 @@ def test_r4_corrupt_catalog_quarantine_and_manual_protection_preserved(work):
     )
     assert rc0 == 0, out0 + err0
 
-    # Establish a manual user edit on the owned PrismMonetAlphaLight.colors BEFORE catalog corruption!
-    user_scheme = scheme_dir / "PrismMonetAlphaLight.colors"
+    # Establish a manual user edit on the owned PrismMonetLight.colors BEFORE catalog corruption!
+    user_scheme = scheme_dir / "PrismMonetLight.colors"
     user_custom_bytes = user_scheme.read_bytes() + b"\n# USER MANUAL EDIT\n"
     user_scheme.write_bytes(user_custom_bytes)
     kdeglobals_before = kdeglobals.read_bytes()
 
-    catalog = Path(env["PRISM_ALPHA_CATALOG"])
+    catalog = Path(env["PRISM_MONET_CATALOG"])
     # Inject 3 faults:
     # (a) truncated JSON file
     (catalog / f"{d_trunc}.json").write_bytes(b'{"recipe": {"schema": 1, "trunc')
@@ -588,9 +589,10 @@ def test_r4_corrupt_catalog_quarantine_and_manual_protection_preserved(work):
     assert kdeglobals.read_bytes() == kdeglobals_before
 
     # Validate regenerated record
-    policy = json.loads((FROZEN_RUNTIME / "ricetta.json").read_text(encoding="utf-8"))
+    rt = ensure_static_runtime()
+    policy = json.loads((rt / "ricetta.json").read_text(encoding="utf-8"))
     catalogo.validate(json.loads((catalog / f"{d_trunc}.json").read_text(encoding="utf-8")),
-                      catalogo.recipe(d_trunc, FROZEN_RUNTIME, policy["generation"]))
+                      catalogo.recipe(d_trunc, rt, policy["generation"]))
     q_files = list((catalog / ".quarantine").glob("*.json"))
     assert len(q_files) == 3, q_files
 
@@ -612,13 +614,13 @@ def test_r5_desktop_faults_and_closed_contracts(work):
 
     # Pre-populate catalog with A and B.
     for img, dig in [(img_a, d_a), (img_b, d_b)]:
-        req = Path(env["PRISM_ALPHA_QUEUE"]) / f"{dig}.json"
+        req = Path(env["PRISM_MONET_QUEUE"]) / f"{dig}.json"
         subprocess.run(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(img), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(img), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", f"prep-{dig[:8]}",
             ],
             env=env, check=True, capture_output=True, text=True,
@@ -630,12 +632,12 @@ def test_r5_desktop_faults_and_closed_contracts(work):
     make_observer(helpers, wp_file)
     env.update({
         "INVOCATION_ID": "test-q06-r5",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
         "Q05_STOP": str(work / "r5/stop"),
         "Q05_TICK": str(work / "r5/tick"),
     })
-    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
 
     # --- R5a: Crash (Q06_FAULT=file -> _exit(92)) mid putCatalog ---
     env_fault_file = {**env, "Q06_FAULT": "file"}
@@ -657,9 +659,9 @@ def test_r5_desktop_faults_and_closed_contracts(work):
     assert j_pub.get("persistence") == "confirmed" and "pending" not in j_pub, j_pub
     assert not list(scheme_dir.glob(".prism-monet-owned-*"))
 
-    # --- R5b: Select PrismMonetAlphaLight (exact KCM projection), then crash (Q06_FAULT=config -> _exit(93)) ---
-    light_bytes = (scheme_dir / "PrismMonetAlphaLight.colors").read_bytes()
-    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    # --- R5b: Select PrismMonetLight (exact KCM projection), then crash (Q06_FAULT=config -> _exit(93)) ---
+    light_bytes = (scheme_dir / "PrismMonetLight.colors").read_bytes()
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetLight")
 
     # Switch to B first to get APPLIED (establishes owned/baseline on B -> wait: apply B with Q06_FAULT=config!)
     # Actually: first switch to B cleanly to establish owned/baseline in desktop.json, then switch back to A with Q06_FAULT=config!
@@ -704,7 +706,7 @@ def test_r5_desktop_faults_and_closed_contracts(work):
 
     # Change wallpaper back to B + restart service: user edit MUST be preserved (MANUAL_CHANGE_PRESERVED)!
     wp_file.write_text(str(img_b), encoding="utf-8")
-    status_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/status.json"
+    status_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/status.json"
     rc_m, out_m, err_m = run_watch_until(
         env,
         lambda _p: status_path.exists()
@@ -751,13 +753,13 @@ sleep 30
 """, encoding="utf-8")
     pause_worker.chmod(0o755)
 
-    req_int = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_int}.json"
+    req_int = Path(env["PRISM_MONET_QUEUE"]) / f"{d_int}.json"
     p_int = subprocess.Popen(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_int), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", str(pause_worker),
-            "--asset", str(img_int), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_int), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", str(pause_worker),
+            "--asset", str(img_int), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "r6-sigkill",
         ],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -767,7 +769,7 @@ sleep 30
         time.sleep(0.02)
     assert entered.exists(), "Interactive launcher did not reach worker"
 
-    wants_dir = Path(env["PRISM_ALPHA_QUEUE"]) / ".interactive.wants"
+    wants_dir = Path(env["PRISM_MONET_QUEUE"]) / ".interactive.wants"
     wants_before = list(wants_dir.glob("*.want"))
     assert len(wants_before) == 1, wants_before
 
@@ -785,12 +787,12 @@ sleep 30
     res = json.loads(r.stdout)
     assert res["status"] == "COMPLETED" and res["produced"] == 1, res
     assert not list(wants_dir.glob("*.want")), "Stale .want was not cleaned"
-    assert (Path(env["PRISM_ALPHA_CATALOG"]) / f"{d_bg}.json").is_file()
+    assert (Path(env["PRISM_MONET_CATALOG"]) / f"{d_bg}.json").is_file()
     return {"status": "PASS", "stale_want_cleaned": True, "prewarm_produced": res["produced"]}
 
 
 def test_r7_sigterm_graceful_shutdown(work):
-    """Verify real SIGTERM to prism-monet-alpha-bin --watch invokes LiveController::stop(),
+    """Verify real SIGTERM to prism-monet-bin --watch invokes LiveController::stop(),
     preempts background prewarm cleanly, exits with rc=0 and releases controller.lock."""
     env = isolated_env(work / "r7")
     seed_isolated_kde(env, "BreezeLight")
@@ -801,13 +803,13 @@ def test_r7_sigterm_graceful_shutdown(work):
         write_png(gallery / f"extra_{i}.png", 400, 250, (40 + i * 40, 160, 90), stripe=i + 2)
 
     # Pre-seed current wallpaper A so LiveController launches background prewarm immediately on startup!
-    req_a = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_a}.json"
+    req_a = Path(env["PRISM_MONET_QUEUE"]) / f"{d_a}.json"
     subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-            "--asset", str(bg_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_a), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(bg_a), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "r7-seed-a",
         ],
         env=env, check=True, capture_output=True, text=True,
@@ -838,9 +840,9 @@ raise SystemExit(produttore.main())
     make_observer(helpers, wp_file)
     env.update({
         "INVOCATION_ID": "test-q06-r7",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_WORKER": str(slow_pw_worker),
-        "PRISM_ALPHA_PREWARM_GALLERY_DIR": str(gallery),
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_WORKER": str(slow_pw_worker),
+        "PRISM_MONET_PREWARM_GALLERY_DIR": str(gallery),
         "Q05_STOP": str(work / "r7/never_stop"),
         "Q05_TICK": str(work / "r7/tick"),
     })
@@ -857,7 +859,7 @@ raise SystemExit(produttore.main())
     assert proc.returncode == 0, f"Expected clean exit 0 on SIGTERM, got {proc.returncode}\n{combined}"
     assert "SIGNAL_STOP 15" in combined, combined
     assert "PREWARM_PREEMPT controller_stop" in combined, combined
-    lock_file = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/controller.lock"
+    lock_file = Path(env["XDG_STATE_HOME"]) / "prism-monet/controller.lock"
     assert not lock_file.exists(), "controller.lock was not released cleanly on SIGTERM"
     return {"status": "PASS", "exit_code": proc.returncode, "signal_handled": True}
 
@@ -869,13 +871,13 @@ def test_r8_unchanged_colors_clears_stale_protection(work):
     kdeglobals, scheme_dir = seed_isolated_kde(env, "BreezeLight")
     img_a = work / "r8/a.png"
     d_a = write_png(img_a, 320, 200, (35, 110, 220), stripe=2)
-    req_a = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_a}.json"
+    req_a = Path(env["PRISM_MONET_QUEUE"]) / f"{d_a}.json"
     subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_a), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(img_a), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "r8-a",
         ],
         env=env, check=True, capture_output=True, text=True,
@@ -886,14 +888,14 @@ def test_r8_unchanged_colors_clears_stale_protection(work):
     make_observer(helpers, wp_file)
     env.update({
         "INVOCATION_ID": "test-q06-r8",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
         "Q05_STOP": str(work / "r8/stop"),
         "Q05_TICK": str(work / "r8/tick"),
     })
-    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
 
-    # Publish slots, then select PrismMonetAlphaLight with a manual AccentColor and run --restore -> RESTORED_SELECTIVELY.
+    # Publish slots, then select PrismMonetLight with a manual AccentColor and run --restore -> RESTORED_SELECTIVELY.
     rc1, out1, err1 = run_watch_until(
         env,
         lambda _p: journal_path.exists()
@@ -901,8 +903,8 @@ def test_r8_unchanged_colors_clears_stale_protection(work):
         timeout_s=10.0,
     )
     assert rc1 == 0, out1 + err1
-    light_bytes = (scheme_dir / "PrismMonetAlphaLight.colors").read_bytes()
-    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    light_bytes = (scheme_dir / "PrismMonetLight.colors").read_bytes()
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetLight")
     kdeglobals.write_text(
         kdeglobals.read_text(encoding="utf-8").replace("[General]\n", "[General]\nAccentColor=255,0,128\n", 1),
         encoding="utf-8",
@@ -912,12 +914,12 @@ def test_r8_unchanged_colors_clears_stale_protection(work):
     j_before = json.loads(journal_path.read_text(encoding="utf-8"))
     assert j_before.get("protection", {}).get("active") is True, j_before
 
-    # Now user explicitly removes custom AccentColor (realigns to PrismMonetAlphaLight) on SAME wallpaper A!
+    # Now user explicitly removes custom AccentColor (realigns to PrismMonetLight) on SAME wallpaper A!
     # Also ensure Dark slot is restored by Live -> first test exact UNCHANGED_COLORS by keeping Dark or letting Live re-publish:
     # Let's restore Dark slot to match A so filesTo is empty AND to is empty -> exact UNCHANGED_COLORS path!
-    rec = json.loads((Path(env["PRISM_ALPHA_CATALOG"]) / f"{d_a}.json").read_text(encoding="utf-8"))
-    dark_bytes = rec["schemes"]["Dark"]["text"].replace("Name=Monet KDE Dark\n", "Name=PRISM Monet Alpha Dark\n").encode("utf-8")
-    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    rec = json.loads((Path(env["PRISM_MONET_CATALOG"]) / f"{d_a}.json").read_text(encoding="utf-8"))
+    dark_bytes = rec["schemes"]["Dark"]["text"].replace("Name=Monet KDE Dark\n", "Name=PRISM Monet Dark\n").encode("utf-8")
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetLight")
     # Put Dark back and register it in catalog? Even simpler: let Live run once (publishes Dark -> APPLIED clears protection),
     # then manually test exact UNCHANGED_COLORS by injecting protection on APPLIED state:
     # Actually: let's test the exact RESTORED_SELECTIVELY -> realign -> Live clears protection path directly!

@@ -1,13 +1,13 @@
-pkgbase=prism-monet-alpha
-pkgname=(prism-monet-alpha-runtime prism-monet-alpha-live)
-pkgver=5.2.4rc1
-pkgrel=6
+pkgbase=prism-monet
+pkgname=(prism-monet-runtime prism-monet-live)
+pkgver=5.2.4
+pkgrel=1
 arch=(x86_64)
 license=(LicenseRef-PRISM-Undetermined GPL-2.0-or-later)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
              qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma python)
 options=(!debug !strip staticlibs !lto)
-source=(prism-monet-alpha-source.tar.gz)
+source=(prism-monet-source.tar.gz)
 sha256sums=(SOURCE_SHA256)
 
 build() {
@@ -15,7 +15,7 @@ build() {
   cmake -S "$srcdir/work" -B "$srcdir/build" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DPRISM_MONET_RELEASE="${pkgver}-${pkgrel}-q06" \
+    -DPRISM_MONET_RELEASE="${pkgver}-${pkgrel}" \
     -DBUILD_TESTING=OFF \
     -DPRISM_BUILD_RMCC=OFF \
     -DPRISM_BUILD_KDE=OFF \
@@ -25,32 +25,39 @@ build() {
   cmake --build "$srcdir/build" --parallel "${PRISM_BUILD_JOBS:-3}"
 }
 
-package_prism-monet-alpha-runtime() {
-  pkgdesc='PRISM Monet alpha static wallpaper catalog producer, prewarm and private helpers (Q01-Q06)'
+package_prism-monet-runtime() {
+  pkgdesc='PRISM Monet static wallpaper catalog producer, prewarm and private helpers'
   depends=(glibc libgcc libstdc++ qt6-base qt6-declarative
            'plasma-workspace>=6.8.4' libplasma libkscreen kpackage kcoreaddons kconfig
            kirigami libglvnd python util-linux)
-  DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component alpha_runtime
+  conflicts=(prism-monet-alpha-runtime)
+  replaces=(prism-monet-alpha-runtime)
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component monet_runtime
 
-  local rt="$pkgdir/usr/lib/prism-monet-alpha"
+  local rt="$pkgdir/usr/lib/prism-monet"
   if [[ -n "${PRISM_REUSE_FROZEN_RUNTIME_PKG:-}" && -f "$PRISM_REUSE_FROZEN_RUNTIME_PKG" ]]; then
-    bsdtar --no-same-owner -xf "$PRISM_REUSE_FROZEN_RUNTIME_PKG" -C "$pkgdir" \
+    local stage="$srcdir/frozen-extract"
+    rm -rf "$stage" && mkdir -p "$stage"
+    bsdtar --no-same-owner -xf "$PRISM_REUSE_FROZEN_RUNTIME_PKG" -C "$stage" \
       usr/lib/prism-monet-alpha/classic/libmonet_engine.a \
       usr/lib/prism-monet-alpha/seed/prism-seed-5.x \
-      usr/lib/prism-monet-alpha/translator/prism-monet-translator \
-      usr/lib/prism-monet-alpha/ricetta.json \
-      usr/lib/prism-monet-alpha/generation
+      usr/lib/prism-monet-alpha/translator/prism-monet-translator
+    install -Dm644 "$stage/usr/lib/prism-monet-alpha/classic/libmonet_engine.a" "$rt/classic/libmonet_engine.a"
+    install -Dm755 "$stage/usr/lib/prism-monet-alpha/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
+    install -Dm755 "$stage/usr/lib/prism-monet-alpha/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
   else
     install -Dm644 "$srcdir/build/classic/libmonet_engine.a" "$rt/classic/libmonet_engine.a"
     install -Dm755 "$srcdir/build/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
     install -Dm755 "$srcdir/build/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
-    python3 -B "$srcdir/work/dev/live/ricetta-build.py" "$rt" "$rt"
   fi
+  python3 -B "$srcdir/work/dev/live/ricetta-build.py" "$rt" "$rt"
 }
 
-package_prism-monet-alpha-live() {
-  pkgdesc='Opt-in PRISM Monet static wallpaper alpha controller and systemd user unit (Q01-Q06)'
-  depends=("prism-monet-alpha-runtime=$pkgver-$pkgrel" glibc libgcc libstdc++
+package_prism-monet-live() {
+  pkgdesc='Opt-in PRISM Monet static wallpaper controller and systemd user unit'
+  depends=("prism-monet-runtime=$pkgver-$pkgrel" glibc libgcc libstdc++
            qt6-base kconfig systemd)
-  DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component alpha_live
+  conflicts=(prism-monet-alpha-live)
+  replaces=(prism-monet-alpha-live)
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component monet_live
 }

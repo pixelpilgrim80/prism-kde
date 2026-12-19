@@ -105,7 +105,7 @@ void legacyUnits()
     process.start("/usr/bin/systemctl", {"--user", "list-units", "--all", "--plain",
                   "--no-legend", "--no-pager", "monet-kde@*.service",
                   "monet-kde-static-follow.service", "prism-kde-auto-follow.service",
-                  "prism-monet-live.service"});
+                  "prism-monet-live.service", "prism-monet-alpha.service"});
     require(process.waitForFinished(4000) && process.exitStatus() == QProcess::NormalExit
             && process.exitCode() == 0, "Verifica delle unità writer precedenti fallita");
     for (const auto &line : process.readAllStandardOutput().split('\n')) {
@@ -314,7 +314,7 @@ private:
 
 QString journalPath() { return stateDir() + "/desktop.json"; }
 
-const QStringList catalogIds{"PrismMonetAlphaLight", "PrismMonetAlphaDark"};
+const QStringList catalogIds{"PrismMonetLight", "PrismMonetDark"};
 
 constexpr int alternateCount = 32;
 
@@ -326,7 +326,7 @@ QString slotId(const QString &nominal, int index)
 bool validSlot(const QString &id)
 {
     static const QRegularExpression pattern(
-        "^PrismMonetAlpha(?:Light|Dark)(?:-(?:[1-9]|[12][0-9]|3[0-2]))?$");
+        "^PrismMonet(?:Light|Dark)(?:-(?:[1-9]|[12][0-9]|3[0-2]))?$");
     return pattern.match(id).hasMatch();
 }
 
@@ -918,7 +918,7 @@ void transact(QJsonObject state, QJsonObject next, const QByteArray &before,
 
 }
 
-QString stateDir() { return stateHome() + "/prism-monet-alpha"; }
+QString stateDir() { return stateHome() + "/prism-monet"; }
 
 QByteArray readFile(const QString &path)
 {

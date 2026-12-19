@@ -11,8 +11,8 @@ else
     files=(git -C "$root" ls-files -z --cached --others --exclude-standard -- work)
 fi
 "${files[@]}" | LC_ALL=C sort -zu |
-    tar --directory="$root" --null --files-from=- --create --gzip --file="$build/prism-monet-alpha-source.tar.gz"
-hash=$(sha256sum "$build/prism-monet-alpha-source.tar.gz")
+    tar --directory="$root" --null --files-from=- --create --gzip --file="$build/prism-monet-source.tar.gz"
+hash=$(sha256sum "$build/prism-monet-source.tar.gz")
 sed "s/SOURCE_SHA256/${hash%% *}/" "$root/packaging/prism-monet/PKGBUILD" > "$build/PKGBUILD"
 cd -- "$build"
 makepkg --printsrcinfo > .SRCINFO

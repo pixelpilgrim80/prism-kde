@@ -26,15 +26,15 @@ def build_exact_and_lab(live_root=None, scratch=None):
     src_dir = live_root / "src"
     wallpaper_inc = live_root.parent / "wallpaper/native"
     cmake_tpl = f"""cmake_minimum_required(VERSION 3.28)
-project(prism_monet_alpha_test LANGUAGES CXX)
+project(prism_monet_test LANGUAGES CXX)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui DBus)
 find_package(KF6Config REQUIRED)
-add_executable(prism-monet-alpha-bin variant/prism-monet-live.cpp variant/desktop-autorita.cpp)
-set_target_properties(prism-monet-alpha-bin PROPERTIES AUTOMOC ON)
-target_compile_features(prism-monet-alpha-bin PRIVATE cxx_std_20)
-target_include_directories(prism-monet-alpha-bin PRIVATE "{wallpaper_inc}")
-target_compile_definitions(prism-monet-alpha-bin PRIVATE PRISM_MONET_RELEASE="5.2.4-rc1-q06-test")
-target_link_libraries(prism-monet-alpha-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::ConfigCore)
+add_executable(prism-monet-bin variant/prism-monet-live.cpp variant/desktop-autorita.cpp)
+set_target_properties(prism-monet-bin PROPERTIES AUTOMOC ON)
+target_compile_features(prism-monet-bin PRIVATE cxx_std_20)
+target_include_directories(prism-monet-bin PRIVATE "{wallpaper_inc}")
+target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.2.4-test")
+target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::ConfigCore)
 """
     # 1. Exact build (no seams)
     exact_src = scratch / "exact-src"
@@ -109,7 +109,7 @@ target_link_libraries(prism-monet-alpha-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus
         check=True,
     )
     subprocess.run(["cmake", "--build", str(lab_build), "--parallel", "2"], check=True)
-    return exact_build / "prism-monet-alpha-bin", lab_build / "prism-monet-alpha-bin"
+    return exact_build / "prism-monet-bin", lab_build / "prism-monet-bin"
 
 
 if __name__ == "__main__":

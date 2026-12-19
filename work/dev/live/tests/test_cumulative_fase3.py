@@ -20,7 +20,7 @@ DEFAULT_FROZEN = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/runtime-froz
 SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
 FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))
 SOURCE_RUNTIME = ROOT / "runtime"
-LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-alpha-bin")))
+LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-bin")))
 
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(SOURCE_RUNTIME))
@@ -44,19 +44,19 @@ def test_chromatic_payload_invariance(work):
         expected_digest = ref["recipe"]["source_sha256"]
         if hashlib.sha256(src_path.read_bytes()).hexdigest() != expected_digest:
             continue
-        req = Path(env["PRISM_ALPHA_QUEUE"]) / f"{expected_digest}.json"
+        req = Path(env["PRISM_MONET_QUEUE"]) / f"{expected_digest}.json"
         proc = subprocess.run(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(src_path), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(src_path), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", f"inv-{checked}",
             ],
             env=env, capture_output=True, text=True, timeout=30,
         )
         assert proc.returncode == 0, proc.stderr
-        actual = json.loads((Path(env["PRISM_ALPHA_CATALOG"]) / f"{expected_digest}.json").read_text(encoding="utf-8"))
+        actual = json.loads((Path(env["PRISM_MONET_CATALOG"]) / f"{expected_digest}.json").read_text(encoding="utf-8"))
         assert actual["seed"] == ref["seed"], f"Seed diverged for {expected_digest}"
         assert actual["translator"] == ref["translator"], f"Translator metadata diverged for {expected_digest}"
         assert actual["schemes"] == ref["schemes"], f"Chromatic scheme payloads diverged for {expected_digest}"
@@ -71,15 +71,15 @@ def test_q02_regression_on_candidate(work):
     env = isolated_env(work / "reg_q02")
     img_a = work / "reg_q02/a.png"
     d_a = write_png(img_a, 320, 200, (40, 120, 210), stripe=2)
-    req_a = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_a}.json"
+    req_a = Path(env["PRISM_MONET_QUEUE"]) / f"{d_a}.json"
 
     # First run publishes READY; second run must reuse READY (attempts stays 1, catalog_already_ready).
     r1 = subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_a), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(img_a), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "q02-1",
         ],
         env=env, capture_output=True, text=True, check=True,
@@ -90,9 +90,9 @@ def test_q02_regression_on_candidate(work):
     r2 = subprocess.run(
         [
             str(SOURCE_RUNTIME / "launcher.sh"),
-            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-            "--asset", str(img_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            str(req_a), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(img_a), "--generation", env["PRISM_MONET_GENERATION"],
             "--attempt-id", "q02-2",
         ],
         env=env, capture_output=True, text=True, check=True,
@@ -104,14 +104,14 @@ def test_q02_regression_on_candidate(work):
     bad_png = work / "reg_q02/bad.png"
     bad_png.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDRtruncated")
     d_bad = hashlib.sha256(bad_png.read_bytes()).hexdigest()
-    req_bad = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_bad}.json"
+    req_bad = Path(env["PRISM_MONET_QUEUE"]) / f"{d_bad}.json"
     for i in range(1, 4):
         rb = subprocess.run(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req_bad), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(bad_png), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req_bad), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(bad_png), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", f"q02-bad-{i}",
             ],
             env=env, capture_output=True, text=True,
@@ -125,7 +125,7 @@ def test_q02_regression_on_candidate(work):
 def test_q03_and_q04_fix04_regression_on_candidate(work):
     """Q03 + Q04-FIX04 regression on Q06 candidate:
     - Foreign scheme BreezeLight -> SLOTS_PUBLISHED while preserving BreezeLight
-    - Selecting PrismMonetAlphaLight with BOTH AccentColor and accentColorFromWallpaper omitted
+    - Selecting PrismMonetLight with BOTH AccentColor and accentColorFromWallpaper omitted
       must apply cleanly (no false MANUAL_CHANGE_PRESERVED) across A <-> B
     - Clean --restore returns RESTORED and subsequent restart reuses READY without producer."""
     env = isolated_env(work / "reg_q03_q04")
@@ -136,13 +136,13 @@ def test_q03_and_q04_fix04_regression_on_candidate(work):
     d_b = write_png(img_b, 320, 200, (215, 90, 45), stripe=4)
 
     for img, dig in [(img_a, d_a), (img_b, d_b)]:
-        req = Path(env["PRISM_ALPHA_QUEUE"]) / f"{dig}.json"
+        req = Path(env["PRISM_MONET_QUEUE"]) / f"{dig}.json"
         subprocess.run(
             [
                 str(SOURCE_RUNTIME / "launcher.sh"),
-                str(req), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
-                env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
-                "--asset", str(img), "--generation", env["PRISM_ALPHA_GENERATION"],
+                str(req), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+                env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+                "--asset", str(img), "--generation", env["PRISM_MONET_GENERATION"],
                 "--attempt-id", f"prep-{dig[:8]}",
             ],
             env=env, check=True, capture_output=True, text=True,
@@ -154,12 +154,12 @@ def test_q03_and_q04_fix04_regression_on_candidate(work):
     make_observer(helpers, wp_file)
     env.update({
         "INVOCATION_ID": "test-reg-q03-q04",
-        "PRISM_ALPHA_HELPERS": str(helpers),
-        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
         "Q05_STOP": str(work / "reg_q03_q04/stop"),
         "Q05_TICK": str(work / "reg_q03_q04/tick"),
     })
-    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
 
     # Q04 part 1: Foreign scheme BreezeLight -> SLOTS_PUBLISHED, kdeglobals untouched.
     kde_before = kdeglobals.read_bytes()
@@ -171,9 +171,9 @@ def test_q03_and_q04_fix04_regression_on_candidate(work):
     )
     assert rc1 == 0 and kdeglobals.read_bytes() == kde_before, out1 + err1
 
-    # Q04-FIX04 part 2: Select PrismMonetAlphaLight with BOTH AccentColor & accentColorFromWallpaper omitted.
-    light_bytes = (scheme_dir / "PrismMonetAlphaLight.colors").read_bytes()
-    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    # Q04-FIX04 part 2: Select PrismMonetLight with BOTH AccentColor & accentColorFromWallpaper omitted.
+    light_bytes = (scheme_dir / "PrismMonetLight.colors").read_bytes()
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetLight")
     assert "AccentColor=" not in kdeglobals.read_text(encoding="utf-8")
     assert "accentColorFromWallpaper=" not in kdeglobals.read_text(encoding="utf-8")
 
@@ -194,8 +194,8 @@ def test_q03_and_q04_fix04_regression_on_candidate(work):
     kdeglobals.write_text("[General]\nColorScheme=BreezeLight\n", encoding="utf-8")
     rest = subprocess.run([str(LAB_BIN), "--restore"], env=env, capture_output=True, text=True, timeout=10)
     assert rest.returncode == 0 and "RESTORED" in (rest.stdout + rest.stderr), rest.stdout + rest.stderr
-    assert not (scheme_dir / "PrismMonetAlphaLight.colors").exists()
-    assert not (scheme_dir / "PrismMonetAlphaDark.colors").exists()
+    assert not (scheme_dir / "PrismMonetLight.colors").exists()
+    assert not (scheme_dir / "PrismMonetDark.colors").exists()
 
     # Restart on B: must republish reusing READY with ZERO producer launches!
     rc3, out3, err3 = run_watch_until(

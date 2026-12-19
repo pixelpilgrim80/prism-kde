@@ -1,7 +1,7 @@
-# PRISM Monet 5.x · Contratto Q06 — Protezione manuale, ricevute e resilienza
+# PRISM Monet 5.2.4 · Contratto di stato, protezione manuale e resilienza
 
-Questo documento formalizza i due contratti rimasti aperti in `CRITERI-BETA.txt`
-e le regole operative di resilienza per la variante beta statica (Q05 + Q06).
+Questo documento formalizza i contratti operativi di PRISM Monet 5.2.4
+(edizione statica per KDE Plasma Wayland, consolidamento dei gate Q01–Q06).
 Il core cromatico (`Seed`, `Engine`, `Translator`) resta congelato e invariato.
 
 ---
@@ -16,7 +16,7 @@ Qualsiasi modifica utente rilevata ha precedenza assoluta rispetto a:
 - rigenerazione di un record privato corrotto del catalogo (`catalog/<digest>.json`).
 
 Le condizioni che attivano la protezione sono:
-1. Slot `.colors` attribuito modificato rispetto al payload registrato in `desktop.json["catalog"]`.
+1. Slot `.colors` attribuito (`PrismMonetLight` / `PrismMonetDark` o alternativo) modificato rispetto al payload registrato in `desktop.json["catalog"]`.
 2. File `.colors` omonimo non attribuito a PRISM già presente nel percorso utente.
 3. Chiavi gestite in `kdeglobals` (`owned`, `AccentColor` esplicito, `accentColorFromWallpaper=true`, o proiezione divergente non corrispondente a una scelta KCM osservata nella corsa corrente).
 4. Selezione KDE (`General/ColorScheme`) impostata su uno schema estraneo (non PRISM): in questo caso gli schemi PRISM inattivi possono restare aggiornati (`SLOTS_PUBLISHED`), mentre la palette attiva dell'utente non viene mai alterata.
@@ -28,7 +28,7 @@ Le condizioni che attivano la protezione sono:
 
 ### Condizioni esplicite di uscita
 La protezione decade solo in seguito a un'azione esplicita dell'utente:
-- Ri-selezione esplicita di uno schema PRISM nel KCM (con riallineamento osservato nella stessa corsa, Q04-FIX04) o ripristino manuale delle chiavi `kdeglobals` ai valori dello schema PRISM.
+- Ri-selezione esplicita di uno schema PRISM nel KCM (con riallineamento osservato nella stessa corsa) o ripristino manuale delle chiavi `kdeglobals` ai valori dello schema PRISM (anche su `UNCHANGED_COLORS`, rimuovendo `"protection"` da `desktop.json`).
 - Rimozione/ripristino manuale del file `.colors` modificato o omonimo.
 
 ---
@@ -37,15 +37,15 @@ La protezione decade solo in seguito a un'azione esplicita dell'utente:
 
 ### Livello 1 — Catalogo privato (`catalog/<digest>.json`) e coda (`queue/esiti/<digest>.json`)
 - **Durabilità prima della ricevuta**: `catalogo.publish()` scrive `record.pending`, esegue `flush()` + `fsync(file)`, pubblica atomicamente con `os.replace(pending, target)` e sincronizza la directory con `fsync(catalog)`.
-- **Regola di emissione `READY`**: `tentativo.py` emette e persiste (con `fsync(file)` + `os.replace` + `fsync(esiti)`) una ricevuta `READY` **solo dopo** che `target` esiste su disco e supera `catalogo.validate()`.
+- **Regola di emissione `READY`**: `tentativo.py` emette e persiste (con `fsync(file)` + `os.replace` + `fsync(esiti)`, campo `"persistence": "confirmed"`) una ricevuta `READY` **solo dopo** che `target` esiste su disco e supera `catalogo.validate()`.
+- **Preemption `INTERACTIVE > PREWARM`**: i marker `queue/.interactive.wants/<pid>-<token>.want` sono protetti da `fcntl.flock(LOCK_EX | LOCK_NB)`; in caso di `SIGKILL`, il kernel rilascia il lock e `interactive_wanted()` rimuove automaticamente i marker stantii.
 - **Source of truth e riconciliazione al riavvio**:
   - Crash **prima** di `os.replace`: `target` è assente, nessuna ricevuta `READY`. Al riavvio `cleanup_incomplete_staging()` (sotto `.worker.lock`) elimina `.staging-*` e `*.pending` orfani; la scansione successiva riproduce l'asset.
   - Crash **dopo** `os.replace` ma **prima** della ricevuta in `esiti/`: `target` esiste ed è validato. Il catalogo privato fa fede: lookup e rilancio riconoscono immediatamente `READY / catalog_already_ready` senza ricalcolo.
-  - Ricevuta corrotta/tronca in `esiti/<digest>.json`: spostata in `esiti/.quarantine/` (mai symlink) e riconciliata sullo stato reale di `catalog/<digest>.json`.
-  - Record di catalogo regolare corrotto/tronco (`JSON_INVALID`, `PAYLOAD_HASH_MISMATCH`, `PAIR_INCOMPLETE`, `LIVE_VALIDATOR_REJECTED`, ecc.): spostato atomicamente in `catalog/.quarantine/` con `fsync` directory (conservazione forense) e rigenerato pulitamente come `MISSING`, senza toccare `desktop.json`, gli schemi KDE o `MANUAL_CHANGE_PRESERVED`.
-  - **Eccezioni di sicurezza mai quarantennate**: symlink (`ENTRY_SYMLINK`) e divergenza di ricetta su record strutturalmente integro (`RECIPE_MISMATCH` fuori generazione) restano errori espliciti.
+  - Ricevuta corrotta/tronca in `esiti/<digest>.json` e record regolari `catalog/<digest>.json` corrotti/tronchi: spostati atomicamente in `.quarantine/` (con `fsync` directory, conservazione forense) e rigenerati pulitamente come `MISSING`, senza toccare `desktop.json`, gli schemi KDE o `MANUAL_CHANGE_PRESERVED`.
+  - **Eccezioni di sicurezza mai quarantennate**: symlink (`ENTRY_SYMLINK`) e divergenza di ricetta su record strutturalmente integro (`RECIPE_MISMATCH`) restano errori espliciti.
 
 ### Livello 2 — Journal Desktop (`desktop.json`)
-- Ogni transazione su slot `.colors` e/o `kdeglobals` persiste prima `"pending"` (con `QSaveFile::commit()` + `syncDirectory()`), poi applica le modifiche, verifica readback e notifica, e solo al termine scrive la ricevuta terminale (`"persistence": "confirmed"`, senza `"pending"`).
-- **Crash o `SIGKILL` prima della ricevuta terminale**: al riavvio `Desktop::recoverPending()` precede sempre l'osservazione e il lookup, riconcilia `kdeglobals` e gli slot (rimuovendo `.prism-monet-owned-*` orfani e preservando eventuali modifiche utente sopravvenute), rimuove `"pending"` e registra `RECONCILED`.
-- **Errore di scrittura con ricevuta terminale già visibile**: il catch rilegge `desktop.json`; se il record terminale coincide con quello atteso, non reintroduce `"pending"` e non compensa la transazione già committata.
+- Ogni transazione su slot `.colors` e/o `kdeglobals` persiste prima `"pending"` (`"persistence": "pending"`, `QSaveFile::commit()` + `syncDirectory()`), poi applica le modifiche, verifica readback e notifica, e solo al termine scrive la ricevuta terminale (`"persistence": "confirmed"`, senza `"pending"`).
+- **Crash o `SIGKILL` prima della ricevuta terminale**: al riavvio `Desktop::recoverPending()` precede sempre osservazione e lookup, riconcilia `kdeglobals` e gli slot (rimuovendo `.prism-monet-owned-*` orfani e preservando eventuali modifiche utente sopravvenute), rimuove `"pending"` e registra `RECONCILED`.
+- **Arresto pulito (`SIGTERM`/`SIGINT`)**: `prism-monet-bin` gestisce i segnali tramite self-pipe POSIX + `QSocketNotifier`, invocando `LiveController::stop()` per preemptare l'eventuale prewarm e rilasciare `controller.lock` entro il budget systemd (`TimeoutStopSec=15s`).
