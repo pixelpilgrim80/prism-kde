@@ -3,7 +3,7 @@ pkgver=0.4.0
 pkgrel=2
 pkgdesc='Monet KDE controller with native Plasma color application and wallpaper events'
 arch=('x86_64')
-license=('LicenseRef-MonetKDE-Undetermined')
+license=('GPL-3.0-or-later')
 depends=('python' 'qt6-base' 'kconfig' 'kcolorscheme' 'plasma-workspace' 'monet-kde-wallpaper>=0.1.0-6')
 makedepends=('cmake' 'gcc')
 checkdepends=('qt6-base' 'kconfig' 'kcolorscheme')
