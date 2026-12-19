@@ -2,6 +2,7 @@
 #include "desktop.h"
 #include "local_wallpaper_uri.h"
 #include <algorithm>
+#include <fcntl.h>
 #include <stdexcept>
 #include <utility>
 #include <sys/stat.h>
@@ -75,6 +76,7 @@ struct WallpaperSource {
     QString path;
     QJsonObject binding;
     QString unavailable;
+    QString targetSize;
     bool operator==(const WallpaperSource &) const = default;
 };
 
@@ -198,7 +200,11 @@ WallpaperSource wallpaper(const QString &connector) {
         {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]}, {"image", image}};
     if (!packageEntry.isEmpty()) binding["package_entry"] = packageEntry;
     if (implicitDefault) binding["source_origin"] = "plasma_default_wallpaper_package";
-    return {canonical, binding, {}};
+    QString targetSize;
+    const auto screenPx = screen["qt_pixel_extent"].toArray();
+    if (screenPx.size() == 2 && screenPx[0].toInt() > 0 && screenPx[1].toInt() > 0)
+        targetSize = QString::number(screenPx[0].toInt()) + 'x' + QString::number(screenPx[1].toInt());
+    return {canonical, binding, {}, targetSize};
 }
 
 bool validSeed(const QString &argb) {
@@ -277,38 +283,80 @@ QByteArray prepareScheme(QByteArray data, const QByteArray &mode)
     return data;
 }
 
+void syncDirBestEffort(const QString &dirPath)
+{
+    const auto encoded = QFile::encodeName(dirPath);
+    const int fd = ::open(encoded.constData(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd >= 0) {
+        ::fsync(fd);
+        ::close(fd);
+    }
+}
+
+void quarantineCorruptEntry(const QString &catalog, const QString &fingerprint,
+                            const QString &path, const char *reason)
+{
+    struct stat info{};
+    if (::lstat(QFile::encodeName(path).constData(), &info) != 0 || !S_ISREG(info.st_mode))
+        return;
+    const auto qdir = catalog + "/.quarantine";
+    if (!QDir().mkpath(qdir)) return;
+    const auto stamp = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
+    const auto dest = qdir + '/' + fingerprint + '-' + stamp + '-'
+        + QString::number(getpid()) + '-' + QString::fromLatin1(reason) + ".json";
+    if (::rename(QFile::encodeName(path).constData(), QFile::encodeName(dest).constData()) == 0) {
+        syncDirBestEffort(qdir);
+        syncDirBestEffort(catalog);
+        qWarning().noquote() << "CATALOG_QUARANTINED" << fingerprint << reason << dest;
+    }
+}
+
 Schemes lookup(const QString &catalog, QJsonObject recipe, const QString &fingerprint)
 {
     require(QRegularExpression("^[0-9a-f]{64}$").match(fingerprint).hasMatch(), "DIGEST_INVALID");
     const auto path = catalog + '/' + fingerprint + ".json";
     require(QFileInfo::exists(path), "MISSING");
     require(!QFileInfo(path).isSymLink(), "ENTRY_SYMLINK");
-    const auto record = readObject(path);
-    recipe.insert("source_sha256", fingerprint);
-    require(record.value("recipe").toObject() == recipe, "RECIPE_MISMATCH");
-    const auto seed = record.value("seed").toObject();
-    const auto argb = seed.value("argb").toString();
-    require(validSeed(argb) && seed.value("sha256").toString() == fingerprint
-            && seed.value("policy") == recipe.value("policy")
-            && seed.value("used_fallback").isBool(), "SEED_MISMATCH");
-    auto hex = argb;
-    hex.remove(QRegularExpression("^0x", QRegularExpression::CaseInsensitiveOption));
-    const auto metadata = record.value("translator").toObject();
-    require(metadata.value("seed_argb").toDouble(-1) == hex.toUInt(nullptr, 16),
-            "TRANSLATOR_SEED_MISMATCH");
-    const auto profile = recipe.value("profile").toObject();
-    for (auto it = profile.begin(); it != profile.end(); ++it)
-        require(it.value() == metadata.value(it.key()), "TRANSLATOR_PROFILE_MISMATCH");
-    const auto pair = record.value("schemes").toObject();
-    require(pair.size() == 2, "PAIR_INCOMPLETE");
-    const auto payload = [&](const QByteArray &mode) {
-        const auto scheme = pair.value(QString::fromLatin1(mode)).toObject();
-        auto data = scheme.value("text").toString().toUtf8();
-        require(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()
-                   == scheme.value("sha256").toString().toLatin1(), "PAYLOAD_HASH_MISMATCH");
-        return prepareScheme(data, mode);
-    };
-    return {payload("Light"), payload("Dark")};
+    try {
+        const auto record = readObject(path);
+        recipe.insert("source_sha256", fingerprint);
+        if (record.value("recipe").toObject() != recipe) {
+            const auto recObj = record.value("recipe").toObject();
+            if (recObj.value("schema").toInt() == 1 && !recObj.value("generation").toString().isEmpty())
+                throw std::runtime_error("RECIPE_MISMATCH");
+            throw std::runtime_error("CORRUPT_RECIPE");
+        }
+        const auto seed = record.value("seed").toObject();
+        const auto argb = seed.value("argb").toString();
+        require(validSeed(argb) && seed.value("sha256").toString() == fingerprint
+                && seed.value("policy") == recipe.value("policy")
+                && seed.value("used_fallback").isBool(), "SEED_MISMATCH");
+        auto hex = argb;
+        hex.remove(QRegularExpression("^0x", QRegularExpression::CaseInsensitiveOption));
+        const auto metadata = record.value("translator").toObject();
+        require(metadata.value("seed_argb").toDouble(-1) == hex.toUInt(nullptr, 16),
+                "TRANSLATOR_SEED_MISMATCH");
+        const auto profile = recipe.value("profile").toObject();
+        for (auto it = profile.begin(); it != profile.end(); ++it)
+            require(it.value() == metadata.value(it.key()), "TRANSLATOR_PROFILE_MISMATCH");
+        const auto pair = record.value("schemes").toObject();
+        require(pair.size() == 2, "PAIR_INCOMPLETE");
+        const auto payload = [&](const QByteArray &mode) {
+            const auto scheme = pair.value(QString::fromLatin1(mode)).toObject();
+            auto data = scheme.value("text").toString().toUtf8();
+            require(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()
+                       == scheme.value("sha256").toString().toLatin1(), "PAYLOAD_HASH_MISMATCH");
+            return prepareScheme(data, mode);
+        };
+        return {payload("Light"), payload("Dark")};
+    } catch (const std::runtime_error &error) {
+        const QByteArray msg(error.what());
+        if (msg == "RECIPE_MISMATCH" || msg == "ENTRY_SYMLINK" || msg == "DIGEST_INVALID" || msg == "MISSING")
+            throw;
+        // Corrupt or truncated regular catalog entry: quarantine for forensics and regenerate cleanly.
+        quarantineCorruptEntry(catalog, fingerprint, path, msg.constData());
+        throw std::runtime_error("MISSING");
+    }
 }
 
 
@@ -390,6 +438,15 @@ public:
         connect(&producer_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
             if (error == QProcess::FailedToStart) finishProducer(-1, QProcess::NormalExit);
         });
+        connect(&prewarm_, &QProcess::started, this, [this] {
+            qInfo().noquote() << "PREWARM_STARTED" << prewarmGeneration_ << prewarm_.processId();
+        });
+        connect(&prewarm_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+            finishPrewarm(code, status);
+        });
+        connect(&prewarm_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart) finishPrewarm(-1, QProcess::NormalExit);
+        });
         QTimer::singleShot(0, this, [this] { scan("startup"); });
     }
 
@@ -397,7 +454,9 @@ public:
         stopping_ = true;
         timer_.stop();
         debounce_.stop();
-        if (producer_.state() == QProcess::NotRunning) QCoreApplication::quit();
+        preemptPrewarm("controller_stop");
+        if (producer_.state() == QProcess::NotRunning && prewarm_.state() == QProcess::NotRunning)
+            QCoreApplication::quit();
     }
 public slots:
     void onWallpaperChanged(uint) { if (!stopping_) debounce_.start(); }
@@ -541,13 +600,77 @@ private:
                           << attempt.id << status << reason << retry.series << retry.due << code;
         if (!output.isEmpty()) qInfo().noquote() << output.trimmed().left(8192);
         if (!errors.isEmpty()) qWarning().noquote() << errors.trimmed().left(4096);
-        if (stopping_) QCoreApplication::quit();
+        if (stopping_ && prewarm_.state() == QProcess::NotRunning) QCoreApplication::quit();
+    }
+
+    void preemptPrewarm(const char *reason) {
+        if (prewarm_.state() == QProcess::NotRunning) return;
+        qInfo().noquote() << "PREWARM_PREEMPT" << reason << prewarm_.processId();
+        prewarm_.terminate();
+        if (!prewarm_.waitForFinished(2000) && prewarm_.state() != QProcess::NotRunning) {
+            prewarm_.kill();
+            prewarm_.waitForFinished(1000);
+        }
+    }
+
+    void finishPrewarm(int code, QProcess::ExitStatus exitStatus) {
+        const auto output = prewarm_.readAllStandardOutput();
+        const auto errors = prewarm_.readAllStandardError();
+        const auto row = QJsonDocument::fromJson(output).object();
+        const auto status = row.value("status").toString(code == 3 ? "PREEMPTED" : (code == 0 ? "COMPLETED" : "ERROR"));
+        qInfo().noquote() << "PREWARM_OUTCOME" << prewarmGeneration_ << status << code
+                          << "produced=" + QString::number(row.value("produced").toInt())
+                          << "reused=" + QString::number(row.value("reused_ready").toInt())
+                          << "remaining=" + QString::number(row.value("remaining").toInt());
+        if (!errors.isEmpty()) qWarning().noquote() << errors.trimmed().left(4096);
+        if (exitStatus == QProcess::NormalExit && code == 0 && status == "COMPLETED") {
+            prewarmCompletedGeneration_ = prewarmGeneration_;
+        } else {
+            // Allow resuming on a later READY scan after preemption or transient failure.
+            prewarmNextDue_ = clock_.elapsed() + (status == "PREEMPTED" ? 5000 : 30000);
+        }
+        prewarmGeneration_.clear();
+        if (stopping_ && producer_.state() == QProcess::NotRunning) QCoreApplication::quit();
+    }
+
+    void maybeStartPrewarm(const QString &generation, const QString &targetSize) {
+        if (stopping_ || !watch_) return;
+        if (qEnvironmentVariable("PRISM_ALPHA_PREWARM_ENABLED") == "0") return;
+        if (!active_.id.isEmpty() || producer_.state() != QProcess::NotRunning) return;
+        if (prewarm_.state() != QProcess::NotRunning) return;
+        if (prewarmCompletedGeneration_ == generation) return;
+        if (clock_.elapsed() < prewarmNextDue_) return;
+        const auto prewarmBin = qEnvironmentVariable("PRISM_ALPHA_PREWARM");
+        if (prewarmBin.isEmpty() || !QDir::isAbsolutePath(prewarmBin) || !QFileInfo(prewarmBin).isExecutable())
+            return;
+        const auto queue = qEnvironmentVariable("PRISM_ALPHA_QUEUE");
+        if (!QDir::isAbsolutePath(queue) || !QDir().mkpath(queue)) return;
+        QStringList args{
+            "--catalog", qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
+            "--queue", queue,
+            "--policy", qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
+            "--build", qEnvironmentVariable("PRISM_ALPHA_BUILD"),
+            "--resolver", qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver",
+            "--launcher", qEnvironmentVariable("PRISM_ALPHA_LAUNCHER"),
+            "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+            "--target", targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize,
+            "--low-priority"
+        };
+        const auto galleryDir = qEnvironmentVariable("PRISM_ALPHA_PREWARM_GALLERY_DIR");
+        if (!galleryDir.isEmpty()) args << "--gallery-dir" << galleryDir;
+        prewarmGeneration_ = generation;
+        prewarm_.setProgram(prewarmBin);
+        prewarm_.setArguments(args);
+        qInfo().noquote() << "PREWARM_LAUNCH" << generation << (targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize);
+        prewarm_.start();
     }
 
     QString considerProduction(const WallpaperSource &source, const QString &fingerprint,
                                const QString &generation) {
         if (stopping_ || !active_.id.isEmpty() || producer_.state() != QProcess::NotRunning)
             return "CATALOG_RUNNING";
+        // Strict INTERACTIVE > PREWARM priority: preempt background prewarm immediately.
+        preemptPrewarm("interactive_requested");
         const auto queue = qEnvironmentVariable("PRISM_ALPHA_QUEUE");
         require(QDir::isAbsolutePath(queue), "QUEUE_PATH_INVALID");
         require(QDir().mkpath(queue), "QUEUE_UNAVAILABLE");
@@ -617,6 +740,8 @@ private:
             require(stillCurrent(), "STALE_BEFORE_REQUEST");
             return considerProduction(source, fingerprint, recipe.value("generation").toString());
         }
+        // Current wallpaper is confirmed READY in the catalog: safe to schedule low-priority prewarm.
+        maybeStartPrewarm(recipe.value("generation").toString(), source.targetSize);
         // The catalog can become READY without a trustworthy KDE selection.
         if (observed.id.isEmpty()) return "SELECTION_UNKNOWN";
         const auto result = Desktop::apply(fingerprint, recipeId, observed, selectionRevision_,
@@ -629,6 +754,10 @@ private:
     Desktop::SelectionObservation selection_;
     QString selectionRevision_;
     QProcess producer_;
+    QProcess prewarm_;
+    QString prewarmGeneration_;
+    QString prewarmCompletedGeneration_;
+    qint64 prewarmNextDue_ = 0;
     QElapsedTimer clock_;
     QHash<QString, Retry> retries_;
     Attempt active_;
@@ -653,19 +782,50 @@ int main(int argc, char **argv)
     options.addVersionOption();
     options.addOptions({
         {"watch", "Follow the current wallpaper in the dedicated user service"},
-        {"restore", "Restore the colors recorded by this alpha after stopping its service"}
+        {"restore", "Restore the colors recorded by this alpha after stopping its service"},
+        {"prewarm", "Pre-catalog missing static gallery wallpapers at low priority (on-demand)"},
+        {"dry-run", "With --prewarm, report declarative diff without producing records"},
+        {"target", "With --prewarm, target display resolution WxH (default 2560x1600)", "WxH", "2560x1600"},
+        {"gallery-dir", "With --prewarm, explicit wallpaper gallery directory (repeatable)", "dir"}
     });
     options.process(app);
     const bool watch = options.isSet("watch");
-    if (watch == options.isSet("restore") || !options.positionalArguments().isEmpty())
+    const bool restore = options.isSet("restore");
+    const bool prewarm = options.isSet("prewarm");
+    if ((int(watch) + int(restore) + int(prewarm)) != 1 || !options.positionalArguments().isEmpty())
         options.showHelp(2);
     umask(0077);
     try {
         require(getuid() != 0, "Eseguire come utente Plasma");
+        if (prewarm) {
+            const auto prewarmBin = qEnvironmentVariable("PRISM_ALPHA_PREWARM");
+            require(QDir::isAbsolutePath(prewarmBin) && QFileInfo(prewarmBin).isExecutable(),
+                    "Helper prewarm non disponibile");
+            QStringList args{
+                "--catalog", qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
+                "--queue", qEnvironmentVariable("PRISM_ALPHA_QUEUE"),
+                "--policy", qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
+                "--build", qEnvironmentVariable("PRISM_ALPHA_BUILD"),
+                "--resolver", qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver",
+                "--launcher", qEnvironmentVariable("PRISM_ALPHA_LAUNCHER"),
+                "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+                "--target", options.value("target"),
+                "--low-priority"
+            };
+            if (options.isSet("dry-run")) args << "--dry-run";
+            for (const auto &dir : options.values("gallery-dir"))
+                args << "--gallery-dir" << dir;
+            QProcess proc;
+            proc.setProcessChannelMode(QProcess::ForwardedChannels);
+            proc.start(prewarmBin, args);
+            require(proc.waitForStarted(5000), "Avvio prewarm fallito");
+            proc.waitForFinished(-1);
+            return proc.exitStatus() == QProcess::NormalExit ? proc.exitCode() : 2;
+        }
         require(QDir().mkpath(stateDir()), "Directory di stato non disponibile");
         QLockFile singleton(stateDir() + "/controller.lock");
         require(singleton.tryLock(0), "Alpha già in esecuzione");
-        if (!watch) {
+        if (restore) {
             qInfo().noquote() << Desktop::restore();
             return 0;
         }

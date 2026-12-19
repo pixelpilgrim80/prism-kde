@@ -6,8 +6,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
+import time
 
 MODES = ("Light", "Dark")
 POLICY = "monet-classic-ordinary"
@@ -15,6 +17,54 @@ PROFILE = {"requested_spec": 2025, "effective_spec": 2025, "variant": "tonal_spo
            "catalog": "ruby", "contrast": 0}
 MAX_SOURCE = 128 * 1024 * 1024
 MAX_ENTRY = 1024 * 1024
+
+
+class Preempted(Exception):
+    """Production was cleanly preempted by higher-priority interactive work."""
+
+
+def sync_dir(path):
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    fd = os.open(path, flags)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def cleanup_incomplete_staging(catalog):
+    """Remove orphaned .staging-* dirs and *.pending files left by interrupted runs."""
+    cleaned = []
+    if not catalog.is_dir():
+        return cleaned
+    for entry in sorted(catalog.iterdir(), key=lambda p: p.name):
+        if entry.is_symlink():
+            continue
+        if entry.name.startswith(".staging-") and entry.is_dir():
+            shutil.rmtree(entry, ignore_errors=False)
+            cleaned.append(entry.name)
+        elif entry.name.endswith(".pending") and entry.is_file():
+            entry.unlink()
+            cleaned.append(entry.name)
+    if cleaned:
+        sync_dir(catalog)
+    return cleaned
+
+
+def quarantine_corrupt_file(path, reason):
+    """Atomically move a corrupt regular file into a sibling .quarantine/ directory.
+    Never follows or moves symlinks."""
+    if not path.exists() or path.is_symlink() or not path.is_file():
+        return None
+    qdir = path.parent / ".quarantine"
+    qdir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    safe_reason = re.sub(r"[^a-zA-Z0-9._-]+", "_", str(reason))[:48] or "corrupt"
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    dest = qdir / f"{path.stem}-{stamp}-{os.getpid()}-{safe_reason}{path.suffix}"
+    os.replace(path, dest)
+    sync_dir(qdir)
+    sync_dir(path.parent)
+    return dest
 
 
 def digest(data):
@@ -86,6 +136,7 @@ def helper(tool, args, folder, env):
             raise HelperUnavailable(tool, "helper_timeout", error) from error
         except BaseException:
             process.kill()
+            process.wait()
             raise
     if process.returncode:
         raise ValueError(f"{tool.name}: {diagnostic.strip()}")
@@ -137,6 +188,7 @@ def publish(staging, path, record, pause):
         if input() != "publish":
             raise ValueError("pubblicazione annullata")
     os.replace(pending, path)
+    sync_dir(path.parent)
 
 
 def main():

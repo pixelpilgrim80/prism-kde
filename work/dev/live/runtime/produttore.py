@@ -3,12 +3,15 @@
 import argparse
 import fcntl
 import json
-import subprocess
+import os
 from pathlib import Path
+import signal
+import subprocess
 import tempfile
 
-from catalogo import (HelperUnavailable, MAX_ENTRY, MAX_SOURCE, bounded_read, digest, generate,
-                      publish, recipe, validate)
+from catalogo import (HelperUnavailable, MAX_ENTRY, MAX_SOURCE, Preempted, bounded_read,
+                      cleanup_incomplete_staging, digest, generate, publish,
+                      quarantine_corrupt_file, recipe, validate)
 
 
 class SourceUnavailable(Exception):
@@ -40,7 +43,35 @@ def barrier(phase, selected):
             raise ValueError("barriera interrotta")
 
 
-def produce(request_path, catalog, policy_file, build, pause=None):
+def interactive_wanted(queue):
+    wants = queue / ".interactive.wants"
+    if not wants.is_dir() or wants.is_symlink():
+        return False
+    return any(p.is_file() and not p.is_symlink() for p in wants.iterdir())
+
+
+def check_preempt(priority, queue):
+    if priority == "prewarm" and interactive_wanted(queue):
+        raise Preempted("interactive_pending")
+
+
+def _write_pid(path):
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    tmp.write_text(f"{os.getpid()}\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _clear_pid(path):
+    try:
+        if path.is_file() and not path.is_symlink():
+            if path.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def produce(request_path, catalog, policy_file, build, pause=None, priority="interactive",
+            cold_cache=False):
     policy = structural(read_object, policy_file)
     source_digest = request_path.stem
     if len(source_digest) != 64 or any(c not in "0123456789abcdef" for c in source_digest):
@@ -49,39 +80,86 @@ def produce(request_path, catalog, policy_file, build, pause=None):
     if expected != {**policy, "source_sha256": source_digest}:
         raise InvalidInput("build o politica incompatibile")
     queue = request_path.parent
+    check_preempt(priority, queue)
     catalog.mkdir(mode=0o700, parents=True, exist_ok=True)
     target = catalog / (source_digest + ".json")
-    with (queue / ".worker.lock").open("a") as worker:
-        try:
-            fcntl.flock(worker, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return "BUSY"
-        request = structural(read_object, request_path)
-        if request.get("generation") != expected["generation"]:
-            raise InvalidInput("generazione della richiesta incompatibile")
-        if target.is_file():
-            structural(lambda: validate(read_object(target), expected))
-            return "ALREADY_READY"
-        asset = request.get("asset")
-        if (request.get("source_sha256") != source_digest or not isinstance(asset, str)
-                or not Path(asset).is_absolute()):
-            raise InvalidInput("richiesta incoerente")
-        path = Path(asset)
-        try:
-            payload = bounded_read(path, MAX_SOURCE)
-        except OSError as error:
-            raise SourceUnavailable(str(error)) from error
-        if digest(payload) != source_digest:
-            raise SourceUnavailable("asset sostituito dopo la richiesta")
-        with tempfile.TemporaryDirectory(prefix=".staging-", dir=catalog) as stage:
-            folder = Path(stage)
-            result = generate(path, payload, build, expected, folder)
-            if recipe(source_digest, build, policy["generation"]) != expected:
-                raise InvalidInput("build cambiata durante l'elaborazione")
-            barrier("BEFORE_PUBLISH", pause)
-            publish(folder, target, result, False)
-            barrier("AFTER_PUBLISH", pause)
-        return "READY"
+    pid_file = queue / ".prewarm.pid"
+    previous_sigterm = None
+    if priority == "prewarm":
+        def _on_sigterm(_signum, _frame):
+            raise Preempted("sigterm")
+        previous_sigterm = signal.signal(signal.SIGTERM, _on_sigterm)
+    try:
+        with (queue / ".worker.lock").open("a") as worker:
+            try:
+                fcntl.flock(worker, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return "PREEMPTED" if priority == "prewarm" and interactive_wanted(queue) else "BUSY"
+            check_preempt(priority, queue)
+            if priority == "prewarm":
+                _write_pid(pid_file)
+            try:
+                cleanup_incomplete_staging(catalog)
+                request = structural(read_object, request_path)
+                if request.get("generation") != expected["generation"]:
+                    raise InvalidInput("generazione della richiesta incompatibile")
+                if target.is_symlink():
+                    raise InvalidInput("record READY inatteso: link")
+                if target.is_file():
+                    try:
+                        rec = read_object(target)
+                    except (OSError, ValueError, KeyError, TypeError) as error:
+                        quarantine_corrupt_file(target, "corrupt_json")
+                    else:
+                        if rec.get("recipe") != expected:
+                            # Distinct recipe in same directory is a structural mismatch, not corruption.
+                            if isinstance(rec.get("recipe"), dict) and rec["recipe"].get("schema") == 1:
+                                raise InvalidInput("ricetta o coppia non corrispondente")
+                            quarantine_corrupt_file(target, "corrupt_recipe")
+                        else:
+                            try:
+                                validate(rec, expected)
+                                return "ALREADY_READY"
+                            except (ValueError, KeyError, TypeError):
+                                quarantine_corrupt_file(target, "corrupt_payload")
+                asset = request.get("asset")
+                if (request.get("source_sha256") != source_digest or not isinstance(asset, str)
+                        or not Path(asset).is_absolute()):
+                    raise InvalidInput("richiesta incoerente")
+                path = Path(asset)
+                if cold_cache and hasattr(os, "posix_fadvise"):
+                    try:
+                        fd = os.open(path, os.O_RDONLY)
+                        try:
+                            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                        finally:
+                            os.close(fd)
+                    except OSError:
+                        pass
+                try:
+                    payload = bounded_read(path, MAX_SOURCE)
+                except OSError as error:
+                    raise SourceUnavailable(str(error)) from error
+                if digest(payload) != source_digest:
+                    raise SourceUnavailable("asset sostituito dopo la richiesta")
+                check_preempt(priority, queue)
+                with tempfile.TemporaryDirectory(prefix=".staging-", dir=catalog) as stage:
+                    folder = Path(stage)
+                    result = generate(path, payload, build, expected, folder)
+                    check_preempt(priority, queue)
+                    if recipe(source_digest, build, policy["generation"]) != expected:
+                        raise InvalidInput("build cambiata durante l'elaborazione")
+                    barrier("BEFORE_PUBLISH", pause)
+                    check_preempt(priority, queue)
+                    publish(folder, target, result, False)
+                    barrier("AFTER_PUBLISH", pause)
+                return "READY"
+            finally:
+                if priority == "prewarm":
+                    _clear_pid(pid_file)
+    finally:
+        if previous_sigterm is not None:
+            signal.signal(signal.SIGTERM, previous_sigterm)
 
 
 def main():
@@ -91,12 +169,20 @@ def main():
     parser.add_argument("policy", type=Path)
     parser.add_argument("build", type=Path)
     parser.add_argument("--pause", choices=("BEFORE_PUBLISH", "AFTER_PUBLISH"))
+    parser.add_argument("--priority", choices=("interactive", "prewarm"), default="interactive")
+    parser.add_argument("--cold-cache", action="store_true")
     args = parser.parse_args()
     try:
         answer = produce(*(p.resolve() for p in (args.request, args.catalog, args.policy, args.build)),
-                         pause=args.pause)
+                         pause=args.pause, priority=args.priority, cold_cache=args.cold_cache)
+        if answer == "PREEMPTED":
+            print(json.dumps({"status": "PREEMPTED", "reason": "interactive_pending"}))
+            return 3
         print(json.dumps({"status": answer}))
         return 0
+    except Preempted as error:
+        print(json.dumps({"status": "PREEMPTED", "reason": str(error)}))
+        return 3
     except HelperUnavailable as error:
         print(json.dumps({"status": "TEMPORARY", "reason": error.reason,
                           "helper": error.tool, "detail": str(error)}))

@@ -443,7 +443,12 @@ QJsonObject journal()
 
 void save(QJsonObject state)
 {
-    if (pendingTransaction(state).isEmpty()) state.remove("pending");
+    if (pendingTransaction(state).isEmpty()) {
+        state.remove("pending");
+        state["persistence"] = QStringLiteral("confirmed");
+    } else {
+        state["persistence"] = QStringLiteral("pending");
+    }
     state["version"] = 1;
     writeFile(journalPath(), QJsonDocument(state).toJson());
 }
@@ -885,6 +890,7 @@ void transact(QJsonObject state, QJsonObject next, const QByteArray &before,
             const auto undoRecord = state.value("pending");
             auto terminal = next;
             terminal["version"] = 1;
+            terminal["persistence"] = QStringLiteral("confirmed");
             terminal.remove("pending");
             if (persisted == terminal)
                 throw std::runtime_error("Ricevuta terminale osservabile: verifica richiesta");
@@ -1068,6 +1074,16 @@ QString apply(const QString &wallpaperDigest, const QString &recipeId, const Sel
         next["result"] = state.value("result");
     else
         next["result"] = status;
+    if (status == "MANUAL_CHANGE_PRESERVED") {
+        next["protection"] = QJsonObject{
+            {"active", true},
+            {"scope", QStringLiteral("config")},
+            {"policy", QStringLiteral("persist_until_explicit_user_realignment")},
+            {"precedence", QStringLiteral("user_over_automation")}
+        };
+    } else if (status == "APPLIED" || status == "SLOTS_PUBLISHED") {
+        next.remove("protection");
+    }
     if (to.isEmpty() && filesTo.isEmpty()) {
         if (next == state) return preserve ? status : QStringLiteral("UNCHANGED");
         require(stillCurrent() && encoded(readFile(configPath())) == encoded(before),
@@ -1138,8 +1154,16 @@ QString restore()
             retained[id] = files[id];
         }
     }
-    const QJsonObject next{{"result", preserved.isEmpty() ? "RESTORED" : "RESTORED_SELECTIVELY"},
-                           {"preserved", preserved}, {"catalog", retained}};
+    QJsonObject next{{"result", preserved.isEmpty() ? "RESTORED" : "RESTORED_SELECTIVELY"},
+                     {"preserved", preserved}, {"catalog", retained}};
+    if (!preserved.isEmpty()) {
+        next["protection"] = QJsonObject{
+            {"active", true},
+            {"scope", QStringLiteral("restored_selectively")},
+            {"policy", QStringLiteral("persist_until_explicit_user_realignment")},
+            {"precedence", QStringLiteral("user_over_automation")}
+        };
+    }
     if (from.isEmpty() && filesFrom.isEmpty()) save(next);
     else transact(state, next, before, from, to, filesFrom, filesTo, selection, [] { return true; });
     return next["result"].toString();

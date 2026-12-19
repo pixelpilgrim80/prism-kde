@@ -16,7 +16,7 @@ target_link_libraries(prism-monet-alpha-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus
 if(DEFINED PRISM_MONET_RELEASE)
     target_compile_definitions(prism-monet-alpha-bin PRIVATE PRISM_MONET_RELEASE="${PRISM_MONET_RELEASE}")
 else()
-    target_compile_definitions(prism-monet-alpha-bin PRIVATE PRISM_MONET_RELEASE="5.2.4-rc1-q04fix4")
+    target_compile_definitions(prism-monet-alpha-bin PRIVATE PRISM_MONET_RELEASE="5.2.4-rc1-q06")
 endif()
 
 add_executable(prism-live-observer ../bridge/native_observer.cpp)
@@ -37,11 +37,15 @@ install(FILES
     runtime/catalogo.py
     runtime/produttore.py
     runtime/tentativo.py
+    runtime/prewarm.py
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet-alpha COMPONENT alpha_runtime)
 install(PROGRAMS
     runtime/launcher.sh
     runtime/worker.sh
+    runtime/prewarm.sh
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet-alpha COMPONENT alpha_runtime)
+install(FILES CONTRATTO-Q06.md
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/prism-monet-alpha-runtime COMPONENT alpha_runtime)
 install(FILES LICENSE-STATUS.txt
     DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/prism-monet-alpha-runtime COMPONENT alpha_runtime)
 
