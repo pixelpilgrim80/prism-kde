@@ -1,5 +1,6 @@
 #ifndef MONET_ENGINE_H
 #define MONET_ENGINE_H
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -13,6 +14,15 @@ enum class Spec { v2021, v2025, v2026 };
 enum class Catalog { integration_r1, ruby };
 enum class RoleStatus { supported, unsupported, absent };
 struct RoleInfo { std::string_view name; RoleStatus status; };
+// One snapshot per Google tonal family. Index t is its actual HCT tone,
+// 0 <= t <= 100; these ARGB values are calculated by the Engine only.
+struct TonalColors {
+    std::string_view family;
+    double hue;
+    double chroma;
+    std::uint32_t key_argb;
+    std::array<std::uint32_t, 101> argb_by_tone;
+};
 struct Config {
     std::uint32_t seed_argb;
     Variant variant = Variant::tonal_spot;
@@ -35,6 +45,8 @@ public:
     RoleStatus role_status(std::string_view role) const;
     bool supports(std::string_view role) const noexcept;
     Color color(std::string_view role) const;
+    // Exposes the six original palettes from this same resolved Scheme.
+    std::vector<TonalColors> tonal_palettes() const;
 private:
     struct Data;
     std::shared_ptr<const Data> data_;
@@ -48,6 +60,10 @@ struct GeneratedRoles {
     Spec effective_spec;
     std::vector<ResolvedRole> light;
     std::vector<ResolvedRole> dark;
+    // The full integer-tone palettes for each mode (six families x T0..T100).
+    // They are not reconstructed by a downstream KDE translator.
+    std::vector<TonalColors> light_palettes;
+    std::vector<TonalColors> dark_palettes;
 };
 
 // One chromatic input: the seed. Fixed v5 policy: PHONE, Tonal Spot,

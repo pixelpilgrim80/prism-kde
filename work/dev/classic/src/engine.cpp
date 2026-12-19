@@ -53,8 +53,30 @@ Color Scheme::color(std::string_view name) const {
     return {integration::resolve_argb(*r,data_->palettes),effective_spec()};
 }
 
+std::vector<TonalColors> Scheme::tonal_palettes() const {
+    const auto& palettes=data_->palettes;
+    const std::array<std::pair<std::string_view,const monet::TonalPalette*>,6> families{{
+        {"primary", &palettes.primary},
+        {"secondary", &palettes.secondary},
+        {"tertiary", &palettes.tertiary},
+        {"neutral", &palettes.neutral},
+        {"neutral_variant", &palettes.neutral_variant},
+        {"error", &palettes.error},
+    }};
+    std::vector<TonalColors> result;
+    result.reserve(families.size());
+    for (const auto& [name, palette] : families) {
+        TonalColors colors{name, palette->hue(), palette->chroma(),
+                           palette->key_color().argb.value(), {}};
+        for (int tone=0; tone<=100; ++tone)
+            colors.argb_by_tone[static_cast<std::size_t>(tone)] = palette->tone(tone).value();
+        result.push_back(std::move(colors));
+    }
+    return result;
+}
+
 GeneratedRoles generate_from_seed(std::uint32_t seed_argb) {
-    GeneratedRoles output{seed_argb, Spec::v2025, {}, {}};
+    GeneratedRoles output{seed_argb, Spec::v2025, {}, {}, {}, {}};
     for (bool dark : {false, true}) {
         const Scheme scheme(Config{seed_argb, Variant::tonal_spot, dark, 0.0,
                                    Spec::v2025, Catalog::ruby});
@@ -62,6 +84,8 @@ GeneratedRoles generate_from_seed(std::uint32_t seed_argb) {
         else if (output.effective_spec != scheme.effective_spec())
             throw std::logic_error("Light/Dark effective specifications differ");
         auto& destination = dark ? output.dark : output.light;
+        auto& tonal = dark ? output.dark_palettes : output.light_palettes;
+        tonal = scheme.tonal_palettes();
         for (const RoleInfo& role : scheme.roles()) {
             if (role.status != RoleStatus::supported)
                 throw Unsupported("unresolved Google role in complete snapshot");

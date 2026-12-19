@@ -45,6 +45,24 @@ int main(int argc,char**argv)try{
             check(generated.light.size()==67 && generated.dark.size()==67,"catalog incomplete");
             for(bool dark:{false,true}){
                 e::Scheme reference({seed,e::Variant::tonal_spot,dark,0,e::Spec::v2025,e::Catalog::ruby});
+                const auto& palettes=dark?generated.dark_palettes:generated.light_palettes;
+                const auto internal=generate_palettes({Argb(seed),Variant::tonal_spot,
+                    SpecVersion::spec_2025,Platform::phone,dark,0,SeedPolicy::as_supplied});
+                const std::array<std::pair<std::string_view,const TonalPalette*>,6> expected{{
+                    {"primary",&internal.primary},{"secondary",&internal.secondary},
+                    {"tertiary",&internal.tertiary},{"neutral",&internal.neutral},
+                    {"neutral_variant",&internal.neutral_variant},{"error",&internal.error}
+                }};
+                check(palettes.size()==expected.size(),"all Google tonal families required");
+                for(std::size_t f=0;f<expected.size();++f){
+                    const auto& actual=palettes[f];
+                    const auto& source=*expected[f].second;
+                    check(actual.family==expected[f].first,"tonal family order/name differs");
+                    check(actual.hue==source.hue() && actual.chroma==source.chroma(),"tonal HCT metadata differs");
+                    check(actual.key_argb==source.key_color().argb.value(),"key color differs");
+                    for(int tone=0;tone<=100;++tone)
+                        check(actual.argb_by_tone[static_cast<std::size_t>(tone)]==source.tone(tone).value(),"tonal ARGB differs");
+                }
                 const auto roles=reference.roles();
                 const auto& actual=dark?generated.dark:generated.light;
                 check(actual.size()==roles.size(),"role count differs from reference");
@@ -54,7 +72,16 @@ int main(int argc,char**argv)try{
                     check(actual[i].argb==reference.color(roles[i].name).argb,"role ARGB changed");
                 }
             }
+            check(generated.light_palettes[0].chroma!=generated.dark_palettes[0].chroma,
+                  "tonal spot 2025 light/dark palette recipes incorrectly merged");
             const auto repeated=e::generate_from_seed(seed);
+            for(bool dark:{false,true}){
+                const auto& a=dark?generated.dark_palettes:generated.light_palettes;
+                const auto& b=dark?repeated.dark_palettes:repeated.light_palettes;
+                check(a.size()==b.size(),"repeat palette count differs");
+                for(std::size_t i=0;i<a.size();++i)
+                    check(a[i].argb_by_tone==b[i].argb_by_tone,"palette tones not deterministic");
+            }
             for(std::size_t i=0;i<generated.light.size();++i)
                 check(generated.light[i].argb==repeated.light[i].argb,"light not deterministic");
             for(std::size_t i=0;i<generated.dark.size();++i)
