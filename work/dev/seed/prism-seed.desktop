@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PRISM Seed
+Comment=Estrai e seleziona colori da un'immagine locale
+Exec=prism-seed-5.x
+Terminal=false
+Categories=Graphics;

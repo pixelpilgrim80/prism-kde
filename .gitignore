@@ -1,5 +1,8 @@
 /*
 !/.gitignore
+!/packaging/
+/packaging/*
+!/packaging/prism-monet/
 !/work/
 /work/*
 !/work/CMakeLists.txt
