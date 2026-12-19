@@ -224,7 +224,8 @@ def test_q03_and_q04_fix04_regression_on_candidate(work):
     # Q03 part 3: Switch back to BreezeLight and run --restore -> RESTORED cleanly!
     kdeglobals.write_text("[General]\nColorScheme=BreezeLight\n", encoding="utf-8")
     rest = subprocess.run([str(LAB_BIN), "--restore"], env=env, capture_output=True, text=True, timeout=10)
-    assert rest.returncode == 0 and "RESTORED" in (rest.stdout + rest.stderr), rest.stdout + rest.stderr
+    assert rest.returncode == 0 and "RESTORED" in (rest.stdout + rest.stderr), \
+        f"restore failed rc={rest.returncode} out={rest.stdout!r} err={rest.stderr!r}"
     assert not (scheme_dir / "PrismMonetLight.colors").exists()
     assert not (scheme_dir / "PrismMonetDark.colors").exists()
 

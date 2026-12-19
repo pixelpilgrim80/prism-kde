@@ -22,7 +22,7 @@ jobs:
             kirigami libglvnd python util-linux binutils libarchive
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Create non-root builder user
         run: |
@@ -58,6 +58,7 @@ jobs:
           su - builder -c "
             export PRISM_LIVE_TEST_SCRATCH=/tmp/prism-ci-tests
             export PRISM_LIVE_FROZEN_RUNTIME=/tmp/prism-pkg-extract/usr/lib/prism-monet
+            export QT_FORCE_STDERR_LOGGING=1
             python3 -B '$GITHUB_WORKSPACE/work/dev/live/tests/prepara_lab.py'
             python3 -B '$GITHUB_WORKSPACE/work/dev/live/tests/test_cumulative_fase3.py'
           "
@@ -68,7 +69,7 @@ jobs:
           cat /tmp/prism-pkg-out/SHA256SUMS
 
       - name: Upload universal x86-64-baseline packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: prism-monet-arch-x86_64-baseline
           path: |
