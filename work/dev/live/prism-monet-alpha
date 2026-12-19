@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+umask 077
+runtime=/usr/lib/prism-monet-alpha
+state=${XDG_STATE_HOME:-"$HOME/.local/state"}/prism-monet-alpha
+IFS= read -r generation < "$runtime/generation"
+case "$generation" in
+    ''|*[!a-zA-Z0-9._-]*) echo "Generazione pacchetto non valida" >&2; exit 78 ;;
+esac
+export PRISM_ALPHA_GENERATION="$generation"
+export PRISM_ALPHA_BUILD="$runtime"
+export PRISM_ALPHA_HELPERS="$runtime/live"
+export PRISM_ALPHA_RECIPE="$runtime/ricetta.json"
+export PRISM_ALPHA_CATALOG="$state/generations/$generation/catalog"
+export PRISM_ALPHA_QUEUE="$state/generations/$generation/queue"
+export PRISM_ALPHA_LAUNCHER="$runtime/launcher.sh"
+export PRISM_ALPHA_WORKER="$runtime/worker.sh"
+exec "$runtime/prism-monet-alpha-bin" "$@"

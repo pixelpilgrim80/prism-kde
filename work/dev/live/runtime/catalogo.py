@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Produce and inspect one isolated PRISM catalog record."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+MODES = ("Light", "Dark")
+POLICY = "monet-classic-ordinary"
+PROFILE = {"requested_spec": 2025, "effective_spec": 2025, "variant": "tonal_spot",
+           "catalog": "ruby", "contrast": 0}
+MAX_SOURCE = 128 * 1024 * 1024
+MAX_ENTRY = 1024 * 1024
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def bounded_read(path, limit):
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"file oltre il limite: {path}")
+    return data
+
+
+def recipe(source_digest, build, generation):
+    names = ("seed/prism-seed-5.x", "translator/prism-monet-translator",
+             "classic/libmonet_engine.a")
+    return {"schema": 1, "source_sha256": source_digest, "generation": generation,
+            "build_sha256": {name: digest((build / name).read_bytes()) for name in names},
+            "policy": POLICY, "profile": PROFILE, "seed_selection": 1,
+            "translator_mode": "r4-snapshot"}
+
+
+def validate(record, expected):
+    if record["recipe"] != expected or set(record["schemes"]) != set(MODES):
+        raise ValueError("ricetta o coppia non corrispondente")
+    seed = record["seed"]
+    if (seed["sha256"] != expected["source_sha256"] or seed["policy"] != POLICY
+            or not isinstance(seed["used_fallback"], bool)
+            or not re.fullmatch(r"0xFF[0-9A-F]{6}", seed["argb"], re.I)):
+        raise ValueError("provenienza Seed non valida")
+    meta = record["translator"]
+    if meta["seed_argb"] != int(seed["argb"], 16) or any(
+        meta[key] != value for key, value in PROFILE.items()
+    ):
+        raise ValueError("metadati Translator non corrispondenti")
+    for mode, scheme in record["schemes"].items():
+        text = scheme["text"]
+        if digest(text.encode()) != scheme["sha256"]:
+            raise ValueError(f"digest {mode} divergente")
+        if f"Name=Monet KDE {mode}" not in text.splitlines():
+            raise ValueError(f"nome {mode} non valido")
+
+
+class HelperUnavailable(ValueError):
+    """A helper could not start or exceeded its execution deadline."""
+
+    def __init__(self, tool, reason, error):
+        self.tool = tool.name
+        self.reason = reason
+        super().__init__(f"{self.tool}: {error}")
+
+
+def helper(tool, args, folder, env):
+    try:
+        process = subprocess.Popen([str(tool), *map(str, args)], cwd=folder, env=env,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except OSError as error:
+        raise HelperUnavailable(tool, "helper_failed_to_start", error) from error
+    with process:
+        try:
+            _, diagnostic = process.communicate(timeout=120)
+        except subprocess.TimeoutExpired as error:
+            process.kill()
+            raise HelperUnavailable(tool, "helper_timeout", error) from error
+        except BaseException:
+            process.kill()
+            raise
+    if process.returncode:
+        raise ValueError(f"{tool.name}: {diagnostic.strip()}")
+
+
+def generate(image, payload, build, expected, staging):
+    suffix = ".png" if payload.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg"
+    snapshot = staging / ("source" + suffix)
+    snapshot.write_bytes(payload)
+    env = os.environ.copy()
+    for name in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"):
+        private = staging / name
+        private.mkdir(mode=0o700)
+        env[name] = str(private)
+    env.pop("DISPLAY", None)
+    env.pop("WAYLAND_DISPLAY", None)
+    env.update(QT_QPA_PLATFORM="offscreen",
+               DBUS_SESSION_BUS_ADDRESS=f"unix:path={staging}/no-bus")
+    seed_file = staging / "seed.json"
+    helper(build / "seed/prism-seed-5.x",
+           ["--image", snapshot, "--select", 1, "--output", seed_file], staging, env)
+    seed = json.loads(bounded_read(seed_file, MAX_ENTRY))
+    colors = staging / "colors"
+    colors.mkdir()
+    argb = seed["selected_seed"]["argb"]
+    helper(build / "translator/prism-monet-translator",
+           ["--r4-snapshot", "--seed", argb[2:], "--output", colors], staging, env)
+    schemes = {}
+    for mode in MODES:
+        content = bounded_read(colors / f"MonetKDE{mode}.colors", MAX_ENTRY)
+        schemes[mode] = {"text": content.decode(), "sha256": digest(content)}
+    record = {"recipe": expected, "source_path": str(image),
+              "seed": {"sha256": seed["sha256"], "argb": argb, "policy": seed["policy"],
+                       "used_fallback": seed["used_fallback"]},
+              "translator": json.loads(bounded_read(colors / "metadata.json", MAX_ENTRY)),
+              "schemes": schemes}
+    validate(record, expected)
+    return record
+
+
+def publish(staging, path, record, pause):
+    pending = staging / "record.pending"
+    with pending.open("xb") as stream:
+        stream.write(encode(record))
+        stream.flush()
+        os.fsync(stream.fileno())
+    if pause:
+        print("BEFORE_PUBLISH", flush=True)
+        if input() != "publish":
+            raise ValueError("pubblicazione annullata")
+    os.replace(pending, path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("produce", "lookup"))
+    parser.add_argument("--asset", type=Path, required=True)
+    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--generation", required=True)
+    parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--pause-before-publish", action="store_true")
+    args = parser.parse_args()
+    image, build, catalog = (item.absolute() for item in (args.asset, args.build, args.catalog))
+    try:
+        payload = bounded_read(image, MAX_SOURCE)
+        expected = recipe(digest(payload), build, args.generation)
+        key = digest(encode(expected))
+        entry = catalog / (key + ".json")
+        if args.command == "lookup":
+            try:
+                record = json.loads(bounded_read(entry, MAX_ENTRY))
+            except FileNotFoundError:
+                print(json.dumps({"status": "NOT_FOUND", "key": key}))
+                return 3
+            validate(record, expected)
+            print(json.dumps({"status": "READY", "key": key, "entry": str(entry)}))
+            return 0
+        catalog.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".staging-", dir=catalog) as directory:
+            staging = Path(directory)
+            record = generate(image, payload, build, expected, staging)
+            if recipe(digest(payload), build, args.generation) != expected:
+                raise ValueError("artefatti di build modificati durante la generazione")
+            publish(staging, entry, record, args.pause_before_publish)
+        print(json.dumps({"status": "PUBLISHED", "key": key, "entry": str(entry)}))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        print(json.dumps({"status": "INVALID_OR_FAILED", "error": str(error)}))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

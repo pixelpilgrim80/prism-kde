@@ -1,0 +1,13 @@
+[Unit]
+Description=PRISM Monet static wallpaper alpha
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/prism-monet-alpha --watch
+UMask=0077
+KillMode=control-group
+TimeoutStopSec=15s
+StandardOutput=journal
+StandardError=journal

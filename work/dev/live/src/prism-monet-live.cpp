@@ -1,0 +1,686 @@
+// PRISM Monet wallpaper observer, generator and desktop controller.
+#include "desktop.h"
+#include "local_wallpaper_uri.h"
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <QCoreApplication>
+#include <QCommandLineParser>
+#include <QDateTime>
+#include <QCryptographicHash>
+#include <QDBusConnection>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QLockFile>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QSet>
+#include <QElapsedTimer>
+#include <QHash>
+#include <QUuid>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QUrl>
+
+#ifndef PRISM_MONET_RELEASE
+#define PRISM_MONET_RELEASE "5.x"
+#endif
+
+namespace {
+constexpr auto *kRelease = PRISM_MONET_RELEASE;
+constexpr auto *kService = "org.kde.plasmashell";
+constexpr auto *kPath = "/PlasmaShell";
+constexpr auto *kIface = "org.kde.PlasmaShell";
+
+using Desktop::stateDir;
+using Desktop::readFile;
+
+bool exec(const QString &command, const QStringList &args, int timeoutMs,
+          QByteArray &out, QString &error) {
+    const auto helpers = qEnvironmentVariable("PRISM_ALPHA_HELPERS");
+    if (command != helpers + "/observer" && command != helpers + "/resolver") {
+        error = "Helper non autorizzato nel laboratorio";
+        return false;
+    }
+    qInfo().noquote() << "HELPER_EXEC" << command << args.join(' ');
+    QProcess p;
+    p.setProgram(command);
+    p.setArguments(args);
+    p.start();
+    if (!p.waitForStarted(5000)) { error = command + ": cannot start: " + p.errorString(); return false; }
+    if (!p.waitForFinished(timeoutMs)) {
+        p.kill();
+        p.waitForFinished(2000);
+        error = command + ": timed out";
+        return false;
+    }
+    out = p.readAllStandardOutput();
+    if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        error = command + " exit=" + QString::number(p.exitCode()) + ": "
+             + QString::fromUtf8(p.readAllStandardError()).trimmed();
+        return false;
+    }
+    return true;
+}
+
+struct WallpaperSource {
+    QString path;
+    QJsonObject binding;
+    QString unavailable;
+    bool operator==(const WallpaperSource &) const = default;
+};
+
+WallpaperSource wallpaper(const QString &connector) {
+    QByteArray output;
+    QString error;
+    if (!exec(qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/observer", {"-platform", "wayland", "--snapshot"}, 13000, output, error)) {
+        const auto info = QJsonDocument::fromJson(output).object();
+        const auto detail = info["error"].toString();
+        throw std::runtime_error(("Osservatore Plasma: " + (detail.isEmpty() ? error : detail)).toStdString());
+    }
+    const auto frame = QJsonDocument::fromJson(output).object();
+    if (!frame["coherent"].toBool()) return {};
+    QJsonObject screen;
+    for (const auto &row : frame["topology"].toObject()["screens"].toArray()) {
+        const auto candidate = row.toObject();
+        if (connector.isEmpty() ? candidate["primary"].toBool()
+                                : candidate["connector"].toString() == connector) {
+            if (!screen.isEmpty()) return {};
+            screen = candidate;
+        }
+    }
+    if (screen.isEmpty()) return {};
+    QJsonObject desktop;
+    const QJsonValue activity = frame.value("identity_after").toObject().value("current_activity");
+    for (const auto &row : frame["records"].toArray()) {
+        const auto candidate = row.toObject();
+        if (candidate["kind"] == "desktop" && candidate["active"].toBool()
+            && candidate["activity"] == activity && candidate["screen"] == screen["plasma_index"]
+            && candidate["connector"] == screen["connector"]
+            && candidate["geometry"] == screen["logical_geometry"]) {
+            if (!desktop.isEmpty()) return {};
+            desktop = candidate;
+        }
+    }
+    const auto p = desktop["parameters"].toObject();
+    const auto plugin = desktop["plugin"].toString();
+    if (!desktop["parameters_match_plugin"].toBool() || !desktop["parameters_stable_twice"].toBool()
+        || (plugin != "org.kde.image" && plugin != "org.kde.slideshow")
+        || (plugin == "org.kde.image" && p["PreviewImage"] != "null")
+        || p["ForceImageAnimation"].toBool())
+        return {};
+    const auto image = p["Image"].toString();
+    const auto unavailable = [&](const QString &reason) -> WallpaperSource {
+        return {{}, {}, reason + ": " + image};
+    };
+    const bool implicitDefault = plugin == "org.kde.image"
+        && p.value("Image").isString() && image.isEmpty();
+    const auto local = PrismWallpaper::localSource(image);
+    if (!implicitDefault && local.path.isEmpty())
+        return unavailable("URI o percorso wallpaper locale non supportato");
+    QString path = local.path;
+    const auto &variant = local.variant;
+    QString packageEntry;
+    if (implicitDefault || QFileInfo(path).isDir()) {
+        // The configured URI does not reveal the active day/night blend.
+        if (variant == "day-night")
+            return unavailable("KPackage: fase o transizione giorno/notte non osservabile");
+        const auto size = screen["qt_pixel_extent"].toArray();
+        if (size.size() != 2 || size[0].toInt() <= 0 || size[1].toInt() <= 0)
+            return unavailable("KPackage: risoluzione fisica dell'output non disponibile");
+        auto packageUri = QUrl::fromLocalFile(path);
+        if (!variant.isEmpty()) packageUri.setFragment(variant);
+        QStringList args{"--target", QString::number(size[0].toInt()) + 'x' + QString::number(size[1].toInt())};
+        if (implicitDefault) args << "--plasma-default";
+        else args << "--uri" << packageUri.toString(QUrl::FullyEncoded);
+        // DynamicMode controls how KDE constructs the URI; MediaProxy uses
+        // the URI fragment and the Plasma palette when it resolves the package.
+        if (variant.isEmpty() && frame.value("plasma_dark").isBool())
+            args << "--mode" << (frame["plasma_dark"].toBool() ? "dark" : "light");
+        if (!exec(qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver", args, 12000, output, error))
+            return unavailable("KPackage: errore del resolver (" + error + ')');
+
+        const auto resolved = QJsonDocument::fromJson(output).object();
+        const auto paths = resolved["resolved_paths"].toArray();
+        const auto selected = resolved["kde_selected_paths"].toArray();
+        if (resolved["source_status"] != "SOURCE_RESOLVED" || paths.size() != 1) {
+            const auto errors = resolved["errors"].toArray();
+            if (resolved["source_status"] == "SOURCE_AMBIGUOUS")
+                return unavailable("KPackage: la variante attiva non è determinabile");
+            return unavailable("KPackage: " + (errors.isEmpty()
+                ? QString("nessuna immagine selezionata e verificata") : errors.first().toString()));
+        }
+
+        if (implicitDefault) {
+            path = resolved["local_path"].toString();
+            if (resolved["source_origin"] != "plasma_default_wallpaper_package"
+                || !QFileInfo(path).isAbsolute() || !QFileInfo(path).isDir())
+                return unavailable("KPackage: default Plasma privo di provenienza verificabile");
+        }
+        const auto root = QFileInfo(path).canonicalFilePath();
+        const QFileInfo package(resolved["package_path"].toString());
+        const auto canonical = paths.first().toString();
+        if (root.isEmpty() || package.canonicalFilePath() != root || selected.isEmpty()
+            || !QFileInfo(canonical).isFile())
+            return unavailable("KPackage: provenienza della selezione non verificabile");
+
+        // Check the package entry before dereferencing it. Wallpaper/Images
+        // can explicitly allow package entries to link to external assets.
+        const QDir packageDir(package.absoluteFilePath());
+        for (const auto &entry : selected) {
+            const auto raw = entry.toString();
+            const auto relative = packageDir.relativeFilePath(QDir::cleanPath(raw));
+            const QFileInfo info(raw);
+            const auto folder = QFileInfo(relative).path();
+            if (!info.isAbsolute() || (folder != "contents/images" && folder != "contents/images_dark")
+                || info.canonicalFilePath() != canonical)
+                return unavailable("KPackage: voce selezionata non verificabile nel pacchetto");
+            if (!canonical.startsWith(root + '/') && !resolved["allow_external_paths"].toBool())
+                return unavailable("KPackage: il pacchetto non consente la destinazione esterna");
+        }
+        packageEntry = selected.first().toString();
+        path = canonical;
+    } else if (!variant.isEmpty()) {
+        return unavailable("Frammento non supportato per un file wallpaper diretto");
+    }
+    const auto canonical = QFileInfo(path).canonicalFilePath();
+    if (canonical.isEmpty())
+        return unavailable("Immagine wallpaper locale non accessibile");
+    QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
+        {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]}, {"image", image}};
+    if (!packageEntry.isEmpty()) binding["package_entry"] = packageEntry;
+    if (implicitDefault) binding["source_origin"] = "plasma_default_wallpaper_package";
+    return {canonical, binding, {}};
+}
+
+bool validSeed(const QString &argb) {
+    static const QRegularExpression rx("^(0[xX])?[Ff]{2}[0-9A-Fa-f]{6}$");
+    return rx.match(argb).hasMatch();
+}
+
+QString digestFile(const QString &path) {
+    QFile file(path);
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    const QFileInfo info(path);
+    if (!info.isFile() || info.size() <= 0 || info.size() > 64LL * 1024 * 1024
+        || !file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+        return {};
+    return QString::fromLatin1(hash.result().toHex());
+}
+
+bool validScheme(const QByteArray &data, const QByteArray &name) {
+    QByteArray group;
+    QSet<QByteArray> keys;
+    int colors = 0;
+    int settings = 0;
+    bool correctName = false;
+    static const QRegularExpression rgb(R"(^(\d{1,3}),(\d{1,3}),(\d{1,3})$)");
+    for (const auto &raw : data.split('\n')) {
+        const auto line = raw.trimmed();
+        if (line.isEmpty()) continue;
+        if (line.startsWith('[') && line.endsWith(']')) {
+            group = line;
+            continue;
+        }
+        const int delimiter = line.indexOf('=');
+        if (group.isEmpty() || delimiter <= 0) return false;
+        const auto key = line.left(delimiter);
+        const auto value = line.mid(delimiter + 1);
+        const auto identity = group + '\n' + key;
+        if (keys.contains(identity)) return false;
+        keys.insert(identity);
+        if (group.startsWith("[Colors:") || group == "[WM]") {
+            const auto match = rgb.match(QString::fromLatin1(value));
+            if (!match.hasMatch()) return false;
+            for (int channel = 1; channel <= 3; ++channel)
+                if (match.captured(channel).toInt() > 255) return false;
+            ++colors;
+        } else {
+            if (group == "[General]" && key == "Name") correctName = value == name;
+            ++settings;
+        }
+    }
+    return correctName && colors == 172 && settings == 10;
+}
+void require(bool ok, const char *reason)
+{
+    if (!ok) throw std::runtime_error(reason);
+}
+
+QJsonObject readObject(const QString &path)
+{
+    QFile file(path);
+    require(QFileInfo(path).isFile() && file.open(QIODevice::ReadOnly), "FILE_UNAVAILABLE");
+    const auto bytes = file.read(1048577);
+    require(bytes.size() <= 1048576 && file.error() == QFileDevice::NoError, "FILE_SIZE_OR_READ");
+    const auto parsed = QJsonDocument::fromJson(bytes);
+    require(parsed.isObject(), "JSON_INVALID");
+    return parsed.object();
+}
+
+struct Schemes {
+    QByteArray light, dark;
+};
+
+QByteArray prepareScheme(QByteArray data, const QByteArray &mode)
+{
+    require(validScheme(data, "Monet KDE " + mode), "LIVE_VALIDATOR_REJECTED");
+    data.replace("Name=Monet KDE " + mode + '\n', "Name=PRISM Monet Alpha " + mode + '\n');
+    return data;
+}
+
+Schemes lookup(const QString &catalog, QJsonObject recipe, const QString &fingerprint)
+{
+    require(QRegularExpression("^[0-9a-f]{64}$").match(fingerprint).hasMatch(), "DIGEST_INVALID");
+    const auto path = catalog + '/' + fingerprint + ".json";
+    require(QFileInfo::exists(path), "MISSING");
+    require(!QFileInfo(path).isSymLink(), "ENTRY_SYMLINK");
+    const auto record = readObject(path);
+    recipe.insert("source_sha256", fingerprint);
+    require(record.value("recipe").toObject() == recipe, "RECIPE_MISMATCH");
+    const auto seed = record.value("seed").toObject();
+    const auto argb = seed.value("argb").toString();
+    require(validSeed(argb) && seed.value("sha256").toString() == fingerprint
+            && seed.value("policy") == recipe.value("policy")
+            && seed.value("used_fallback").isBool(), "SEED_MISMATCH");
+    auto hex = argb;
+    hex.remove(QRegularExpression("^0x", QRegularExpression::CaseInsensitiveOption));
+    const auto metadata = record.value("translator").toObject();
+    require(metadata.value("seed_argb").toDouble(-1) == hex.toUInt(nullptr, 16),
+            "TRANSLATOR_SEED_MISMATCH");
+    const auto profile = recipe.value("profile").toObject();
+    for (auto it = profile.begin(); it != profile.end(); ++it)
+        require(it.value() == metadata.value(it.key()), "TRANSLATOR_PROFILE_MISMATCH");
+    const auto pair = record.value("schemes").toObject();
+    require(pair.size() == 2, "PAIR_INCOMPLETE");
+    const auto payload = [&](const QByteArray &mode) {
+        const auto scheme = pair.value(QString::fromLatin1(mode)).toObject();
+        auto data = scheme.value("text").toString().toUtf8();
+        require(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()
+                   == scheme.value("sha256").toString().toLatin1(), "PAYLOAD_HASH_MISMATCH");
+        return prepareScheme(data, mode);
+    };
+    return {payload("Light"), payload("Dark")};
+}
+
+
+QByteArray requestEvidence(const QString &request)
+{
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    const auto queue = QFileInfo(request).dir();
+    const auto receipt = queue.filePath("esiti/" + QFileInfo(request).fileName());
+    for (const auto &path : {request, receipt, qEnvironmentVariable("PRISM_ALPHA_RECIPE")}) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            hash.addData(QByteArrayLiteral("unreadable"));
+            continue;
+        }
+        hash.addData(QByteArray::number(file.size()));
+        hash.addData(file.read(1048576));
+    }
+    const QDir build(qEnvironmentVariable("PRISM_ALPHA_BUILD"));
+    for (const auto *name : {"seed/prism-seed-5.x", "classic/libmonet_engine.a",
+                             "translator/prism-monet-translator"}) {
+        const auto path = QFile::encodeName(build.filePath(QString::fromLatin1(name)));
+        struct stat info{};
+        if (::stat(path.constData(), &info) == 0) {
+            for (const auto value : {qint64(info.st_ino), qint64(info.st_size),
+                                     qint64(info.st_ctim.tv_sec), qint64(info.st_ctim.tv_nsec)})
+                hash.addData(QByteArray::number(value) + '/');
+        } else {
+            hash.addData(QByteArrayLiteral("unavailable/"));
+        }
+    }
+    return hash.result();
+}
+
+QJsonObject catalogPolicy()
+{
+    const auto recipe = readObject(qEnvironmentVariable("PRISM_ALPHA_RECIPE"));
+    const auto generation = recipe.value("generation").toString();
+    require(recipe.value("schema").toInt() == 1 && !generation.isEmpty()
+            && !recipe.contains("source_sha256"), "RECIPE_POLICY_INVALID");
+    require(generation == qEnvironmentVariable("PRISM_ALPHA_GENERATION"),
+            "RECIPE_GENERATION_CHANGED_RESTART_REQUIRED");
+    return recipe;
+}
+
+QString recipeIdentity(const QJsonObject &recipe)
+{
+    const auto canonical = QJsonDocument(recipe).toJson(QJsonDocument::Compact);
+    return QString::fromLatin1(QCryptographicHash::hash(canonical, QCryptographicHash::Sha256).toHex());
+}
+
+Schemes catalogSchemes(const QString &fingerprint, const QJsonObject &recipe)
+{
+    return lookup(qEnvironmentVariable("PRISM_ALPHA_CATALOG"), recipe, fingerprint);
+}
+
+} // namespace
+
+class LiveController final : public QObject {
+    Q_OBJECT
+public:
+    LiveController(QString connector, bool watch)
+        : connector_(std::move(connector)), watch_(watch) {
+        debounce_.setSingleShot(true);
+        debounce_.setInterval(350);
+        connect(&debounce_, &QTimer::timeout, this, [this] { scan("debounce"); });
+        connect(&timer_, &QTimer::timeout, this, [this] { scan("poll"); });
+        if (watch_) {
+            QDBusConnection::sessionBus().connect(kService, kPath, kIface, "wallpaperChanged",
+                    this, SLOT(onWallpaperChanged(uint)));
+            timer_.start(5000);
+        }
+        clock_.start();
+        connect(&producer_, &QProcess::started, this, [this] {
+            qInfo().noquote() << "PRODUCER_STARTED" << active_.digest << producer_.processId() << active_.id;
+        });
+        connect(&producer_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+            finishProducer(code, status);
+        });
+        connect(&producer_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart) finishProducer(-1, QProcess::NormalExit);
+        });
+        QTimer::singleShot(0, this, [this] { scan("startup"); });
+    }
+
+    void stop() {
+        stopping_ = true;
+        timer_.stop();
+        debounce_.stop();
+        if (producer_.state() == QProcess::NotRunning) QCoreApplication::quit();
+    }
+public slots:
+    void onWallpaperChanged(uint) { if (!stopping_) debounce_.start(); }
+private:
+    void record(const QString &status, const QString &detail = {}) {
+        if (status == lastStatus_ && detail == lastDetail_) return;
+        lastStatus_ = status;
+        lastDetail_ = detail;
+        qInfo().noquote() << status << detail;
+        try {
+            const QJsonObject row{{"release", kRelease}, {"status", status}, {"detail", detail},
+                {"at", QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}};
+            Desktop::writeFile(stateDir() + "/status.json", QJsonDocument(row).toJson());
+        } catch (const std::exception &error) {
+            qWarning("%s", error.what());
+        }
+    }
+    void scan(const char *origin) {
+        if (!active_.id.isEmpty() && !active_.timedOut && clock_.elapsed() >= active_.deadline
+                && producer_.state() != QProcess::NotRunning) {
+            active_.timedOut = true;
+            producer_.kill();
+        }
+        const auto id = ++scanId_;
+        qInfo().noquote() << "SCAN" << id << origin;
+        int result = 0;
+        try {
+            if (Desktop::recoverPending()) {
+                selection_ = {};
+                selectionRevision_.clear();
+                qInfo().noquote() << "SCAN_RESULT" << id << "RECONCILED";
+                record("RECONCILED");
+                if (!watch_)
+                    QCoreApplication::exit(0);
+                return;
+            }
+            const auto source = wallpaper(connector_);
+            const auto fingerprint = digestFile(source.path);
+            qInfo().noquote() << "SCAN_ASSET" << id << fingerprint;
+            if (fingerprint.isEmpty()) {
+                selection_ = {};
+                selectionRevision_.clear();
+                qInfo().noquote() << "SCAN_RESULT" << id << "SOURCE_UNAVAILABLE";
+                record("SOURCE_UNAVAILABLE", source.unavailable.isEmpty()
+                    ? QString("Nessun wallpaper locale leggibile e determinabile per l'output")
+                    : source.unavailable);
+                result = 10;
+            } else {
+                const auto recipe = catalogPolicy();
+                const auto recipeId = recipeIdentity(recipe);
+                const auto observed = Desktop::observeSelection();
+                if (observed.id != selection_.id) {
+                    selectionRevision_ = !selection_.id.isEmpty() && !observed.id.isEmpty()
+                        ? observed.revision : QString();
+                } else if (observed.path != selection_.path || observed.revision != selection_.revision) {
+                    selectionRevision_.clear();
+                }
+                selection_ = observed;
+                const auto format = QImageReader::imageFormat(source.path);
+                if (format != "png" && format != "jpeg" && format != "jpg") {
+                    qInfo().noquote() << "SCAN_RESULT" << id << "SOURCE_UNSUPPORTED";
+                    record("SOURCE_UNSUPPORTED", source.path);
+                    result = 10;
+                } else {
+                    const auto applied = generate(source, fingerprint, observed, recipe, recipeId);
+                    qInfo().noquote() << "SCAN_RESULT" << id << applied << fingerprint;
+                    if (applied != "UNCHANGED") record(applied, source.path);
+                }
+            }
+        } catch (const std::exception &error) {
+            selection_ = {};
+            selectionRevision_.clear();
+            qInfo().noquote() << "SCAN_RESULT" << id << "ERROR";
+            record("ERROR", QString::fromUtf8(error.what()));
+            result = 20;
+        }
+        if (!watch_)
+            QCoreApplication::exit(result);
+    }
+    struct Retry {
+        QString asset;
+        QString status;
+        int series = 0;
+        qint64 due = 0;
+        QByteArray evidence;
+    };
+    struct Attempt {
+        QString id, key, digest, generation, asset, request;
+        qint64 deadline = 0;
+        bool timedOut = false;
+    };
+
+    static qint64 delay(const QString &status, int series) {
+        if (status == "TEMPORARY") {
+            constexpr qint64 delays[] = {5000, 15000, 30000, 60000};
+            return delays[std::clamp(series, 1, 4) - 1];
+        }
+        return 5000;
+    }
+
+    void finishProducer(int code, QProcess::ExitStatus exitStatus) {
+        if (active_.id.isEmpty()) return;
+        const auto attempt = std::exchange(active_, {});
+        const auto output = producer_.readAllStandardOutput();
+        const auto errors = producer_.readAllStandardError();
+        const auto row = QJsonDocument::fromJson(output).object();
+        auto status = row.value("status").toString();
+        QString reason = row.value("reason").toString();
+        const bool related = row.value("attempt_id").toString() == attempt.id
+            && row.value("source_sha256").toString() == attempt.digest
+            && row.value("generation").toString() == attempt.generation
+            && row.value("asset").toString() == attempt.asset;
+        if (attempt.timedOut || code == -1) {
+            status = "TEMPORARY";
+            reason = attempt.timedOut ? "launcher_timeout" : "failed_to_start";
+        } else if (!related || exitStatus != QProcess::NormalExit
+                   || !((code == 0 && (status == "READY" || status == "BUSY"))
+                        || (code == 2 && (status == "TEMPORARY" || status == "INVALID" || status == "UNKNOWN")))) {
+            status = "UNKNOWN";
+            reason = "invalid_launcher_outcome";
+        }
+        if (status == "READY") {
+            try {
+                catalogSchemes(attempt.digest, catalogPolicy());
+            } catch (const std::runtime_error &error) {
+                status = QByteArray(error.what()) == "MISSING" ? "UNKNOWN" : "INVALID";
+                reason = "ready_lookup_rejected";
+            }
+        }
+        auto &retry = retries_[attempt.key];
+        if (status != "BUSY") {
+            const int consecutive = retry.status == status ? retry.series + 1 : 1;
+            const int persisted = related && row.value("status").toString() == status
+                ? row.value("series").toInt() : 0;
+            retry.status = status;
+            retry.series = std::min(1000000, std::max(consecutive, persisted));
+            if (status == "INVALID") retry.evidence = requestEvidence(attempt.request);
+        }
+        retry.due = clock_.elapsed() + delay(status, retry.series);
+        qInfo().noquote() << "PRODUCER_OUTCOME" << attempt.digest << attempt.generation
+                          << attempt.id << status << reason << retry.series << retry.due << code;
+        if (!output.isEmpty()) qInfo().noquote() << output.trimmed().left(8192);
+        if (!errors.isEmpty()) qWarning().noquote() << errors.trimmed().left(4096);
+        if (stopping_) QCoreApplication::quit();
+    }
+
+    QString considerProduction(const WallpaperSource &source, const QString &fingerprint,
+                               const QString &generation) {
+        if (stopping_ || !active_.id.isEmpty() || producer_.state() != QProcess::NotRunning)
+            return "CATALOG_RUNNING";
+        const auto queue = qEnvironmentVariable("PRISM_ALPHA_QUEUE");
+        require(QDir::isAbsolutePath(queue), "QUEUE_PATH_INVALID");
+        require(QDir().mkpath(queue), "QUEUE_UNAVAILABLE");
+        const auto request = QDir(queue).filePath(fingerprint + ".json");
+        const auto key = generation + '/' + fingerprint;
+        const auto now = clock_.elapsed();
+        if (!retries_.contains(key)) {
+            Retry initial;
+            initial.asset = source.path;
+            const auto receipt = QDir(queue).filePath("esiti/" + fingerprint + ".json");
+            if (QFileInfo::exists(receipt) && !QFileInfo(receipt).isSymLink()) {
+                // A malformed receipt is classified by the launcher under its lock.
+                try {
+                    const auto previous = readObject(receipt);
+                    const auto status = previous.value("status").toString();
+                    if (previous.value("asset").toString() == source.path
+                        && previous.value("generation").toString() == generation
+                        && previous.value("source_sha256").toString() == fingerprint
+                        && (status == "TEMPORARY" || status == "UNKNOWN")) {
+                        initial.status = status;
+                        initial.series = std::clamp(previous.value("series").toInt(), 1, 1000000);
+                        initial.due = now + delay(status, initial.series);
+                    }
+                } catch (const std::runtime_error &) {}
+            }
+            retries_.insert(key, initial);
+        }
+        auto &retry = retries_[key];
+        const bool changed = retry.asset != source.path || (
+            retry.status == "INVALID" && retry.evidence != requestEvidence(request));
+        if (changed) {
+            retry = Retry{};
+            retry.asset = source.path;
+        }
+        if (retry.status == "INVALID" || (retry.status == "UNKNOWN" && retry.series >= 3))
+            return "CATALOG_BLOCKED";
+        if (now < retry.due) return "CATALOG_WAIT";
+        const auto launcher = qEnvironmentVariable("PRISM_ALPHA_LAUNCHER");
+        require(QDir::isAbsolutePath(launcher), "LAUNCHER_PATH_INVALID");
+        active_ = {QUuid::createUuid().toString(QUuid::WithoutBraces), key, fingerprint,
+                   generation, source.path, request, now + 140000};
+        producer_.setProgram(launcher);
+        producer_.setArguments({request, qEnvironmentVariable("PRISM_ALPHA_CATALOG"),
+                                qEnvironmentVariable("PRISM_ALPHA_RECIPE"),
+                                qEnvironmentVariable("PRISM_ALPHA_BUILD"),
+                                "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
+                                "--asset", source.path, "--generation", generation,
+                                "--attempt-id", active_.id});
+        qInfo().noquote() << "PRODUCER_LAUNCH" << fingerprint << generation
+                          << active_.id << now << source.path;
+        producer_.start();
+        return "CATALOG_PENDING";
+    }
+
+    QString generate(const WallpaperSource &source, const QString &fingerprint,
+                     const Desktop::SelectionObservation &observed, const QJsonObject &recipe, const QString &recipeId) {
+        const auto stillCurrent = [&] {
+            const auto current = wallpaper(connector_);
+            return current == source && digestFile(current.path) == fingerprint
+                && catalogPolicy() == recipe;
+        };
+        Schemes schemes;
+        try {
+            schemes = catalogSchemes(fingerprint, recipe);
+        } catch (const std::runtime_error &error) {
+            if (QByteArray(error.what()) != "MISSING") throw;
+            require(stillCurrent(), "STALE_BEFORE_REQUEST");
+            return considerProduction(source, fingerprint, recipe.value("generation").toString());
+        }
+        // The catalog can become READY without a trustworthy KDE selection.
+        if (observed.id.isEmpty()) return "SELECTION_UNKNOWN";
+        const auto result = Desktop::apply(fingerprint, recipeId, observed, selectionRevision_,
+                                           schemes.light, schemes.dark, stillCurrent);
+        selectionRevision_.clear();
+        if (result == "SELECTION_CHANGED" || result == "SELECTION_UNKNOWN" || result == "RECONCILED")
+            selection_ = {};
+        return result;
+    }
+    Desktop::SelectionObservation selection_;
+    QString selectionRevision_;
+    QProcess producer_;
+    QElapsedTimer clock_;
+    QHash<QString, Retry> retries_;
+    Attempt active_;
+    bool stopping_ = false;
+    quint64 scanId_ = 0;
+    QString connector_;
+    bool watch_;
+    QString lastStatus_;
+    QString lastDetail_;
+    QTimer debounce_;
+    QTimer timer_;
+};
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    app.setApplicationName("prism-monet-alpha");
+    app.setApplicationVersion(kRelease);
+    QCommandLineParser options;
+    options.setApplicationDescription("PRISM Monet Alpha · Plasma Wayland");
+    options.addHelpOption();
+    options.addVersionOption();
+    options.addOptions({
+        {"watch", "Follow the current wallpaper in the dedicated user service"},
+        {"restore", "Restore the colors recorded by this alpha after stopping its service"}
+    });
+    options.process(app);
+    const bool watch = options.isSet("watch");
+    if (watch == options.isSet("restore") || !options.positionalArguments().isEmpty())
+        options.showHelp(2);
+    umask(0077);
+    try {
+        require(getuid() != 0, "Eseguire come utente Plasma");
+        require(QDir().mkpath(stateDir()), "Directory di stato non disponibile");
+        QLockFile singleton(stateDir() + "/controller.lock");
+        require(singleton.tryLock(0), "Alpha già in esecuzione");
+        if (!watch) {
+            qInfo().noquote() << Desktop::restore();
+            return 0;
+        }
+        require(qEnvironmentVariableIsSet("INVOCATION_ID"), "Avviare l'unità utente prism-monet-alpha.service");
+        require(!qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")
+             && QDBusConnection::sessionBus().isConnected(), "Sessione Wayland/D-Bus non disponibile");
+        const auto settings = stateDir() + "/settings.json";
+        const auto configured = QFileInfo::exists(settings)
+            ? readObject(settings).value("output").toString() : QString();
+        LiveController controller(configured, true);
+        return app.exec();
+    } catch (const std::exception &error) {
+        qCritical("%s", error.what());
+        return 1;
+    }
+}
+
+#include "prism-monet-live.moc"
