@@ -2,6 +2,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <kconfig_version.h>
 #include <QColor>
 #include <QCryptographicHash>
 #include <QDBusConnection>
@@ -702,7 +703,11 @@ QByteArray prepareConfig(const QByteArray &before, const Values &edits)
         if (edits[id].isNull()) section.deleteEntry(key);
         else section.writeEntry(key, edits[id].toString());
     }
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    require(config.syncNow(), "Salvataggio staging KDE fallito");
+#else
     require(config.sync(), "Salvataggio staging KDE fallito");
+#endif
     KConfig verify(staged, KConfig::SimpleConfig);
     require(snapshot(verify, edits) == edits, "Readback staging KDE fallito");
     return readFile(staged);
@@ -1081,7 +1086,7 @@ QString apply(const QString &wallpaperDigest, const QString &recipeId, const Sel
             {"policy", QStringLiteral("persist_until_explicit_user_realignment")},
             {"precedence", QStringLiteral("user_over_automation")}
         };
-    } else if (status == "APPLIED" || status == "SLOTS_PUBLISHED") {
+    } else if (status == "APPLIED" || status == "SLOTS_PUBLISHED" || status == "UNCHANGED_COLORS") {
         next.remove("protection");
     }
     if (to.isEmpty() && filesTo.isEmpty()) {

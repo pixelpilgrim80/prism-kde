@@ -16,9 +16,11 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent.parent.parent
 Q05_S02_CATALOG = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-S02/private-zephyrus-f8VAWT/catalog"
-FROZEN_RUNTIME = ROOT / "runtime-frozen/usr/lib/prism-monet-alpha"
-SOURCE_RUNTIME = ROOT / "source/runtime"
-LAB_BIN = ROOT / "build-lab/prism-monet-alpha-bin"
+DEFAULT_FROZEN = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/runtime-frozen/usr/lib/prism-monet-alpha"
+SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
+FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))
+SOURCE_RUNTIME = ROOT / "runtime"
+LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-alpha-bin")))
 
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(SOURCE_RUNTIME))
@@ -240,7 +242,8 @@ def main():
         "frozen_core_verified": True,
         "results": results,
     }
-    out_path = ROOT / "evidence/FASE3-CUMULATIVE-RESULTS.json"
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    out_path = SCRATCH / "FASE3-CUMULATIVE-RESULTS.json"
     out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return 0 if summary["all_passed"] else 1

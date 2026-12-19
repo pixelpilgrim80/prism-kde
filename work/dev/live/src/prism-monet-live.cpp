@@ -2,9 +2,12 @@
 #include "desktop.h"
 #include "local_wallpaper_uri.h"
 #include <algorithm>
+#include <csignal>
 #include <fcntl.h>
+#include <memory>
 #include <stdexcept>
 #include <utility>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <QCoreApplication>
@@ -23,6 +26,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSocketNotifier>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QUuid>
@@ -40,6 +44,47 @@ constexpr auto *kRelease = PRISM_MONET_RELEASE;
 constexpr auto *kService = "org.kde.plasmashell";
 constexpr auto *kPath = "/PlasmaShell";
 constexpr auto *kIface = "org.kde.PlasmaShell";
+
+int gSignalFd[2] = {-1, -1};
+
+void handlePosixSignal(int signum)
+{
+    if (gSignalFd[0] >= 0) {
+        const char sig = static_cast<char>(signum & 0x7f);
+        const ssize_t ignored = ::write(gSignalFd[0], &sig, 1);
+        (void)ignored;
+    }
+}
+
+QString galleryFingerprint()
+{
+    QStringList dirs;
+    const auto explicitDir = qEnvironmentVariable("PRISM_ALPHA_PREWARM_GALLERY_DIR");
+    if (!explicitDir.isEmpty()) {
+        dirs << explicitDir;
+    } else {
+        for (const auto &root : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
+            dirs << (root + QStringLiteral("/wallpapers"));
+    }
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    for (const auto &dirPath : dirs) {
+        QDir dir(dirPath);
+        if (!dir.exists()) continue;
+        struct stat st{};
+        if (::stat(QFile::encodeName(dirPath).constData(), &st) == 0) {
+            hash.addData(QFile::encodeName(dirPath));
+            hash.addData(QByteArray::number(qint64(st.st_mtim.tv_sec)) + ':'
+                         + QByteArray::number(qint64(st.st_mtim.tv_nsec)) + '\n');
+        }
+        const auto entries = dir.entryInfoList(QDir::NoDotAndDotDot | QDir::Dirs | QDir::Files, QDir::Name);
+        for (const auto &entry : entries) {
+            if (entry.fileName().startsWith('.')) continue;
+            hash.addData(QFile::encodeName(entry.fileName()));
+            hash.addData(QByteArray::number(entry.lastModified().toMSecsSinceEpoch()) + '\n');
+        }
+    }
+    return QString::fromLatin1(hash.result().toHex());
+}
 
 using Desktop::stateDir;
 using Desktop::readFile;
@@ -451,12 +496,26 @@ public:
     }
 
     void stop() {
+        if (stopping_) return;
         stopping_ = true;
         timer_.stop();
         debounce_.stop();
         preemptPrewarm("controller_stop");
-        if (producer_.state() == QProcess::NotRunning && prewarm_.state() == QProcess::NotRunning)
+        if (producer_.state() == QProcess::NotRunning && prewarm_.state() == QProcess::NotRunning) {
             QCoreApplication::quit();
+            return;
+        }
+        // Stay comfortably within systemd TimeoutStopSec=15s if a producer is mid-flight.
+        QTimer::singleShot(8000, this, [this] {
+            if (producer_.state() != QProcess::NotRunning) {
+                producer_.terminate();
+                if (!producer_.waitForFinished(1500) && producer_.state() != QProcess::NotRunning) {
+                    producer_.kill();
+                    producer_.waitForFinished(500);
+                }
+            }
+            QCoreApplication::quit();
+        });
     }
 public slots:
     void onWallpaperChanged(uint) { if (!stopping_) debounce_.start(); }
@@ -624,12 +683,13 @@ private:
                           << "remaining=" + QString::number(row.value("remaining").toInt());
         if (!errors.isEmpty()) qWarning().noquote() << errors.trimmed().left(4096);
         if (exitStatus == QProcess::NormalExit && code == 0 && status == "COMPLETED") {
-            prewarmCompletedGeneration_ = prewarmGeneration_;
+            prewarmCompletedKey_ = prewarmActiveKey_;
         } else {
             // Allow resuming on a later READY scan after preemption or transient failure.
             prewarmNextDue_ = clock_.elapsed() + (status == "PREEMPTED" ? 5000 : 30000);
         }
         prewarmGeneration_.clear();
+        prewarmActiveKey_.clear();
         if (stopping_ && producer_.state() == QProcess::NotRunning) QCoreApplication::quit();
     }
 
@@ -638,7 +698,9 @@ private:
         if (qEnvironmentVariable("PRISM_ALPHA_PREWARM_ENABLED") == "0") return;
         if (!active_.id.isEmpty() || producer_.state() != QProcess::NotRunning) return;
         if (prewarm_.state() != QProcess::NotRunning) return;
-        if (prewarmCompletedGeneration_ == generation) return;
+        const auto effectiveTarget = targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize;
+        const auto key = generation + '|' + effectiveTarget + '|' + galleryFingerprint();
+        if (prewarmCompletedKey_ == key) return;
         if (clock_.elapsed() < prewarmNextDue_) return;
         const auto prewarmBin = qEnvironmentVariable("PRISM_ALPHA_PREWARM");
         if (prewarmBin.isEmpty() || !QDir::isAbsolutePath(prewarmBin) || !QFileInfo(prewarmBin).isExecutable())
@@ -653,15 +715,16 @@ private:
             "--resolver", qEnvironmentVariable("PRISM_ALPHA_HELPERS") + "/resolver",
             "--launcher", qEnvironmentVariable("PRISM_ALPHA_LAUNCHER"),
             "--worker", qEnvironmentVariable("PRISM_ALPHA_WORKER"),
-            "--target", targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize,
+            "--target", effectiveTarget,
             "--low-priority"
         };
         const auto galleryDir = qEnvironmentVariable("PRISM_ALPHA_PREWARM_GALLERY_DIR");
         if (!galleryDir.isEmpty()) args << "--gallery-dir" << galleryDir;
         prewarmGeneration_ = generation;
+        prewarmActiveKey_ = key;
         prewarm_.setProgram(prewarmBin);
         prewarm_.setArguments(args);
-        qInfo().noquote() << "PREWARM_LAUNCH" << generation << (targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize);
+        qInfo().noquote() << "PREWARM_LAUNCH" << generation << effectiveTarget;
         prewarm_.start();
     }
 
@@ -756,7 +819,8 @@ private:
     QProcess producer_;
     QProcess prewarm_;
     QString prewarmGeneration_;
-    QString prewarmCompletedGeneration_;
+    QString prewarmActiveKey_;
+    QString prewarmCompletedKey_;
     qint64 prewarmNextDue_ = 0;
     QElapsedTimer clock_;
     QHash<QString, Retry> retries_;
@@ -836,7 +900,28 @@ int main(int argc, char **argv)
         const auto configured = QFileInfo::exists(settings)
             ? readObject(settings).value("output").toString() : QString();
         LiveController controller(configured, true);
-        return app.exec();
+        std::unique_ptr<QSocketNotifier> signalNotifier;
+        if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0, gSignalFd) == 0) {
+            struct sigaction sa{};
+            sa.sa_handler = handlePosixSignal;
+            sigemptyset(&sa.sa_mask);
+            sa.sa_flags = SA_RESTART;
+            ::sigaction(SIGTERM, &sa, nullptr);
+            ::sigaction(SIGINT, &sa, nullptr);
+            signalNotifier = std::make_unique<QSocketNotifier>(gSignalFd[1], QSocketNotifier::Read);
+            QObject::connect(signalNotifier.get(), &QSocketNotifier::activated, &controller, [&controller] {
+                char buf[16];
+                const ssize_t n = ::read(gSignalFd[1], buf, sizeof(buf));
+                if (n > 0) {
+                    qInfo().noquote() << "SIGNAL_STOP" << int(buf[0]);
+                    controller.stop();
+                }
+            });
+        }
+        const int rc = app.exec();
+        if (gSignalFd[0] >= 0) { ::close(gSignalFd[0]); gSignalFd[0] = -1; }
+        if (gSignalFd[1] >= 0) { ::close(gSignalFd[1]); gSignalFd[1] = -1; }
+        return rc;
     } catch (const std::exception &error) {
         qCritical("%s", error.what());
         return 1;

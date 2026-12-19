@@ -110,11 +110,14 @@ def attempt(request, catalog, policy_file, build, worker, retry=False, asset=Non
     receipts = queue / "esiti"
     receipts.mkdir(mode=0o700, exist_ok=True)
     want_file = None
+    want_fd = -1
     if priority == "interactive":
         wants = queue / ".interactive.wants"
         wants.mkdir(mode=0o700, exist_ok=True)
         want_file = wants / f"{os.getpid()}-{uuid.uuid4().hex[:8]}.want"
-        want_file.write_text(f"{key}\n", encoding="utf-8")
+        want_fd = os.open(want_file, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+        fcntl.flock(want_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        os.write(want_fd, f"{key}\n".encode("utf-8"))
     try:
         if priority == "interactive":
             _preempt_active_prewarm(queue)
@@ -243,6 +246,8 @@ def attempt(request, catalog, policy_file, build, worker, retry=False, asset=Non
     finally:
         if want_file is not None:
             want_file.unlink(missing_ok=True)
+        if want_fd >= 0:
+            os.close(want_fd)
 
 
 def main():

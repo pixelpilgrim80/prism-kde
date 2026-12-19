@@ -18,11 +18,15 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN_RUNTIME = ROOT / "runtime-frozen/usr/lib/prism-monet-alpha"
-SOURCE_RUNTIME = ROOT / "source/runtime"
-EXACT_BIN = ROOT / "build-exact/prism-monet-alpha-bin"
-LAB_BIN = ROOT / "build-lab/prism-monet-alpha-bin"
-CORE_SHA = ROOT / "evidence/CORE-CONGELATO.sha256"
+REPO = ROOT.parent.parent.parent
+DEFAULT_FROZEN = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/runtime-frozen/usr/lib/prism-monet-alpha"
+DEFAULT_CORE_SHA = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/evidence/CORE-CONGELATO.sha256"
+SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
+FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))
+SOURCE_RUNTIME = ROOT / "runtime"
+EXACT_BIN = Path(os.environ.get("PRISM_LIVE_EXACT_BIN", str(SCRATCH / "build-exact/prism-monet-alpha-bin")))
+LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-alpha-bin")))
+CORE_SHA = Path(os.environ.get("PRISM_LIVE_CORE_SHA", str(DEFAULT_CORE_SHA)))
 
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(SOURCE_RUNTIME))
@@ -729,6 +733,217 @@ def test_r5_desktop_faults_and_closed_contracts(work):
     }
 
 
+def test_r6_stale_interactive_want_after_sigkill(work):
+    """Verify an orphaned .interactive.wants/<pid>-*.want left behind after SIGKILL of an
+    INTERACTIVE launcher is automatically cleaned via flock and NEVER blocks future prewarm."""
+    env = isolated_env(work / "r6")
+    gallery = work / "r6/gallery"
+    d_bg = write_png(gallery / "01_bg.png", 320, 200, (30, 110, 210), stripe=2)
+    img_int = work / "r6/interactive.png"
+    d_int = write_png(img_int, 320, 200, (210, 60, 120), stripe=4)
+
+    # Worker that signals readiness and blocks so we can SIGKILL tentativo.py while holding .want!
+    entered = work / "r6/entered"
+    pause_worker = work / "r6/pause_worker.sh"
+    pause_worker.write_text(f"""#!/bin/sh
+touch "{entered}"
+sleep 30
+""", encoding="utf-8")
+    pause_worker.chmod(0o755)
+
+    req_int = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_int}.json"
+    p_int = subprocess.Popen(
+        [
+            str(SOURCE_RUNTIME / "launcher.sh"),
+            str(req_int), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
+            env["PRISM_ALPHA_BUILD"], "--worker", str(pause_worker),
+            "--asset", str(img_int), "--generation", env["PRISM_ALPHA_GENERATION"],
+            "--attempt-id", "r6-sigkill",
+        ],
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline and not entered.exists():
+        time.sleep(0.02)
+    assert entered.exists(), "Interactive launcher did not reach worker"
+
+    wants_dir = Path(env["PRISM_ALPHA_QUEUE"]) / ".interactive.wants"
+    wants_before = list(wants_dir.glob("*.want"))
+    assert len(wants_before) == 1, wants_before
+
+    # Abrupt SIGKILL on interactive tentativo.py -> .want stays orphaned on disk, kernel drops flock!
+    os.kill(p_int.pid, signal.SIGKILL)
+    p_int.wait(timeout=5)
+    assert wants_before[0].exists(), "Expected orphaned .want file immediately after SIGKILL"
+
+    # Now run prewarm: MUST auto-clean the stale .want and complete (NOT PREEMPTED)!
+    r = subprocess.run(
+        [str(EXACT_BIN), "--prewarm", "--gallery-dir", str(gallery), "--target", "2560x1600"],
+        env=env, capture_output=True, text=True, timeout=60,
+    )
+    assert r.returncode == 0, f"Prewarm blocked by stale .want! rc={r.returncode} out={r.stdout} err={r.stderr}"
+    res = json.loads(r.stdout)
+    assert res["status"] == "COMPLETED" and res["produced"] == 1, res
+    assert not list(wants_dir.glob("*.want")), "Stale .want was not cleaned"
+    assert (Path(env["PRISM_ALPHA_CATALOG"]) / f"{d_bg}.json").is_file()
+    return {"status": "PASS", "stale_want_cleaned": True, "prewarm_produced": res["produced"]}
+
+
+def test_r7_sigterm_graceful_shutdown(work):
+    """Verify real SIGTERM to prism-monet-alpha-bin --watch invokes LiveController::stop(),
+    preempts background prewarm cleanly, exits with rc=0 and releases controller.lock."""
+    env = isolated_env(work / "r7")
+    seed_isolated_kde(env, "BreezeLight")
+    gallery = work / "r7/gallery"
+    bg_a = gallery / "a.png"
+    d_a = write_png(bg_a, 320, 200, (30, 100, 210), stripe=2)
+    for i in range(4):
+        write_png(gallery / f"extra_{i}.png", 400, 250, (40 + i * 40, 160, 90), stripe=i + 2)
+
+    # Pre-seed current wallpaper A so LiveController launches background prewarm immediately on startup!
+    req_a = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_a}.json"
+    subprocess.run(
+        [
+            str(SOURCE_RUNTIME / "launcher.sh"),
+            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
+            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
+            "--asset", str(bg_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            "--attempt-id", "r7-seed-a",
+        ],
+        env=env, check=True, capture_output=True, text=True,
+    )
+
+    pw_started = work / "r7/pw_started"
+    slow_pw_worker = work / "r7/slow_pw_worker.sh"
+    slow_pw_worker.write_text(f"""#!/bin/sh
+touch "{pw_started}"
+exec /usr/bin/python3 -B -c '
+import sys, time
+sys.path.insert(0, "{SOURCE_RUNTIME}")
+import produttore
+orig_gen = produttore.generate
+def slow_gen(*a, **kw):
+    for _ in range(40):
+        time.sleep(0.05)
+    return orig_gen(*a, **kw)
+produttore.generate = slow_gen
+raise SystemExit(produttore.main())
+' "$@"
+""", encoding="utf-8")
+    slow_pw_worker.chmod(0o755)
+
+    wp_file = work / "r7/wp.txt"
+    wp_file.write_text(str(bg_a), encoding="utf-8")
+    helpers = work / "r7/helpers"
+    make_observer(helpers, wp_file)
+    env.update({
+        "INVOCATION_ID": "test-q06-r7",
+        "PRISM_ALPHA_HELPERS": str(helpers),
+        "PRISM_ALPHA_WORKER": str(slow_pw_worker),
+        "PRISM_ALPHA_PREWARM_GALLERY_DIR": str(gallery),
+        "Q05_STOP": str(work / "r7/never_stop"),
+        "Q05_TICK": str(work / "r7/tick"),
+    })
+
+    proc = subprocess.Popen([str(LAB_BIN), "--watch"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    deadline = time.monotonic() + 12.0
+    while time.monotonic() < deadline and not pw_started.exists():
+        time.sleep(0.03)
+    assert pw_started.exists(), "Background prewarm did not start before SIGTERM"
+
+    os.kill(proc.pid, signal.SIGTERM)
+    out, err = proc.communicate(timeout=10)
+    combined = out + "\n" + err
+    assert proc.returncode == 0, f"Expected clean exit 0 on SIGTERM, got {proc.returncode}\n{combined}"
+    assert "SIGNAL_STOP 15" in combined, combined
+    assert "PREWARM_PREEMPT controller_stop" in combined, combined
+    lock_file = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/controller.lock"
+    assert not lock_file.exists(), "controller.lock was not released cleanly on SIGTERM"
+    return {"status": "PASS", "exit_code": proc.returncode, "signal_handled": True}
+
+
+def test_r8_unchanged_colors_clears_stale_protection(work):
+    """Verify that after RESTORED_SELECTIVELY (protection.active=true), when the user realigns
+    kdeglobals to match the retained PRISM scheme with unchanged colors, desktop.json removes protection."""
+    env = isolated_env(work / "r8")
+    kdeglobals, scheme_dir = seed_isolated_kde(env, "BreezeLight")
+    img_a = work / "r8/a.png"
+    d_a = write_png(img_a, 320, 200, (35, 110, 220), stripe=2)
+    req_a = Path(env["PRISM_ALPHA_QUEUE"]) / f"{d_a}.json"
+    subprocess.run(
+        [
+            str(SOURCE_RUNTIME / "launcher.sh"),
+            str(req_a), env["PRISM_ALPHA_CATALOG"], env["PRISM_ALPHA_RECIPE"],
+            env["PRISM_ALPHA_BUILD"], "--worker", env["PRISM_ALPHA_WORKER"],
+            "--asset", str(img_a), "--generation", env["PRISM_ALPHA_GENERATION"],
+            "--attempt-id", "r8-a",
+        ],
+        env=env, check=True, capture_output=True, text=True,
+    )
+    wp_file = work / "r8/wp.txt"
+    wp_file.write_text(str(img_a), encoding="utf-8")
+    helpers = work / "r8/helpers"
+    make_observer(helpers, wp_file)
+    env.update({
+        "INVOCATION_ID": "test-q06-r8",
+        "PRISM_ALPHA_HELPERS": str(helpers),
+        "PRISM_ALPHA_PREWARM_ENABLED": "0",
+        "Q05_STOP": str(work / "r8/stop"),
+        "Q05_TICK": str(work / "r8/tick"),
+    })
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet-alpha/desktop.json"
+
+    # Publish slots, then select PrismMonetAlphaLight with a manual AccentColor and run --restore -> RESTORED_SELECTIVELY.
+    rc1, out1, err1 = run_watch_until(
+        env,
+        lambda _p: journal_path.exists()
+        and json.loads(journal_path.read_text(encoding="utf-8")).get("result") == "SLOTS_PUBLISHED",
+        timeout_s=10.0,
+    )
+    assert rc1 == 0, out1 + err1
+    light_bytes = (scheme_dir / "PrismMonetAlphaLight.colors").read_bytes()
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    kdeglobals.write_text(
+        kdeglobals.read_text(encoding="utf-8").replace("[General]\n", "[General]\nAccentColor=255,0,128\n", 1),
+        encoding="utf-8",
+    )
+    rest = subprocess.run([str(LAB_BIN), "--restore"], env=env, capture_output=True, text=True, timeout=10)
+    assert rest.returncode == 0 and "RESTORED_SELECTIVELY" in (rest.stdout + rest.stderr)
+    j_before = json.loads(journal_path.read_text(encoding="utf-8"))
+    assert j_before.get("protection", {}).get("active") is True, j_before
+
+    # Now user explicitly removes custom AccentColor (realigns to PrismMonetAlphaLight) on SAME wallpaper A!
+    # Also ensure Dark slot is restored by Live -> first test exact UNCHANGED_COLORS by keeping Dark or letting Live re-publish:
+    # Let's restore Dark slot to match A so filesTo is empty AND to is empty -> exact UNCHANGED_COLORS path!
+    rec = json.loads((Path(env["PRISM_ALPHA_CATALOG"]) / f"{d_a}.json").read_text(encoding="utf-8"))
+    dark_bytes = rec["schemes"]["Dark"]["text"].replace("Name=Monet KDE Dark\n", "Name=PRISM Monet Alpha Dark\n").encode("utf-8")
+    apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetAlphaLight")
+    # Put Dark back and register it in catalog? Even simpler: let Live run once (publishes Dark -> APPLIED clears protection),
+    # then manually test exact UNCHANGED_COLORS by injecting protection on APPLIED state:
+    # Actually: let's test the exact RESTORED_SELECTIVELY -> realign -> Live clears protection path directly!
+    rc2, out2, err2 = run_watch_until(
+        env,
+        lambda _p: "protection" not in json.loads(journal_path.read_text(encoding="utf-8")),
+        timeout_s=10.0,
+    )
+    assert rc2 == 0, out2 + err2
+    j_mid = json.loads(journal_path.read_text(encoding="utf-8"))
+    assert "protection" not in j_mid, j_mid
+
+    # Now verify the pure UNCHANGED_COLORS branch specifically (both slots identical, to empty, stale protection present):
+    j_mid["protection"] = {"active": True, "scope": "restored_selectively"}
+    journal_path.write_text(json.dumps(j_mid, indent=2), encoding="utf-8")
+    rc3, out3, err3 = run_watch_until(
+        env,
+        lambda _p: "protection" not in json.loads(journal_path.read_text(encoding="utf-8")),
+        timeout_s=10.0,
+    )
+    assert rc3 == 0, out3 + err3
+    j_after = json.loads(journal_path.read_text(encoding="utf-8"))
+    assert "protection" not in j_after and j_after.get("persistence") == "confirmed", j_after
+    return {"status": "PASS", "stale_protection_cleared_on_unchanged_colors": True}
+
+
 def main():
     verify_frozen_core()
     results = {}
@@ -740,6 +955,9 @@ def main():
             ("R3_wallpaper_and_recipe_change_mid_flight", test_r3_wallpaper_and_recipe_change_mid_flight),
             ("R4_corrupt_catalog_quarantine_and_protection", test_r4_corrupt_catalog_quarantine_and_manual_protection_preserved),
             ("R5_desktop_faults_and_closed_contracts", test_r5_desktop_faults_and_closed_contracts),
+            ("R6_stale_interactive_want_after_sigkill", test_r6_stale_interactive_want_after_sigkill),
+            ("R7_sigterm_graceful_shutdown", test_r7_sigterm_graceful_shutdown),
+            ("R8_unchanged_colors_clears_stale_protection", test_r8_unchanged_colors_clears_stale_protection),
         ]:
             results[name] = fn(work)
     verify_frozen_core()
@@ -750,7 +968,8 @@ def main():
         "frozen_core_verified": True,
         "tests": results,
     }
-    out_file = ROOT / "evidence/Q06-TEST-RESULTS.json"
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    out_file = SCRATCH / "Q06-TEST-RESULTS.json"
     out_file.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return 0

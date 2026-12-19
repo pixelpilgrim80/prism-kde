@@ -230,18 +230,18 @@ def _apply_low_priority():
     return applied
 
 
-def _wrap_ionice(cmd):
+def _detect_ionice_prefix():
     ionice = shutil.which("ionice")
     if not ionice:
-        return cmd, None
-    # Verify whether idle class (-c 3) is allowed in this environment; fallback to best-effort lowest (-c 2 -n 7).
+        return [], None
+    # Probe once per prewarm run: idle class (-c 3) with fallback to lowest best-effort (-c 2 -n 7).
     probe = subprocess.run([ionice, "-c", "3", "true"], capture_output=True, check=False)
     if probe.returncode == 0:
-        return [ionice, "-c", "3", *cmd], "idle(-c3)"
+        return [ionice, "-c", "3"], "idle(-c3)"
     probe_be = subprocess.run([ionice, "-c", "2", "-n", "7", "true"], capture_output=True, check=False)
     if probe_be.returncode == 0:
-        return [ionice, "-c", "2", "-n", "7", *cmd], "best-effort(-c2-n7)"
-    return cmd, None
+        return [ionice, "-c", "2", "-n", "7"], "best-effort(-c2-n7)"
+    return [], None
 
 
 def _write_pid(path):
@@ -290,6 +290,9 @@ def run_prewarm(args):
     queue.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     prio_info = _apply_low_priority() if args.low_priority else {"nice": None, "ionice": None}
+    ionice_prefix = []
+    if args.low_priority:
+        ionice_prefix, prio_info["ionice"] = _detect_ionice_prefix()
 
     prewarm_lock_path = queue / ".prewarm.lock"
     with prewarm_lock_path.open("a") as plock:
@@ -390,11 +393,7 @@ def run_prewarm(args):
                 ]
                 if args.cold_cache:
                     base_cmd.append("--cold-cache")
-                if args.low_priority:
-                    cmd, io_mode = _wrap_ionice(base_cmd)
-                    prio_info["ionice"] = io_mode
-                else:
-                    cmd = base_cmd
+                cmd = [*ionice_prefix, *base_cmd] if ionice_prefix else base_cmd
 
                 t_asset = time.monotonic()
                 proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)

@@ -44,10 +44,29 @@ def barrier(phase, selected):
 
 
 def interactive_wanted(queue):
+    """Return True if a live interactive attempt currently holds a .want lock.
+    Automatically unlinks orphaned .want files left behind after SIGKILL."""
     wants = queue / ".interactive.wants"
     if not wants.is_dir() or wants.is_symlink():
         return False
-    return any(p.is_file() and not p.is_symlink() for p in wants.iterdir())
+    for p in list(wants.iterdir()):
+        if p.is_symlink() or not p.is_file():
+            continue
+        fd = -1
+        try:
+            fd = os.open(p, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+        except OSError:
+            continue
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            # Lock acquired -> creator process is dead (orphaned .want); clean it safely.
+            p.unlink(missing_ok=True)
+        finally:
+            os.close(fd)
+    return False
 
 
 def check_preempt(priority, queue):

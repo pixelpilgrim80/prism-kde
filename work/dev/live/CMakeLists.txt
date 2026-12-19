@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.28)
 project(prism_monet_alpha LANGUAGES CXX)
-include(GNUInstallDirs)
 find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui DBus)
 find_package(KF6Config REQUIRED)
 find_package(KF6Screen REQUIRED)
 find_package(KF6Package REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 find_package(Plasma REQUIRED)
+include(GNUInstallDirs)
 
 add_executable(prism-monet-alpha-bin src/prism-monet-live.cpp src/desktop-autorita.cpp)
 set_target_properties(prism-monet-alpha-bin PROPERTIES AUTOMOC ON CXX_EXTENSIONS OFF)
