@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -457,6 +458,38 @@ Schemes catalogSchemes(const QString &fingerprint, const QJsonObject &recipe)
     return lookup(qEnvironmentVariable("PRISM_MONET_CATALOG"), recipe, fingerprint);
 }
 
+QString configHomeDir()
+{
+    const auto xdg = qEnvironmentVariable("XDG_CONFIG_HOME");
+    return QDir::isAbsolutePath(xdg) ? QDir::cleanPath(xdg) : QDir::homePath() + "/.config";
+}
+
+QByteArray kdeglobalsDigest(const QString &path)
+{
+    const QFileInfo info(path);
+    if (!info.exists() || info.isSymLink() || !info.isFile() || info.size() > 2 * 1024 * 1024)
+        return {};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    return QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha256);
+}
+
+int configuredIdlePollMs()
+{
+    bool ok = false;
+    const int value = qEnvironmentVariable("PRISM_MONET_POLL_MS").toInt(&ok);
+    if (!ok) return 30000;
+    return std::clamp(value, 1000, 300000);
+}
+
+bool isStableOutcome(const QString &outcome)
+{
+    return outcome == "APPLIED" || outcome == "SLOTS_PUBLISHED" || outcome == "UNCHANGED"
+        || outcome == "UNCHANGED_COLORS" || outcome == "MANUAL_CHANGE_PRESERVED"
+        || outcome == "SELECTION_UNKNOWN" || outcome == "SOURCE_UNSUPPORTED"
+        || outcome == "SOURCE_UNAVAILABLE";
+}
+
 } // namespace
 
 class LiveController final : public QObject {
@@ -469,9 +502,12 @@ public:
         connect(&debounce_, &QTimer::timeout, this, [this] { scan("debounce"); });
         connect(&timer_, &QTimer::timeout, this, [this] { scan("poll"); });
         if (watch_) {
-            QDBusConnection::sessionBus().connect(kService, kPath, kIface, "wallpaperChanged",
-                    this, SLOT(onWallpaperChanged(uint)));
-            timer_.start(5000);
+            idlePollMs_ = configuredIdlePollMs();
+            activePollMs_ = std::min(idlePollMs_, 5000);
+            dbusConnected_ = QDBusConnection::sessionBus().connect(kService, kPath, kIface,
+                    "wallpaperChanged", this, SLOT(onWallpaperChanged(uint)));
+            setupConfigWatcher();
+            timer_.start(activePollMs_);
         }
         clock_.start();
         connect(&producer_, &QProcess::started, this, [this] {
@@ -542,14 +578,20 @@ private:
         const auto id = ++scanId_;
         qInfo().noquote() << "SCAN" << id << origin;
         int result = 0;
+        QString outcome;
         try {
             if (Desktop::recoverPending()) {
                 selection_ = {};
                 selectionRevision_.clear();
-                qInfo().noquote() << "SCAN_RESULT" << id << "RECONCILED";
-                record("RECONCILED");
-                if (!watch_)
+                outcome = "RECONCILED";
+                qInfo().noquote() << "SCAN_RESULT" << id << outcome;
+                record(outcome);
+                if (!watch_) {
                     QCoreApplication::exit(0);
+                    return;
+                }
+                refreshConfigWatchState();
+                updatePollInterval(false);
                 return;
             }
             const auto source = wallpaper(connector_);
@@ -558,8 +600,9 @@ private:
             if (fingerprint.isEmpty()) {
                 selection_ = {};
                 selectionRevision_.clear();
-                qInfo().noquote() << "SCAN_RESULT" << id << "SOURCE_UNAVAILABLE";
-                record("SOURCE_UNAVAILABLE", source.unavailable.isEmpty()
+                outcome = "SOURCE_UNAVAILABLE";
+                qInfo().noquote() << "SCAN_RESULT" << id << outcome;
+                record(outcome, source.unavailable.isEmpty()
                     ? QString("Nessun wallpaper locale leggibile e determinabile per l'output")
                     : source.unavailable);
                 result = 10;
@@ -576,11 +619,13 @@ private:
                 selection_ = observed;
                 const auto format = QImageReader::imageFormat(source.path);
                 if (format != "png" && format != "jpeg" && format != "jpg") {
-                    qInfo().noquote() << "SCAN_RESULT" << id << "SOURCE_UNSUPPORTED";
-                    record("SOURCE_UNSUPPORTED", source.path);
+                    outcome = "SOURCE_UNSUPPORTED";
+                    qInfo().noquote() << "SCAN_RESULT" << id << outcome;
+                    record(outcome, source.path);
                     result = 10;
                 } else {
                     const auto applied = generate(source, fingerprint, observed, recipe, recipeId);
+                    outcome = applied;
                     qInfo().noquote() << "SCAN_RESULT" << id << applied << fingerprint;
                     if (applied != "UNCHANGED") record(applied, source.path);
                 }
@@ -588,12 +633,18 @@ private:
         } catch (const std::exception &error) {
             selection_ = {};
             selectionRevision_.clear();
-            qInfo().noquote() << "SCAN_RESULT" << id << "ERROR";
-            record("ERROR", QString::fromUtf8(error.what()));
+            outcome = "ERROR";
+            qInfo().noquote() << "SCAN_RESULT" << id << outcome;
+            record(outcome, QString::fromUtf8(error.what()));
             result = 20;
         }
-        if (!watch_)
+        if (!watch_) {
             QCoreApplication::exit(result);
+            return;
+        }
+        refreshConfigWatchState();
+        lastOutcomeStable_ = isStableOutcome(outcome);
+        updatePollInterval(lastOutcomeStable_);
     }
     struct Retry {
         QString asset;
@@ -659,7 +710,12 @@ private:
                           << attempt.id << status << reason << retry.series << retry.due << code;
         if (!output.isEmpty()) qInfo().noquote() << output.trimmed().left(8192);
         if (!errors.isEmpty()) qWarning().noquote() << errors.trimmed().left(4096);
-        if (stopping_ && prewarm_.state() == QProcess::NotRunning) QCoreApplication::quit();
+        if (stopping_ && prewarm_.state() == QProcess::NotRunning) {
+            QCoreApplication::quit();
+            return;
+        }
+        if (!stopping_ && watch_ && status == "READY")
+            debounce_.start();
     }
 
     void preemptPrewarm(const char *reason) {
@@ -690,7 +746,12 @@ private:
         }
         prewarmGeneration_.clear();
         prewarmActiveKey_.clear();
-        if (stopping_ && producer_.state() == QProcess::NotRunning) QCoreApplication::quit();
+        if (stopping_ && producer_.state() == QProcess::NotRunning) {
+            QCoreApplication::quit();
+            return;
+        }
+        if (!stopping_ && watch_)
+            updatePollInterval(lastOutcomeStable_);
     }
 
     void maybeStartPrewarm(const QString &generation, const QString &targetSize) {
@@ -814,6 +875,62 @@ private:
             selection_ = {};
         return result;
     }
+    void setupConfigWatcher() {
+        configDir_ = configHomeDir();
+        kdeglobalsPath_ = QDir(configDir_).filePath("kdeglobals");
+        if (QDir(configDir_).exists())
+            configWatcher_.addPath(configDir_);
+        if (QFileInfo::exists(kdeglobalsPath_) && !QFileInfo(kdeglobalsPath_).isSymLink())
+            configWatcher_.addPath(kdeglobalsPath_);
+        lastKdeglobalsDigest_ = kdeglobalsDigest(kdeglobalsPath_);
+        connect(&configWatcher_, &QFileSystemWatcher::fileChanged, this, [this](const QString &) {
+            onConfigActivity();
+        });
+        connect(&configWatcher_, &QFileSystemWatcher::directoryChanged, this, [this](const QString &) {
+            onConfigActivity();
+        });
+    }
+
+    void refreshConfigWatchState() {
+        if (!watch_) return;
+        if (!configDir_.isEmpty() && QDir(configDir_).exists()
+            && !configWatcher_.directories().contains(configDir_)) {
+            configWatcher_.addPath(configDir_);
+        }
+        if (!kdeglobalsPath_.isEmpty() && QFileInfo::exists(kdeglobalsPath_)
+            && !QFileInfo(kdeglobalsPath_).isSymLink()
+            && !configWatcher_.files().contains(kdeglobalsPath_)) {
+            configWatcher_.addPath(kdeglobalsPath_);
+        }
+        lastKdeglobalsDigest_ = kdeglobalsDigest(kdeglobalsPath_);
+    }
+
+    void onConfigActivity() {
+        if (stopping_ || !watch_) return;
+        if (QFileInfo::exists(kdeglobalsPath_) && !QFileInfo(kdeglobalsPath_).isSymLink()
+            && !configWatcher_.files().contains(kdeglobalsPath_)) {
+            configWatcher_.addPath(kdeglobalsPath_);
+        }
+        const auto current = kdeglobalsDigest(kdeglobalsPath_);
+        if (current == lastKdeglobalsDigest_) return;
+        lastKdeglobalsDigest_ = current;
+        qInfo().noquote() << "CONFIG_CHANGED kdeglobals";
+        debounce_.start();
+    }
+
+    void updatePollInterval(bool stable) {
+        if (!watch_ || stopping_) return;
+        const bool canUseIdle = (dbusConnected_ || !qEnvironmentVariableIsEmpty("PRISM_MONET_POLL_MS"))
+            && stable
+            && producer_.state() == QProcess::NotRunning
+            && prewarm_.state() == QProcess::NotRunning;
+        const int target = canUseIdle ? idlePollMs_ : activePollMs_;
+        if (timer_.interval() != target) {
+            timer_.setInterval(target);
+            qInfo().noquote() << "POLL_INTERVAL" << target;
+        }
+    }
+
     Desktop::SelectionObservation selection_;
     QString selectionRevision_;
     QProcess producer_;
@@ -826,11 +943,19 @@ private:
     QHash<QString, Retry> retries_;
     Attempt active_;
     bool stopping_ = false;
+    bool dbusConnected_ = false;
+    bool lastOutcomeStable_ = false;
+    int idlePollMs_ = 30000;
+    int activePollMs_ = 5000;
     quint64 scanId_ = 0;
     QString connector_;
     bool watch_;
     QString lastStatus_;
     QString lastDetail_;
+    QFileSystemWatcher configWatcher_;
+    QString configDir_;
+    QString kdeglobalsPath_;
+    QByteArray lastKdeglobalsDigest_;
     QTimer debounce_;
     QTimer timer_;
 };

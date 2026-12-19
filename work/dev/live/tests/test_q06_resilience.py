@@ -946,6 +946,76 @@ def test_r8_unchanged_colors_clears_stale_protection(work):
     return {"status": "PASS", "stale_protection_cleared_on_unchanged_colors": True}
 
 
+def test_r9_config_watcher_and_adaptive_poll(work):
+    """Verify adaptive idle poll (PRISM_MONET_POLL_MS=30000) and instant QFileSystemWatcher
+    reaction to external kdeglobals ColorScheme changes without waiting for the poll timer."""
+    env = isolated_env(work / "r9")
+    kdeglobals, scheme_dir = seed_isolated_kde(env, "BreezeLight")
+    img_a = work / "r9/a.png"
+    d_a = write_png(img_a, 320, 200, (35, 110, 220), stripe=2)
+    req_a = Path(env["PRISM_MONET_QUEUE"]) / f"{d_a}.json"
+    subprocess.run(
+        [
+            str(SOURCE_RUNTIME / "launcher.sh"),
+            str(req_a), env["PRISM_MONET_CATALOG"], env["PRISM_MONET_RECIPE"],
+            env["PRISM_MONET_BUILD"], "--worker", env["PRISM_MONET_WORKER"],
+            "--asset", str(img_a), "--generation", env["PRISM_MONET_GENERATION"],
+            "--attempt-id", "r9-a",
+        ],
+        env=env, check=True, capture_output=True, text=True,
+    )
+    wp_file = work / "r9/wp.txt"
+    wp_file.write_text(str(img_a), encoding="utf-8")
+    helpers = work / "r9/helpers"
+    make_observer(helpers, wp_file)
+    stop_file = work / "r9/stop"
+    env.update({
+        "INVOCATION_ID": "test-q06-r9",
+        "PRISM_MONET_HELPERS": str(helpers),
+        "PRISM_MONET_PREWARM_ENABLED": "0",
+        "PRISM_MONET_POLL_MS": "30000",
+        "Q05_STOP": str(stop_file),
+        "Q05_TICK": str(work / "r9/unused_tick"),
+    })
+    journal_path = Path(env["XDG_STATE_HOME"]) / "prism-monet/desktop.json"
+
+    proc = subprocess.Popen([str(LAB_BIN), "--watch"], env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        # 1. Wait for startup scan to publish slots (with zero manual ticks).
+        deadline = time.monotonic() + 8.0
+        while time.monotonic() < deadline:
+            if journal_path.exists() and json.loads(journal_path.read_text(encoding="utf-8")).get("result") == "SLOTS_PUBLISHED":
+                break
+            time.sleep(0.05)
+        assert journal_path.exists() and json.loads(journal_path.read_text(encoding="utf-8")).get("result") == "SLOTS_PUBLISHED"
+
+        # 2. Switch kdeglobals to PrismMonetLight while poll interval is 30s and NO Q05_TICK is sent!
+        light_bytes = (scheme_dir / "PrismMonetLight.colors").read_bytes()
+        t_change = time.monotonic()
+        apply_kcm_projection(kdeglobals, light_bytes, "PrismMonetLight")
+
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            if json.loads(journal_path.read_text(encoding="utf-8")).get("result") in ("APPLIED", "UNCHANGED_COLORS"):
+                break
+            time.sleep(0.05)
+        reaction_s = round(time.monotonic() - t_change, 4)
+        final_res = json.loads(journal_path.read_text(encoding="utf-8")).get("result")
+        assert final_res in ("APPLIED", "UNCHANGED_COLORS"), \
+            f"QFileSystemWatcher did not react to kdeglobals change before 30s poll (got {final_res!r})"
+    finally:
+        stop_file.write_text("1", encoding="utf-8")
+        out, err = proc.communicate(timeout=8)
+
+    combined = out + "\n" + err
+    assert proc.returncode == 0, combined
+    assert "POLL_INTERVAL 30000" in combined, combined
+    assert "POLL_INTERVAL 5000" not in combined, combined
+    assert "CONFIG_CHANGED kdeglobals" in combined, combined
+    return {"status": "PASS", "adaptive_poll_30s": True, "result": final_res, "config_watcher_reaction_s": reaction_s}
+
+
 def main():
     verify_frozen_core()
     results = {}
@@ -960,14 +1030,15 @@ def main():
             ("R6_stale_interactive_want_after_sigkill", test_r6_stale_interactive_want_after_sigkill),
             ("R7_sigterm_graceful_shutdown", test_r7_sigterm_graceful_shutdown),
             ("R8_unchanged_colors_clears_stale_protection", test_r8_unchanged_colors_clears_stale_protection),
+            ("R9_config_watcher_and_adaptive_poll", test_r9_config_watcher_and_adaptive_poll),
         ]:
             results[name] = fn(work)
-    verify_frozen_core()
+    frozen_verified = verify_frozen_core()
     summary = {
         "suite": "Q06",
         "passed": sum(1 for v in results.values() if v["status"] == "PASS"),
         "total": len(results),
-        "frozen_core_verified": True,
+        "frozen_core_verified": frozen_verified,
         "tests": results,
     }
     SCRATCH.mkdir(parents=True, exist_ok=True)
