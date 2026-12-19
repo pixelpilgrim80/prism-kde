@@ -3,7 +3,7 @@ pkgname=(prism-monet-runtime prism-monet-live)
 pkgver=5.2.5
 pkgrel=1
 arch=(x86_64)
-license=(GPL-2.0-or-later Apache-2.0 LicenseRef-PRISM-Derived-Pending)
+license=(GPL-3.0-or-later Apache-2.0)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
              qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma python)
 options=(!debug !strip staticlibs !lto)

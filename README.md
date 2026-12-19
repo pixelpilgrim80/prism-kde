@@ -114,8 +114,9 @@ PRISM_LIVE_TEST_SCRATCH=/tmp/prism-test \
 
 ---
 
-## Licenze e avvertenze
+## Licenze
 
-- **Orchestrazione, controller live, unit systemd, script runtime, test e packaging** (`work/dev/live/`, `packaging/prism-monet/`) e integrazione KDE Plasma: **`GPL-2.0-or-later`**.
-- **Material Color Utilities** (`work/dev/material/`): **`Apache-2.0`** (vedi `work/dev/material/LICENSE` e `work/dev/material/NOTICE`).
-- **Parti derivate/ricostruite del motore cromatico** (`work/dev/classic/`, `work/dev/bridge/adapter/`): vedi [`work/dev/live/LICENSE-STATUS.txt`](work/dev/live/LICENSE-STATUS.txt) e [`work/dev/bridge/LICENSE-STATUS.txt`](work/dev/bridge/LICENSE-STATUS.txt) per la nota di provenienza da verificare prima della redistribuzione pubblica.
+**PRISM Monet** è rilasciato sotto licenza **`GPL-3.0-or-later`** (vedi [`LICENSE`](LICENSE)) ed è pienamente compatibile con le componenti di terze parti utilizzate:
+
+- **Codice PRISM Monet (C++20, orchestrazione, controller live, unit systemd, script runtime, test, packaging) e integrazione KDE Plasma**: **`GPL-3.0-or-later`** (include adattamenti da KDE Plasma `PackageFinder`, `GPL-2.0-or-later`).
+- **Material Color Utilities e algoritmi HCT/CAM16/TonalSpot** (Google LLC e contributori): **`Apache-2.0`** (vedi [`work/dev/material/LICENSE`](work/dev/material/LICENSE) e [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)).

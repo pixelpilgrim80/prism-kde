@@ -1,13 +1,12 @@
-PRISM Monet (KDE Plasma 6 Static Edition) — Licensing Notice
+PRISM Monet for KDE Plasma 6 — Licensing
 
-- Orchestration, live controller, systemd user unit, runtime scripts, test suite,
-  packaging (`work/dev/live/`, `packaging/prism-monet/`), and KDE Plasma integration:
-  GPL-2.0-or-later.
-- Material Color Utilities components (`work/dev/material/`):
-  Apache-2.0 (see `work/dev/material/LICENSE` and `work/dev/material/NOTICE`).
-- Derived/reconstructed classic Monet/Ruby definitions (`work/dev/classic/`,
-  `work/dev/bridge/adapter/`):
-  See `work/dev/bridge/LICENSE-STATUS.txt` and
-  `work/dev/classic/packaging/arch/docs/LICENSE-STATUS.txt` — provenance and
-  licensing notice to be confirmed by the repository owner prior to public
-  redistribution.
+Project license: GNU General Public License v3.0 or later (GPL-3.0-or-later).
+See LICENSE and THIRD-PARTY-NOTICES.md in the repository root.
+
+- PRISM Monet C++20 implementation, orchestration, live controller, systemd unit,
+  runtime scripts, test suite, packaging, and KDE Plasma integration:
+  GPL-3.0-or-later (incorporating KDE Plasma PackageFinder adaptations licensed
+  under GPL-2.0-or-later by Paolo Capriotti and Fushan Wen).
+- Material Color Utilities components and color math specifications
+  (Google LLC and contributors):
+  Apache-2.0 (see work/dev/material/LICENSE and work/dev/material/NOTICE).
