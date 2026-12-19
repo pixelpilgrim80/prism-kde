@@ -1,5 +1,7 @@
 /*
 !/.gitignore
+!/.github/
+!/README.md
 !/packaging/
 /packaging/*
 !/packaging/prism-monet/

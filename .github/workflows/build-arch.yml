@@ -1,0 +1,76 @@
+name: Build & Verify Arch Packages (x86-64-baseline)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install Arch build and KDE Plasma 6 runtime dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git cmake ninja gcc extra-cmake-modules vulkan-headers \
+            qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma \
+            kirigami libglvnd python util-linux binutils libarchive
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create non-root builder user
+        run: |
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: Build portable x86-64-baseline Arch packages
+        run: |
+          su - builder -c "cd '$GITHUB_WORKSPACE' && ./packaging/prism-monet/build.sh /tmp/prism-pkg-build /tmp/prism-pkg-out"
+
+      - name: Verify x86-64-baseline ELF ISA level on all packaged binaries
+        run: |
+          mkdir -p /tmp/prism-pkg-extract
+          bsdtar -xf /tmp/prism-pkg-out/prism-monet-runtime-*.pkg.tar.zst -C /tmp/prism-pkg-extract
+          bsdtar -xf /tmp/prism-pkg-out/prism-monet-live-*.pkg.tar.zst -C /tmp/prism-pkg-extract
+          for bin in \
+            /tmp/prism-pkg-extract/usr/lib/prism-monet/prism-monet-bin \
+            /tmp/prism-pkg-extract/usr/lib/prism-monet/live/observer \
+            /tmp/prism-pkg-extract/usr/lib/prism-monet/live/resolver \
+            /tmp/prism-pkg-extract/usr/lib/prism-monet/seed/prism-seed-5.x \
+            /tmp/prism-pkg-extract/usr/lib/prism-monet/translator/prism-monet-translator; do
+            echo "=== Checking ISA of $bin ==="
+            notes=$(readelf -n "$bin")
+            echo "$notes" | grep -E 'x86 ISA' || true
+            if echo "$notes" | grep -Eq 'x86 ISA needed:.*x86-64-v[234]'; then
+              echo "ERROR: $bin requires ISA level higher than x86-64-baseline!"
+              exit 1
+            fi
+          done
+
+      - name: Run isolated Q05 + Q06 + cumulative test suite
+        run: |
+          su - builder -c "
+            export PRISM_LIVE_TEST_SCRATCH=/tmp/prism-ci-tests
+            export PRISM_LIVE_FROZEN_RUNTIME=/tmp/prism-pkg-extract/usr/lib/prism-monet
+            python3 -B '$GITHUB_WORKSPACE/work/dev/live/tests/prepara_lab.py'
+            python3 -B '$GITHUB_WORKSPACE/work/dev/live/tests/test_cumulative_fase3.py'
+          "
+
+      - name: Generate SHA256SUMS for release artifacts
+        run: |
+          (cd /tmp/prism-pkg-out && sha256sum *.pkg.tar.zst > SHA256SUMS)
+          cat /tmp/prism-pkg-out/SHA256SUMS
+
+      - name: Upload universal x86-64-baseline packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: prism-monet-arch-x86_64-baseline
+          path: |
+            /tmp/prism-pkg-out/*.pkg.tar.zst
+            /tmp/prism-pkg-out/SHA256SUMS

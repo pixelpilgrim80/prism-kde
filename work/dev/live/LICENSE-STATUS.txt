@@ -1,2 +1,13 @@
-Kit sperimentale PRISM Monet 5.x per collaudo privato.
-Provenienza e stato delle licenze da verificare prima di redistribuzione pubblica.
+PRISM Monet (KDE Plasma 6 Static Edition) — Licensing Notice
+
+- Orchestration, live controller, systemd user unit, runtime scripts, test suite,
+  packaging (`work/dev/live/`, `packaging/prism-monet/`), and KDE Plasma integration:
+  GPL-2.0-or-later.
+- Material Color Utilities components (`work/dev/material/`):
+  Apache-2.0 (see `work/dev/material/LICENSE` and `work/dev/material/NOTICE`).
+- Derived/reconstructed classic Monet/Ruby definitions (`work/dev/classic/`,
+  `work/dev/bridge/adapter/`):
+  See `work/dev/bridge/LICENSE-STATUS.txt` and
+  `work/dev/classic/packaging/arch/docs/LICENSE-STATUS.txt` — provenance and
+  licensing notice to be confirmed by the repository owner prior to public
+  redistribution.

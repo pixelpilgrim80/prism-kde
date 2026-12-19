@@ -1,9 +1,9 @@
 pkgbase=prism-monet
 pkgname=(prism-monet-runtime prism-monet-live)
-pkgver=5.2.4
-pkgrel=2
+pkgver=5.2.5
+pkgrel=1
 arch=(x86_64)
-license=(LicenseRef-PRISM-Undetermined GPL-2.0-or-later)
+license=(GPL-2.0-or-later Apache-2.0 LicenseRef-PRISM-Derived-Pending)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
              qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma python)
 options=(!debug !strip staticlibs !lto)
@@ -11,7 +11,13 @@ source=(prism-monet-source.tar.gz)
 sha256sums=(SOURCE_SHA256)
 
 build() {
-  export CXXFLAGS="$CXXFLAGS -march=x86-64 -mtune=generic"
+  # Strip host-specific -march/-mtune (e.g. -march=native or x86-64-v3 on CachyOS)
+  # so compiled binaries stay portable x86-64-baseline when built on standard toolchains.
+  local clean_cflags clean_cxxflags
+  clean_cflags=$(printf '%s' "${CFLAGS:-}" | sed -E 's/(^|[[:space:]])-m(arch|tune)=[^[:space:]]+/ /g')
+  clean_cxxflags=$(printf '%s' "${CXXFLAGS:-}" | sed -E 's/(^|[[:space:]])-m(arch|tune)=[^[:space:]]+/ /g')
+  export CFLAGS="${clean_cflags} -march=x86-64 -mtune=generic"
+  export CXXFLAGS="${clean_cxxflags} -march=x86-64 -mtune=generic"
   cmake -S "$srcdir/work" -B "$srcdir/build" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
@@ -28,7 +34,7 @@ build() {
 package_prism-monet-runtime() {
   pkgdesc='PRISM Monet static wallpaper catalog producer, prewarm and private helpers'
   depends=(glibc libgcc libstdc++ qt6-base qt6-declarative
-           'plasma-workspace>=6.8.4' libplasma libkscreen kpackage kcoreaddons kconfig
+           'plasma-workspace>=6.0' libplasma libkscreen kpackage kcoreaddons kconfig
            kirigami libglvnd python util-linux)
   conflicts=(prism-monet-alpha-runtime)
   replaces=(prism-monet-alpha-runtime)

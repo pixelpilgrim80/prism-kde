@@ -139,8 +139,14 @@ def isolated_env(base_dir):
 
 
 def verify_frozen_core():
-    res = subprocess.run(["sha256sum", "--strict", "-c", str(CORE_SHA)], capture_output=True, text=True)
-    assert res.returncode == 0, f"Core cromatico modificato! {res.stderr}"
+    if CORE_SHA.is_file() and FROZEN_RUNTIME == DEFAULT_FROZEN:
+        res = subprocess.run(["sha256sum", "--strict", "-c", str(CORE_SHA)], capture_output=True, text=True)
+        assert res.returncode == 0, f"Core cromatico modificato! {res.stderr}"
+        return True
+    for rel in ("seed/prism-seed-5.x", "translator/prism-monet-translator",
+                "classic/libmonet_engine.a", "live/resolver"):
+        assert (FROZEN_RUNTIME / rel).is_file(), f"Runtime binario mancante: {FROZEN_RUNTIME / rel}"
+    return False
 
 
 def run_cli_prewarm(env, gallery_dir, extra_args=None):
@@ -624,12 +630,12 @@ def main():
             ("T7_background_prewarm_detects_new_gallery_wallpaper", test_t7_background_prewarm_detects_new_gallery_wallpaper),
         ]:
             results[name] = fn(work)
-    verify_frozen_core()
+    frozen_verified = verify_frozen_core()
     summary = {
         "suite": "Q05",
         "passed": sum(1 for v in results.values() if v["status"] == "PASS"),
         "total": len(results),
-        "frozen_core_verified": True,
+        "frozen_core_verified": frozen_verified,
         "tests": results,
     }
     SCRATCH.mkdir(parents=True, exist_ok=True)
