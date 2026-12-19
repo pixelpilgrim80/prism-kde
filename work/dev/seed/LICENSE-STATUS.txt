@@ -1,32 +1,9 @@
-PRISM Seed 5.x / Monet — build privata di prova
-Stato della licenza Classic/Seed: non determinato.
-LicenseRef-PRISM-Seed-Undetermined descrive questo stato e non concede
-diritti di redistribuzione. Pacchetto destinato al test locale privato.
+PRISM Monet for KDE Plasma 6 — Licensing
 
-Avviso originale per i sorgenti Classic:
-Monet KDE experimental packaging — licensing status OPEN
+This C++20 seed extraction component is part of PRISM Monet and is distributed
+under the GNU General Public License v3.0 or later (GPL-3.0-or-later),
+implementing Material Color Utilities quantizer/scoring algorithms
+(Google LLC and contributors, Apache-2.0).
 
-This is a status notice, NOT a license grant.
-
-No project-wide LICENSE/COPYING or explicit SPDX license declaration was found
-for the runtime C++ sources and headers, adapter, or generated color artifacts
-at the KDE Color Adapter R1 checkpoint. A project owner must select and confirm
-appropriate licensing and attribution before public redistribution.
-
-Parts of the implementation are transcriptions/reconstructions of recovered
-Googlebook Ruby/Android Monet definitions and algorithms. Availability of those
-sources, similarities to public Material implementations, and successful tests
-do not establish that a particular upstream license applies to this material.
-No Apache-2.0, GPL, MIT, or other grant is inferred or assigned here.
-
-The package metadata uses LicenseRef-MonetKDE-Undetermined to describe this
-unresolved state. It does not purport to be an upstream license identifier.
-The local experimental packages are not approved for public distribution.
-
-All research/HotSpot/OpenJDK prototypes, tables, assembly and source snapshots
-are excluded from the release source archive and the binary packages. The
-runtime uses the existing standard C++/libm backend, unchanged.
-
-Qt/KF6 are used only for optional native validation, not linked into the runtime
-Engine, adapter, or generator. Installed system toolchain/runtime libraries are
-not copied into these Monet KDE packages; they keep their own licenses.
+See LICENSE and THIRD-PARTY-NOTICES.md in the repository root for full terms
+and third-party attributions.

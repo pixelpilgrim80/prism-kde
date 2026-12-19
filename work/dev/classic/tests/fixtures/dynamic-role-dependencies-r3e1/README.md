@@ -54,7 +54,7 @@ Il budget normale è160 eventi; per ogni scenario con potenziale ciclo è24. La 
 
 ```sh
 python3 -B tests/fixtures/dynamic-role-dependencies-r3e1/replay.py \
-  --sources /home/francesco/Progetti/googlebook-recovery/analysis
+  --sources /path/to/reference-analysis
 ```
 
 Il comando verifica le fonti prima/dopo e confronta record e indice conservati. `--capture` è soltanto per una prima cattura e rifiuta di sovrascrivere gli artefatti E1 esistenti; non viene usato dai test CMake. Nessuna fixture precedente viene rigenerata. La costruzione temporanea non modifica gli originali e non installa strumenti.

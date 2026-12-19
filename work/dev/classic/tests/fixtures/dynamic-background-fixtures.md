@@ -41,7 +41,7 @@ Il test termina con successo soltanto se corpus, tracce Java, diagnosi e registr
 python3 -B tests/dynamic_background_reference.py --executable /percorso/dynamic_background_tests
 # Rivalida anche il Java originale e gli hash.
 python3 -B tests/dynamic_background_reference.py \
-  --sources /home/francesco/Progetti/googlebook-recovery/analysis \
+  --sources /path/to/reference-analysis \
   --executable /percorso/dynamic_background_tests
 ```
 

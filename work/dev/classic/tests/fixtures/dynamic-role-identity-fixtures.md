@@ -43,7 +43,7 @@ Il test offline fixtures confronta l'output strutturale C++ con la cattura conse
 ```sh
 python3 -B tests/dynamic_role_identity_reference.py --executable /percorso/dynamic_role_identity_tests
 python3 -B tests/dynamic_role_identity_reference.py \
-  --sources /home/francesco/Progetti/googlebook-recovery/analysis \
+  --sources /path/to/reference-analysis \
   --executable /percorso/dynamic_role_identity_tests
 ```
 

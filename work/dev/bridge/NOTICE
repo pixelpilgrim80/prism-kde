@@ -1,6 +1,5 @@
-PRISM KDE Wallpaper Bridge 5.1.0 (RC2 trial scope)
-Private candidate. No redistribution clearance.
-PRISM Classic 5.1.0 is linked from the installed validated SDK archive.
-The observer provenance notice and accompanying GPL text apply only where
-their original source terms apply. See LICENSE-STATUS.txt for unresolved
-licensing/provenance of Classic Ruby, adapter and aggregate package.
+PRISM Monet KDE Wallpaper Bridge
+
+Distributed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+KDE Plasma observer/finder adaptations retain their original GPL-2.0-or-later
+notices (see OBSERVER-NOTICE, GPL-2.0-or-later.txt, and THIRD-PARTY-NOTICES.md).

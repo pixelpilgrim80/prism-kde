@@ -55,7 +55,7 @@ Per ciascuna riga differente vengono verificati gli stadi prima di pow, il primo
 python3 -B tests/dynamic_two_background_reference.py --executable /percorso/dynamic_two_background_tests
 # Rivalida anche il Java originale e tutti gli hash esterni prima/dopo.
 python3 -B tests/dynamic_two_background_reference.py \
-  --sources /home/francesco/Progetti/googlebook-recovery/analysis \
+  --sources /path/to/reference-analysis \
   --executable /percorso/dynamic_two_background_tests
 ```
 

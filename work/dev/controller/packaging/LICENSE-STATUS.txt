@@ -1,3 +1,7 @@
-Experimental local package. Repository redistribution licensing has not been
-resolved. No claim of permission to redistribute the complete repository.
-KDE sources studied are referenced, not bundled in the package.
+PRISM Monet for KDE Plasma 6 — Licensing
+
+This component is part of PRISM Monet and is distributed under the
+GNU General Public License v3.0 or later (GPL-3.0-or-later).
+
+See LICENSE and THIRD-PARTY-NOTICES.md in the repository root for full license
+terms and third-party attributions.

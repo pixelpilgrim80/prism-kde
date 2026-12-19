@@ -2,6 +2,20 @@
 
 **PRISM Monet** genera e applica automaticamente schemi colore Material/Monet (**PRISM Monet Light** e **PRISM Monet Dark**) coerenti con lo sfondo statico attivo su **KDE Plasma 6 (Wayland)**, rispettando pienamente le scelte manuali dell'utente.
 
+## Filosofia e Architettura
+
+Android/Material e KDE Plasma parlano due "lingue cromatiche" diverse: il sistema dinamico di Material ragiona per ruoli e superfici pensati per dispositivi mobili/ChromeOS (`primary`, `surfaceContainer`, `onSurfaceVariant`, ecc.), mentre il desktop KDE Plasma modella l'interfaccia tramite gruppi semantici propri (`Colors:Window`, `Colors:View`, `Colors:Button`, `Colors:Header`, `Colors:Complementary`, `WM`).
+
+PRISM Monet non si limita a copiare colori RGB: esegue una **traduzione semantica dei ruoli cromatici** in **C++20** preservandone il significato visivo, la gerarchia e il contrasto nel contesto desktop KDE:
+
+```text
+Wallpaper (Wayland / KPackage)
+   └─▶ PRISM Seed (estrazione colore seme deterministica)
+         └─▶ Monet Engine C++20 (HCT/CAM16 + palette tonali T0..T100)
+               └─▶ Semantic Role Translator (Material roles → KDE Plasma .colors Light/Dark)
+                     └─▶ Catalogo atomico per digest + Live Controller (D-Bus, prewarm, tutela scelte manuali)
+```
+
 ## Caratteristiche principali
 
 - **Core cromatico deterministico**: estrazione seed e generazione palette/schemi Light & Dark isolati in catalogo per digest SHA-256 e `recipe_id` (`static-<sha256>`).

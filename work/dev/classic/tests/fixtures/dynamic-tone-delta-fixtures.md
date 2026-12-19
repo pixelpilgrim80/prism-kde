@@ -56,7 +56,7 @@ Un cambiamento della caratterizzazione, un valore pre-pow diverso, una causa non
 ```sh
 python3 -B tests/dynamic_tone_delta_reference.py --executable /percorso/dynamic_tone_delta_tests
 python3 -B tests/dynamic_tone_delta_reference.py \
-  --sources /home/francesco/Progetti/googlebook-recovery/analysis \
+  --sources /path/to/reference-analysis \
   --executable /percorso/dynamic_tone_delta_tests
 ```
 
