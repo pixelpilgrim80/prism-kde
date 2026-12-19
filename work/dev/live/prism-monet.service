@@ -11,3 +11,6 @@ KillMode=control-group
 TimeoutStopSec=15s
 StandardOutput=journal
 StandardError=journal
+
+[Install]
+WantedBy=graphical-session.target

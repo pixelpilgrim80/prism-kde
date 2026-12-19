@@ -14,6 +14,7 @@ fi
     tar --directory="$root" --null --files-from=- --create --gzip --file="$build/prism-monet-source.tar.gz"
 hash=$(sha256sum "$build/prism-monet-source.tar.gz")
 sed "s/SOURCE_SHA256/${hash%% *}/" "$root/packaging/prism-monet/PKGBUILD" > "$build/PKGBUILD"
+cp -f "$root/packaging/prism-monet/prism-monet-live.install" "$build/prism-monet-live.install"
 cd -- "$build"
 makepkg --printsrcinfo > .SRCINFO
 PKGDEST="$packages" makepkg --cleanbuild --noconfirm

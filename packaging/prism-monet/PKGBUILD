@@ -1,7 +1,7 @@
 pkgbase=prism-monet
 pkgname=(prism-monet-runtime prism-monet-live)
 pkgver=5.2.4
-pkgrel=1
+pkgrel=2
 arch=(x86_64)
 license=(LicenseRef-PRISM-Undetermined GPL-2.0-or-later)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
@@ -54,10 +54,11 @@ package_prism-monet-runtime() {
 }
 
 package_prism-monet-live() {
-  pkgdesc='Opt-in PRISM Monet static wallpaper controller and systemd user unit'
+  pkgdesc='PRISM Monet static wallpaper controller and systemd user unit'
   depends=("prism-monet-runtime=$pkgver-$pkgrel" glibc libgcc libstdc++
            qt6-base kconfig systemd)
   conflicts=(prism-monet-alpha-live)
   replaces=(prism-monet-alpha-live)
+  install=prism-monet-live.install
   DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component monet_live
 }

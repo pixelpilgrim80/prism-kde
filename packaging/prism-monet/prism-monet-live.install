@@ -1,0 +1,13 @@
+post_install() {
+  systemctl --global enable prism-monet.service
+}
+
+post_upgrade() {
+  if (( $(vercmp "$2" "5.2.4-2") < 0 )); then
+    systemctl --global enable prism-monet.service
+  fi
+}
+
+pre_remove() {
+  systemctl --global disable prism-monet.service
+}
