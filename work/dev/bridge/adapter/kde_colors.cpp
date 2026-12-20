@@ -25,8 +25,9 @@ void add(Document& d,const RoleValues& s,std::string g,std::string k,std::string
     d.colors.push_back({std::move(g),std::move(k),std::move(role),c,cat,it->second});
 }
 void validate(const Document& d) {
-    if(d.effective_spec!=engine::Spec::v2021 && d.effective_spec!=engine::Spec::v2025)
-        throw engine::Unsupported("KDE mapping supports effective 2021/2025 only");
+    if(d.effective_spec!=engine::Spec::v2021 && d.effective_spec!=engine::Spec::v2025 &&
+       d.effective_spec!=engine::Spec::v2026)
+        throw engine::Unsupported("KDE mapping supports effective 2021/2025/2026 only");
     std::set<std::pair<std::string,std::string>> seen;
     for(const auto& e:d.colors) {
         bool valid=false;

@@ -1,7 +1,6 @@
 #include "extraction.hpp"
 
-#include "color_selection.h"
-#include "raster.h"
+#include "prism_m3e/seed.hpp"
 #include <QBuffer>
 #include <QColorSpace>
 #include <QCryptographicHash>
@@ -11,15 +10,57 @@
 #include <QJsonDocument>
 #include <QSaveFile>
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <stdexcept>
+#include <vector>
 
 namespace prism::seed {
 namespace {
-using namespace monet;
+
 constexpr auto max_bytes = 64LL * 1024 * 1024;
+constexpr int kExtractionArea = 12544;
+
+struct RasterSize {
+    int width = 0;
+    int height = 0;
+    bool operator==(const RasterSize&) const = default;
+};
+
+struct PreparedRaster {
+    std::vector<prism::m3e::Argb> pixels;
+    RasterSize size;
+    std::size_t max_colors = 128;
+};
 
 [[noreturn]] void fail(const QString& message) {
     throw std::runtime_error(message.toStdString());
+}
+
+RasterSize scaled_size(RasterSize s, bool use_ceil) {
+    const std::int64_t area = std::int64_t{s.width} * s.height;
+    if (area <= kExtractionArea) return s;
+    const double scale = std::sqrt(static_cast<double>(kExtractionArea) / static_cast<double>(area));
+    const auto dim = [=](int d) {
+        const double v = static_cast<double>(d) * scale;
+        return std::max(1, static_cast<int>(use_ceil ? std::ceil(v) : v));
+    };
+    return {dim(s.width), dim(s.height)};
+}
+
+std::vector<prism::m3e::Argb> sample_nearest(const std::vector<prism::m3e::Argb>& src,
+                                             RasterSize from,
+                                             RasterSize to) {
+    std::vector<prism::m3e::Argb> out;
+    out.reserve(static_cast<std::size_t>(to.width) * static_cast<std::size_t>(to.height));
+    for (int y = 0; y < to.height; ++y) {
+        const auto sy = std::min<std::int64_t>(from.height - 1, ((2LL * y + 1) * from.height) / (2LL * to.height));
+        for (int x = 0; x < to.width; ++x) {
+            const auto sx = std::min<std::int64_t>(from.width - 1, ((2LL * x + 1) * from.width) / (2LL * to.width));
+            out.push_back(src[static_cast<std::size_t>(sy * from.width + sx)]);
+        }
+    }
+    return out;
 }
 
 QByteArray snapshot(const QString& path) {
@@ -91,14 +132,12 @@ QImage decode(QByteArray& bytes) {
 
 PreparedRaster prepare(const QImage& image) {
     const RasterSize original{image.width(), image.height()};
-    const auto first = wallpaper_size(original);
-    // Same host pixel centers and white encoded-sRGB compositing as bridge/seed.
-    // Sample the QImage directly so no second full-resolution ARGB buffer is needed.
+    const auto first = scaled_size(original, false);
     const auto center = [](int i, int source, int dest) {
         return int(std::min<qint64>(source - 1, ((2LL * i + 1) * source) / (2LL * dest)));
     };
-    std::vector<Argb> pixels;
-    pixels.reserve(std::size_t(first.width) * first.height);
+    std::vector<prism::m3e::Argb> pixels;
+    pixels.reserve(static_cast<std::size_t>(first.width) * static_cast<std::size_t>(first.height));
     for (int y = 0; y < first.height; ++y) {
         const auto* row = reinterpret_cast<const QRgb*>(
             image.constScanLine(center(y, original.height, first.height)));
@@ -108,69 +147,89 @@ PreparedRaster prepare(const QImage& image) {
             const auto composite = [alpha](int channel) {
                 return (channel * alpha + 255 * (255 - alpha) + 127) / 255;
             };
-            pixels.emplace_back(qRgb(composite(qRed(p)), composite(qGreen(p)), composite(qBlue(p))));
+            pixels.push_back(static_cast<prism::m3e::Argb>(
+                qRgb(composite(qRed(p)), composite(qGreen(p)), composite(qBlue(p)))));
         }
     }
-    Raster sampled(first.width, first.height, std::move(pixels));
-    const auto second = palette_size(first);
-    if (second != first) sampled = sample_nearest(sampled, second);
-    return {std::move(sampled), first,
-            int(std::clamp<qint64>(qint64(original.width) * original.height / 16, 5, 128))};
-}
+    const auto second = scaled_size(first, true);
+    if (second != first) pixels = sample_nearest(pixels, first, second);
+    const auto max_colors = static_cast<std::size_t>(
+        std::clamp<qint64>(qint64(original.width) * original.height / 16, 5, 128));
+    return {std::move(pixels), second, max_colors};
 }
 
+}  // namespace
+
 Extraction extract(const QString& path) {
-    using namespace monet;
     const auto source = QFileInfo(path).absoluteFilePath();
     auto bytes = snapshot(source);
     const auto digest = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
     auto image = decode(bytes);
     const auto prepared = prepare(image);
-    const auto quantized = CelebiQuantizer::quantize(prepared.raster.pixels(), prepared.maximum_colors);
-    const PendingWallpaperColors pending(quantized);
-    const auto colors = MainColors::resolve(
-        pending, ColorHints(4), {source.toStdString(), "host_pixel_center_nearest", "r1",
-                               {{"sha256", digest.toStdString()}, {"alpha", "white_srgb_composite"}}},
-        PopulationOrder::android_bitmap_put);
-    const auto seeds = SeedSelector::for_style(colors, SeedStyle::ordinary);
-    if (seeds.colors.empty()) fail(QStringLiteral("Nessun seed restituito da Classic."));
-    if (colors.total_population() > prepared.raster.pixels().size())
-        fail(QStringLiteral("La popolazione supera il numero di pixel campionati."));
+
+    const auto quantized =
+        prism::m3e::celebi::quantize(prepared.pixels, static_cast<unsigned>(prepared.max_colors));
+    prism::m3e::score::Options opts;
+    opts.desired = 4;
+    opts.filter = true;
+    opts.fallback = 0xff4285f4u;
+    const auto ranked = prism::m3e::score::rank(quantized.colors, opts);
+    if (ranked.selected.empty()) fail(QStringLiteral("Nessun seed restituito da prism-m3e P06."));
+
+    const bool used_fallback = ranked.used_fallback;
+    const bool zero_population = quantized.colors.empty();
 
     QJsonArray candidates;
-    for (const auto seed : seeds.colors) {
-        const auto argb = seed.value();
+    for (const auto argb : ranked.selected) {
         if ((argb >> 24) != 255) fail(QStringLiteral("Il seed selezionabile deve essere opaco."));
-        QJsonObject entry{{"position", candidates.size() + 1},
+        const auto hct = prism::m3e::hct_from_argb(argb);
+        QJsonObject entry{{"position", static_cast<int>(candidates.size() + 1)},
                           {"argb_uint32", qint64(argb)},
                           {"argb", "0x" + QString("%1").arg(argb, 8, 16, QChar('0')).toUpper()},
-                          {"hex", "#" + QString("%1").arg(argb & 0xffffffu, 6, 16, QChar('0')).toUpper()}};
-        const auto& populations = colors.all_colors();
-        const auto population = std::ranges::find(populations, seed, &ColorPopulation::color);
-        if (population != populations.end() && !seeds.used_fallback)
-            entry["population"] = qint64(population->population);
-        const auto ranked = std::ranges::find(seeds.ranking, seed, &RankedColor::color);
-        if (ranked != seeds.ranking.end() && !seeds.used_fallback) {
-            entry["hue"] = ranked->hue;
-            entry["chroma"] = ranked->chroma;
-            entry["excited_proportion"] = ranked->proportion;
-            entry["score"] = ranked->score;
+                          {"hex", "#" + QString("%1").arg(argb & 0xffffffu, 6, 16, QChar('0')).toUpper()},
+                          {"hue", hct.hue},
+                          {"chroma", hct.chroma},
+                          {"tone", hct.tone}};
+        if (!used_fallback) {
+            if (const auto it = quantized.colors.find(argb); it != quantized.colors.end())
+                entry["population"] = qint64(it->second);
+            const auto cand = std::ranges::find(ranked.ranking, argb, &prism::m3e::score::Candidate::color);
+            if (cand != ranked.ranking.end()) {
+                entry["excited_proportion"] = cand->excited_proportion;
+                entry["score"] = cand->score;
+            }
         }
         candidates.append(entry);
     }
+
+    int separation = 0;
+    if (ranked.selected.size() >= 2) {
+        const auto h0 = prism::m3e::hct_from_argb(ranked.selected[0]).hue;
+        const auto h1 = prism::m3e::hct_from_argb(ranked.selected[1]).hue;
+        const double d = 180.0 - std::abs(std::abs(h0 - h1) - 180.0);
+        separation = static_cast<int>(std::round(d));
+    }
+
     return {image.scaled(900, 600, Qt::KeepAspectRatio, Qt::SmoothTransformation),
-            source, QString::fromLatin1(digest), candidates, seeds.used_fallback,
-            seeds.zero_population_branch, seeds.separation_degrees};
+            source, QString::fromLatin1(digest), candidates, used_fallback,
+            zero_population, separation};
 }
 
 QJsonObject result_json(const Extraction& extraction, int index) {
     if (index < 0 || index >= extraction.candidates.size())
         fail(QStringLiteral("Posizione del candidato fuori intervallo."));
-    return {{"source", extraction.source}, {"sha256", extraction.sha256},
-            {"policy", "monet-classic-ordinary"}, {"used_fallback", extraction.used_fallback},
-            {"zero_population_branch", extraction.zero_population_branch},
-            {"separation_degrees", extraction.separation_degrees},
-            {"candidates", extraction.candidates}, {"selected_seed", extraction.candidates[index]}};
+    QJsonObject out{{"source", extraction.source},
+                    {"sha256", extraction.sha256},
+                    {"policy", "prism-m3e-p06"},
+                    {"used_fallback", extraction.used_fallback},
+                    {"zero_population_branch", extraction.zero_population_branch},
+                    {"separation_degrees", extraction.separation_degrees},
+                    {"candidates", extraction.candidates},
+                    {"selected_seed", extraction.candidates[index]}};
+    if (extraction.candidates.size() > 1) {
+        out["secondary_seed"] = extraction.candidates[index == 0 ? 1 : 0];
+    }
+    return out;
 }
 
 void save_json(const Extraction& extraction, int index, const QString& path) {
@@ -185,4 +244,5 @@ void save_json(const Extraction& extraction, int index, const QString& path) {
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
         fail(file.errorString());
 }
-}
+
+}  // namespace prism::seed

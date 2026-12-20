@@ -38,7 +38,8 @@ def ensure_static_runtime():
     for rel in (
         "seed/prism-seed-5.x",
         "translator/prism-monet-translator",
-        "classic/libmonet_engine.a",
+        "m3e/libprism_m3e.a",
+        "rmcc/libprism_rmcc.a",
         "live/resolver",
     ):
         dst = rt / rel
@@ -147,7 +148,7 @@ def verify_frozen_core():
         assert res.returncode == 0, f"Core cromatico modificato! {res.stderr}"
         return True
     for rel in ("seed/prism-seed-5.x", "translator/prism-monet-translator",
-                "classic/libmonet_engine.a", "live/resolver"):
+                "m3e/libprism_m3e.a", "rmcc/libprism_rmcc.a", "live/resolver"):
         assert (FROZEN_RUNTIME / rel).is_file(), f"Runtime binario mancante: {FROZEN_RUNTIME / rel}"
     return False
 

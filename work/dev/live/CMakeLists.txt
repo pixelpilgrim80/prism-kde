@@ -16,18 +16,20 @@ target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::
 if(DEFINED PRISM_MONET_RELEASE)
     target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="${PRISM_MONET_RELEASE}")
 else()
-    target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.2.5")
+    target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.3.0")
 endif()
 
 add_executable(prism-live-observer ../bridge/native_observer.cpp)
-set_target_properties(prism-live-observer PROPERTIES OUTPUT_NAME observer AUTOMOC ON)
+set_target_properties(prism-live-observer PROPERTIES OUTPUT_NAME observer AUTOMOC ON CXX_EXTENSIONS OFF)
+target_compile_features(prism-live-observer PRIVATE cxx_std_20)
 target_compile_definitions(prism-live-observer PRIVATE PRISM_LIVE_THEME)
 target_link_libraries(prism-live-observer PRIVATE Qt6::Gui Qt6::DBus KF6::Screen Plasma::Plasma)
 
 add_executable(prism-live-resolver
     ../wallpaper/native/path_resolver.cpp
     ../wallpaper/native/plasma_default_wallpaper.cpp)
-set_target_properties(prism-live-resolver PROPERTIES OUTPUT_NAME resolver)
+set_target_properties(prism-live-resolver PROPERTIES OUTPUT_NAME resolver CXX_EXTENSIONS OFF)
+target_compile_features(prism-live-resolver PRIVATE cxx_std_20)
 target_compile_definitions(prism-live-resolver PRIVATE PRISM_LIVE_DEFAULT)
 target_link_libraries(prism-live-resolver PRIVATE Qt6::Gui KF6::Package KF6::CoreAddons KF6::ConfigCore Plasma::Plasma)
 

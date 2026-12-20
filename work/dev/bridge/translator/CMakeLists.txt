@@ -1,16 +1,15 @@
-if(NOT TARGET Monet::Engine)
-    find_package(MonetEngine CONFIG REQUIRED)
-endif()
-get_target_property(engine_kind Monet::Engine TYPE)
-if(NOT engine_kind STREQUAL "STATIC_LIBRARY")
-    message(FATAL_ERROR "Translator requires the static Monet::Engine SDK")
+if(NOT TARGET PRISM::rmcc)
+    message(FATAL_ERROR "Translator requires the static PRISM::rmcc and PRISM::m3e libraries")
 endif()
 add_executable(prism-monet-translator
-    ../adapter/generate.cpp
-    ../adapter/kde_colors.cpp
-    ../adapter/engine_values.cpp)
-target_include_directories(prism-monet-translator PRIVATE ../adapter/include)
-target_link_libraries(prism-monet-translator PRIVATE Monet::Engine)
+    generate_m3e.cpp
+    ../adapter/kde_colors.cpp)
+target_compile_features(prism-monet-translator PRIVATE cxx_std_20)
+set_target_properties(prism-monet-translator PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(prism-monet-translator PRIVATE
+    ../adapter/include
+    ../../classic/include)
+target_link_libraries(prism-monet-translator PRIVATE PRISM::rmcc)
 target_compile_options(prism-monet-translator PRIVATE -ffp-contract=off)
 if(DEFINED PRISM_MONET_RELEASE)
     target_compile_definitions(prism-monet-translator PRIVATE PRISM_MONET_RELEASE="${PRISM_MONET_RELEASE}")

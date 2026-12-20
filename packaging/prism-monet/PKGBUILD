@@ -1,6 +1,6 @@
 pkgbase=prism-monet
 pkgname=(prism-monet-runtime prism-monet-live)
-pkgver=5.2.5
+pkgver=5.3.0
 pkgrel=1
 arch=(x86_64)
 license=(GPL-3.0-or-later Apache-2.0)
@@ -23,6 +23,8 @@ build() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DPRISM_MONET_RELEASE="${pkgver}-${pkgrel}" \
     -DBUILD_TESTING=OFF \
+    -DPRISM_BUILD_CLASSIC=OFF \
+    -DPRISM_BUILD_M3E=ON \
     -DPRISM_BUILD_RMCC=OFF \
     -DPRISM_BUILD_KDE=OFF \
     -DPRISM_BUILD_SEED=ON \
@@ -41,21 +43,10 @@ package_prism-monet-runtime() {
   DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component monet_runtime
 
   local rt="$pkgdir/usr/lib/prism-monet"
-  if [[ -n "${PRISM_REUSE_FROZEN_RUNTIME_PKG:-}" && -f "$PRISM_REUSE_FROZEN_RUNTIME_PKG" ]]; then
-    local stage="$srcdir/frozen-extract"
-    rm -rf "$stage" && mkdir -p "$stage"
-    bsdtar --no-same-owner -xf "$PRISM_REUSE_FROZEN_RUNTIME_PKG" -C "$stage" \
-      usr/lib/prism-monet-alpha/classic/libmonet_engine.a \
-      usr/lib/prism-monet-alpha/seed/prism-seed-5.x \
-      usr/lib/prism-monet-alpha/translator/prism-monet-translator
-    install -Dm644 "$stage/usr/lib/prism-monet-alpha/classic/libmonet_engine.a" "$rt/classic/libmonet_engine.a"
-    install -Dm755 "$stage/usr/lib/prism-monet-alpha/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
-    install -Dm755 "$stage/usr/lib/prism-monet-alpha/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
-  else
-    install -Dm644 "$srcdir/build/classic/libmonet_engine.a" "$rt/classic/libmonet_engine.a"
-    install -Dm755 "$srcdir/build/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
-    install -Dm755 "$srcdir/build/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
-  fi
+  install -Dm644 "$srcdir/build/m3e/libprism_m3e.a" "$rt/m3e/libprism_m3e.a"
+  install -Dm644 "$srcdir/build/rmcc/libprism_rmcc.a" "$rt/rmcc/libprism_rmcc.a"
+  install -Dm755 "$srcdir/build/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
+  install -Dm755 "$srcdir/build/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
   python3 -B "$srcdir/work/dev/live/ricetta-build.py" "$rt" "$rt"
 }
 

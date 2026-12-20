@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "prism_m3e/roles.hpp"
+
+#include <array>
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+
+#define CHECK(cond)                                                            \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      std::cerr << "CHECK FAILED at line " << __LINE__ << ": " #cond << '\n';  \
+      std::exit(1);                                                            \
+    }                                                                          \
+  } while (false)
+
+using namespace prism::m3e;
+
+int main() {
+  // 1. All 4 SPEC_2025 variants fall back SPEC_2026 -> SPEC_2025 and emit 59 roles
+  const Hct blue = hct_from_argb(0xff1e64dcu);
+  constexpr std::array<Variant, 4> spec2025_variants{
+      Variant::Neutral, Variant::TonalSpot, Variant::Expressive, Variant::Vibrant};
+  for (Variant v : spec2025_variants) {
+    const auto r25 = resolve_roles(v, blue, std::nullopt, false, Platform::Phone, SpecVersion::Spec2025, 0.0);
+    const auto r26 = resolve_roles(v, blue, std::nullopt, false, Platform::Phone, SpecVersion::Spec2026, 0.0);
+    CHECK(r25.spec_effective == SpecVersion::Spec2025);
+    CHECK(r26.spec_effective == SpecVersion::Spec2025);
+    CHECK(r25.ordered.size() == 59);
+    CHECK(r25.by_name == r26.by_name);
+
+    // 1-seed variants reject a 2nd seed
+    bool threw = false;
+    try {
+      (void)resolve_roles(v, blue, hct_from_argb(0xffd85028u), false);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    }
+    CHECK(threw);
+  }
+
+  // 2. ContrastCurve interpolation & monotonicity across [-1.0, 0.0, 0.5, 1.0]
+  const ContrastCurve c45 = contrast_curve_for(4.5);
+  CHECK(std::abs(c45.get(-1.0) - 4.5) < 1e-12);
+  CHECK(std::abs(c45.get(0.0) - 4.5) < 1e-12);
+  CHECK(std::abs(c45.get(0.25) - 5.75) < 1e-12);
+  CHECK(std::abs(c45.get(0.5) - 7.0) < 1e-12);
+  CHECK(std::abs(c45.get(0.75) - 9.0) < 1e-12);
+  CHECK(std::abs(c45.get(1.0) - 11.0) < 1e-12);
+
+  // Verify contrast_level increases actual WCAG contrast across all 5 variants (Phone & Watch)
+  constexpr std::array<Variant, 5> all_variants{
+      Variant::Neutral, Variant::TonalSpot, Variant::Expressive, Variant::Vibrant, Variant::Cmf};
+  constexpr std::array<double, 4> contrasts{-1.0, 0.0, 0.5, 1.0};
+  const Hct accent2 = hct_from_argb(0xffd85028u);
+  for (Variant v : all_variants) {
+    const SpecVersion sp = (v == Variant::Cmf) ? SpecVersion::Spec2026 : SpecVersion::Spec2025;
+    const auto s2 = (v == Variant::Cmf) ? std::optional<Hct>{accent2} : std::nullopt;
+    for (Platform p : {Platform::Phone, Platform::Watch}) {
+      for (bool dark : {false, true}) {
+        double prev_on_surface_ratio = 0.0;
+        for (double cl : contrasts) {
+          const auto rs = resolve_roles(v, blue, s2, dark, p, sp, cl);
+          CHECK(rs.ordered.size() == 59);
+          CHECK(std::abs(rs.contrast - cl) < 1e-12);
+          const double ratio = contrast_ratio_argb(rs.by_name.at("on_surface"),
+                                                   rs.by_name.at("surface"));
+          CHECK(ratio >= prev_on_surface_ratio - 0.15);
+          prev_on_surface_ratio = ratio;
+        }
+        // High contrast (1.0) on_surface vs surface must exceed standard (0.0) or already be near max
+        const auto r0 = resolve_roles(v, blue, s2, dark, p, sp, 0.0);
+        const auto r1 = resolve_roles(v, blue, s2, dark, p, sp, 1.0);
+        const double cr0 = contrast_ratio_argb(r0.by_name.at("on_surface"), r0.by_name.at("surface"));
+        const double cr1 = contrast_ratio_argb(r1.by_name.at("on_surface"), r1.by_name.at("surface"));
+        CHECK(cr1 >= cr0);
+        CHECK(cr1 >= 14.0);
+      }
+    }
+  }
+
+  // 3. Verify Google commit 1a34bd2d696a: yellow neutral hue at tone 99 uses TonalPalette::tone(99)
+  const Hct yellow_seed = hct_from_argb(solve_to_argb(112.0, 70.0, 75.0));
+  const auto exp_y_light = resolve_expressive(yellow_seed, false, Platform::Phone);
+  CHECK(is_yellow(exp_y_light.palettes[3].hue));
+  TonalPalette y_neutral(exp_y_light.palettes[3].hue, exp_y_light.palettes[3].chroma);
+  CHECK(exp_y_light.by_name.at("surface") == y_neutral.tone(99));
+  CHECK(exp_y_light.by_name.at("surface_bright") == y_neutral.tone(99));
+  CHECK(y_neutral.get_hct(99.0).argb == y_neutral.tone(99));
+
+  // 4. Verify Google commit ec7c4da3e077: Expressive dark mode primary & primaryContainer
+  const auto exp_y_dark = resolve_expressive(yellow_seed, true, Platform::Phone);
+  double primary_tone_dark = -1.0;
+  double primary_container_dark = -1.0;
+  for (const auto& r : exp_y_dark.ordered) {
+    if (r.name == "primary") primary_tone_dark = r.tone;
+    if (r.name == "primary_container") primary_container_dark = r.tone;
+  }
+  CHECK(primary_tone_dark >= 65.0);
+  CHECK(primary_container_dark >= 30.0 && primary_container_dark <= 93.0);
+  CHECK(primary_container_dark < primary_tone_dark);
+
+  // 5. CMF 2026: 1 seed vs S2 == S1 (identical) vs 2 distinct seeds
+  const Hct s1 = hct_from_argb(0xff006a70u);
+  const Hct s2_same = hct_from_argb(0xff006a70u);
+  const Hct s2_diff = hct_from_argb(0xffd85028u);
+
+  const auto cmf_1 = resolve_cmf(s1, std::nullopt, false, Platform::Phone, 0.0);
+  const auto cmf_same = resolve_cmf(s1, s2_same, false, Platform::Phone, 0.0);
+  const auto cmf_2 = resolve_cmf(s1, s2_diff, false, Platform::Phone, 0.0);
+  CHECK(cmf_1.ordered.size() == 59);
+  CHECK(cmf_1.by_name == cmf_same.by_name);
+  CHECK(std::abs(cmf_1.palettes[2].chroma - s1.chroma * 0.75) < 1e-9);
+  CHECK(std::abs(cmf_2.palettes[2].hue - s2_diff.hue) < 1e-9);
+  CHECK(std::abs(cmf_2.palettes[2].chroma - s2_diff.chroma) < 1e-9);
+  CHECK(cmf_1.by_name.at("tertiary") != cmf_2.by_name.at("tertiary"));
+
+  // CMF rejects SPEC_2025
+  bool threw = false;
+  try {
+    (void)resolve_roles(Variant::Cmf, s1, std::nullopt, false, Platform::Phone, SpecVersion::Spec2025);
+  } catch (const std::invalid_argument&) {
+    threw = true;
+  }
+  CHECK(threw);
+
+  std::cout << "test_engine_and_roles: PASS\n";
+  return 0;
+}

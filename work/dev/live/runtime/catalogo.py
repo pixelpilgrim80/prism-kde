@@ -12,9 +12,9 @@ import tempfile
 import time
 
 MODES = ("Light", "Dark")
-POLICY = "monet-classic-ordinary"
-PROFILE = {"requested_spec": 2025, "effective_spec": 2025, "variant": "tonal_spot",
-           "catalog": "ruby", "contrast": 0}
+POLICY = "prism-m3e-p06"
+PROFILE = {"requested_spec": 2025, "effective_spec": 2025, "variant": "expressive",
+           "catalog": "m3e", "contrast": 0, "rmcc": "v2-conservative-aa"}
 MAX_SOURCE = 128 * 1024 * 1024
 MAX_ENTRY = 1024 * 1024
 
@@ -85,11 +85,11 @@ def bounded_read(path, limit):
 
 def recipe(source_digest, build, generation):
     names = ("seed/prism-seed-5.x", "translator/prism-monet-translator",
-             "classic/libmonet_engine.a")
+             "m3e/libprism_m3e.a", "rmcc/libprism_rmcc.a")
     return {"schema": 1, "source_sha256": source_digest, "generation": generation,
             "build_sha256": {name: digest((build / name).read_bytes()) for name in names},
             "policy": POLICY, "profile": PROFILE, "seed_selection": 1,
-            "translator_mode": "r4-snapshot"}
+            "translator_mode": "m3e-expressive-rmcc"}
 
 
 def validate(record, expected):
@@ -162,8 +162,11 @@ def generate(image, payload, build, expected, staging):
     colors = staging / "colors"
     colors.mkdir()
     argb = seed["selected_seed"]["argb"]
-    helper(build / "translator/prism-monet-translator",
-           ["--r4-snapshot", "--seed", argb[2:], "--output", colors], staging, env)
+    t_args = ["--variant", PROFILE["variant"], "--spec", PROFILE["requested_spec"],
+              "--contrast", PROFILE["contrast"], "--seed", argb[2:], "--output", colors]
+    if PROFILE["variant"] == "cmf" and "secondary_seed" in seed:
+        t_args.extend(["--seed2", seed["secondary_seed"]["argb"][2:]])
+    helper(build / "translator/prism-monet-translator", t_args, staging, env)
     schemes = {}
     for mode in MODES:
         content = bounded_read(colors / f"MonetKDE{mode}.colors", MAX_ENTRY)

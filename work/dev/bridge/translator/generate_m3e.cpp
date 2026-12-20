@@ -1,0 +1,296 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PRISM Monet Translator 5.3.0 driver:
+//   libprism_m3e (Material 3 Expressive / CMF 2026 C++20)
+//   -> existing 5.2.5 KDE role translator (monet::kde::map)
+//   -> libprism_rmcc (RMCC v2 conservative WCAG guarantor on TonalPalette T0..T100).
+#include <monet/kde_colors.h>
+#include "prism_rmcc/rmcc.hpp"
+
+#include <array>
+#include <charconv>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <locale>
+#include <map>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
+
+#ifndef PRISM_MONET_RELEASE
+#define PRISM_MONET_RELEASE "5.3.0"
+#endif
+
+namespace monet::kde {
+namespace {
+constexpr std::array<std::string_view, 15> kNeededRoles{
+    "error", "on_error_container", "on_primary", "on_secondary_container",
+    "on_surface", "on_surface_variant", "primary", "secondary",
+    "secondary_container", "surface", "surface_container", "surface_container_high",
+    "surface_container_low", "surface_container_lowest", "tertiary",
+};
+}  // namespace
+
+std::span<const std::string_view> required_roles() noexcept { return kNeededRoles; }
+}  // namespace monet::kde
+
+namespace {
+
+namespace fs = std::filesystem;
+namespace m3e = prism::m3e;
+namespace rmcc = prism::rmcc;
+
+std::uint32_t parse_seed_arg(std::string_view text) {
+  if (text.starts_with("#")) text.remove_prefix(1);
+  if (text.starts_with("0x") || text.starts_with("0X")) text.remove_prefix(2);
+  std::uint32_t v = 0;
+  const auto r = std::from_chars(text.data(), text.data() + text.size(), v, 16);
+  if (r.ec != std::errc{} || r.ptr != text.data() + text.size() ||
+      (text.size() != 6 && text.size() != 8))
+    throw std::invalid_argument("seed must be RRGGBB or AARRGGBB");
+  return text.size() == 6 ? (v | 0xff000000u) : v;
+}
+
+double parse_double_arg(const std::string& value, const char* name) {
+  std::size_t n = 0;
+  const double v = std::stod(value, &n);
+  if (n != value.size() || !std::isfinite(v))
+    throw std::invalid_argument(std::string("invalid ") + name);
+  return v;
+}
+
+monet::engine::Variant to_legacy_variant(m3e::Variant v) noexcept {
+  switch (v) {
+    case m3e::Variant::Neutral: return monet::engine::Variant::neutral;
+    case m3e::Variant::TonalSpot: return monet::engine::Variant::tonal_spot;
+    case m3e::Variant::Expressive: return monet::engine::Variant::expressive;
+    case m3e::Variant::Vibrant: return monet::engine::Variant::vibrant;
+    case m3e::Variant::Cmf: return monet::engine::Variant::cmf;
+  }
+  return monet::engine::Variant::expressive;
+}
+
+monet::engine::Spec to_legacy_spec(m3e::SpecVersion s) noexcept {
+  return s == m3e::SpecVersion::Spec2026 ? monet::engine::Spec::v2026 : monet::engine::Spec::v2025;
+}
+
+std::map<std::string, std::uint32_t> project_roles(const m3e::RoleSet& rs) {
+  std::map<std::string, std::uint32_t> values;
+  for (std::string_view name : monet::kde::required_roles()) {
+    const auto it = rs.by_name.find(std::string(name));
+    if (it == rs.by_name.end())
+      throw monet::engine::Unsupported("m3e role set missing required role: " + std::string(name));
+    values.emplace(std::string(name), it->second);
+  }
+  return values;
+}
+
+void apply_rmcc_to_document(monet::kde::Document& doc, const rmcc::KdeSchemeReport& rep) {
+  std::map<std::pair<std::string, std::string>, std::uint32_t> refined;
+  for (const auto& s : rep.slots) {
+    if (s.changed) refined.emplace(std::pair{s.group, s.key}, s.final_argb);
+  }
+  for (auto& entry : doc.colors) {
+    if (const auto it = refined.find({entry.group, entry.key}); it != refined.end()) {
+      entry.argb = it->second;
+    }
+  }
+}
+
+}  // namespace
+
+int main(int argc, char** argv) try {
+  if (argc == 2) {
+    const std::string_view option = argv[1];
+    if (option == "--version") {
+      std::cout << "PRISM Monet Translator " PRISM_MONET_RELEASE " (m3e+rmcc)\n";
+      return 0;
+    }
+    if (option == "--help" || option == "-h") {
+      std::cout
+          << "PRISM Monet Translator " PRISM_MONET_RELEASE " (Material 3 Expressive + RMCC v2 C++20)\n"
+          << "Uso: prism-monet-translator --output DIR [opzioni]\n"
+          << "  --seed RRGGBB|AARRGGBB      Seed primario S1 (default: FF4285F4)\n"
+          << "  --seed2 RRGGBB|AARRGGBB     Seed secondario S2 opzionale (solo per --variant cmf)\n"
+          << "  --variant NOME              neutral|tonal_spot|expressive|vibrant|cmf (default: expressive)\n"
+          << "  --spec 2025|2026            Specifica richiesta (default: 2025, o 2026 per cmf)\n"
+          << "  --contrast NUMERO           Livello di contrasto Material [-1.0..1.0] (default: 0)\n"
+          << "  --text-threshold NUM        Soglia WCAG RMCC per testi/WM (default: 4.5)\n"
+          << "  --decoration-threshold NUM  Soglia WCAG RMCC per Focus/Hover (default: 3.0)\n"
+          << "  --surface-threshold NUM     Soglia RMCC stacco container vs Window (default: 0, spento)\n"
+          << "  --rmcc-audit                Esegue RMCC in sola lettura (nessuna modifica colori)\n"
+          << "  --rmcc-off                  Disabilita RMCC\n"
+          << "  --output DIR                Directory obbligatoria per gli output Light/Dark\n"
+          << "  -h, --help                  Mostra questa guida\n"
+          << "  --version                   Mostra la release\n";
+      return 0;
+    }
+  }
+
+  std::uint32_t seed1_argb = 0xff4285f4u;
+  std::optional<std::uint32_t> seed2_argb;
+  m3e::Variant variant = m3e::Variant::Expressive;
+  m3e::SpecVersion spec = m3e::SpecVersion::Spec2025;
+  bool spec_explicit = false;
+  double contrast = 0.0;
+  bool rmcc_enabled = true;
+  rmcc::Settings rmcc_cfg;
+  fs::path out;
+
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view key = argv[i];
+    if (key == "--rmcc-audit") {
+      rmcc_cfg.scope = rmcc::Scope::Audit;
+      continue;
+    }
+    if (key == "--rmcc-off") {
+      rmcc_enabled = false;
+      continue;
+    }
+    if (++i >= argc) throw std::invalid_argument("option requires a value");
+    const std::string value = argv[i];
+    if (key == "--output") {
+      out = value;
+    } else if (key == "--seed" || key == "--seed1") {
+      seed1_argb = parse_seed_arg(value);
+    } else if (key == "--seed2") {
+      seed2_argb = parse_seed_arg(value);
+    } else if (key == "--variant") {
+      variant = m3e::parse_variant(value);
+    } else if (key == "--spec") {
+      spec_explicit = true;
+      if (value == "2025") spec = m3e::SpecVersion::Spec2025;
+      else if (value == "2026") spec = m3e::SpecVersion::Spec2026;
+      else throw std::invalid_argument("requested spec must be 2025 or 2026");
+    } else if (key == "--contrast") {
+      contrast = parse_double_arg(value, "contrast");
+    } else if (key == "--text-threshold") {
+      rmcc_cfg.text_threshold = parse_double_arg(value, "text-threshold");
+    } else if (key == "--decoration-threshold") {
+      rmcc_cfg.decoration_threshold = parse_double_arg(value, "decoration-threshold");
+    } else if (key == "--surface-threshold") {
+      rmcc_cfg.surface_threshold = parse_double_arg(value, "surface-threshold");
+    } else {
+      throw std::invalid_argument("unknown option: " + std::string(key));
+    }
+  }
+
+  if (out.empty()) throw std::invalid_argument("--output directory is required");
+  if (!spec_explicit)
+    spec = (variant == m3e::Variant::Cmf) ? m3e::SpecVersion::Spec2026 : m3e::SpecVersion::Spec2025;
+
+  const m3e::Hct h1 = m3e::hct_from_argb(seed1_argb);
+  const auto h2 = seed2_argb ? std::optional<m3e::Hct>{m3e::hct_from_argb(*seed2_argb)} : std::nullopt;
+
+  // Always produce both isDark=false (Light) and isDark=true (Dark) for KDE catalog.
+  const m3e::RoleSet light_rs =
+      m3e::resolve_roles(variant, h1, h2, false, m3e::Platform::Phone, spec, contrast);
+  const m3e::RoleSet dark_rs =
+      m3e::resolve_roles(variant, h1, h2, true, m3e::Platform::Phone, spec, contrast);
+
+  auto light_roles = project_roles(light_rs);
+  auto dark_roles = project_roles(dark_rs);
+
+  const monet::engine::Spec legacy_eff_spec = to_legacy_spec(light_rs.spec_effective);
+  monet::engine::Config cfg{seed1_argb, to_legacy_variant(variant), false, contrast,
+                            to_legacy_spec(spec), monet::engine::Catalog::ruby};
+  auto light = monet::kde::map(
+      monet::kde::RoleValues{cfg, legacy_eff_spec, light_roles, dark_roles});
+  cfg.dark = true;
+  auto dark = monet::kde::map(
+      monet::kde::RoleValues{cfg, legacy_eff_spec, std::move(dark_roles), std::move(light_roles)});
+
+  rmcc::KdeSchemeReport rmcc_light;
+  rmcc::KdeSchemeReport rmcc_dark;
+  if (rmcc_enabled) {
+    rmcc_light = rmcc::refine_kde_scheme(light_rs, dark_rs, rmcc_cfg);
+    rmcc_dark = rmcc::refine_kde_scheme(dark_rs, light_rs, rmcc_cfg);
+    if (rmcc_cfg.scope == rmcc::Scope::Apply) {
+      apply_rmcc_to_document(light, rmcc_light);
+      apply_rmcc_to_document(dark, rmcc_dark);
+    }
+  }
+
+  std::ostringstream audit;
+  audit.imbue(std::locale::classic());
+  audit << std::setprecision(17);
+  audit << "mode\tgroup\tforeground\tbackground\tratio\trequirement\tresult\n";
+  for (const auto* doc : {&light, &dark}) {
+    for (const auto& a : monet::kde::audit(*doc)) {
+      audit << (doc->config.dark ? "Dark" : "Light") << '\t' << a.group << '\t' << a.foreground
+            << '\t' << a.background << '\t' << a.ratio << '\t' << a.classification << '\t'
+            << (a.minimum == 0 ? "NOT_APPLICABLE" : a.meets ? "CONFORMING" : "INSUFFICIENT")
+            << '\n';
+    }
+  }
+
+  const int req_spec_num = (spec == m3e::SpecVersion::Spec2026) ? 2026 : 2025;
+  const int eff_spec_num = (light_rs.spec_effective == m3e::SpecVersion::Spec2026) ? 2026 : 2025;
+  const char* rmcc_tag = !rmcc_enabled ? "off"
+                         : (rmcc_cfg.scope == rmcc::Scope::Audit ? "v2-audit" : "v2-conservative-aa");
+  std::ostringstream metadata;
+  metadata.imbue(std::locale::classic());
+  metadata << "{\n"
+           << "  \"adapter\": \"monet-kde-color-adapter-r1\",\n"
+           << "  \"engine\": \"prism-m3e-cpp20\",\n"
+           << "  \"seed_argb\": " << seed1_argb << ",\n";
+  if (seed2_argb) metadata << "  \"seed2_argb\": " << *seed2_argb << ",\n";
+  metadata << "  \"variant_ordinal\": " << static_cast<int>(cfg.variant) << ",\n"
+           << "  \"variant\": \"" << m3e::variant_name(variant) << "\",\n"
+           << "  \"contrast\": " << std::setprecision(17) << contrast << ",\n"
+           << "  \"requested_spec\": " << req_spec_num << ",\n"
+           << "  \"effective_spec\": " << eff_spec_num << ",\n"
+           << "  \"catalog\": \"m3e\",\n"
+           << "  \"rmcc\": \"" << rmcc_tag << "\",\n"
+           << "  \"rmcc_stats\": {\n"
+           << "    \"text_threshold\": " << rmcc_cfg.text_threshold << ",\n"
+           << "    \"decoration_threshold\": " << rmcc_cfg.decoration_threshold << ",\n"
+           << "    \"surface_threshold\": " << rmcc_cfg.surface_threshold << ",\n"
+           << "    \"light_refined\": " << rmcc_light.summary.pass_refined << ",\n"
+           << "    \"dark_refined\": " << rmcc_dark.summary.pass_refined << ",\n"
+           << "    \"light_unsat\": " << rmcc_light.summary.unsat << ",\n"
+           << "    \"dark_unsat\": " << rmcc_dark.summary.unsat << "\n"
+           << "  },\n"
+           << "  \"disabled\": \"DERIVED: KDE mix(foreground, normal background, 0.55); Disabled Selection uses Window\",\n"
+           << "  \"inactive\": \"POLICY: explicit Inactive subgroups; KDE effects/tint disabled\"\n"
+           << "}\n";
+
+  std::vector<std::pair<std::string, std::string>> files{
+      {"MonetKDELight.colors", monet::kde::serialize(light)},
+      {"MonetKDEDark.colors", monet::kde::serialize(dark)},
+      {"mapping-light.tsv", monet::kde::mapping_tsv(light)},
+      {"mapping-dark.tsv", monet::kde::mapping_tsv(dark)},
+      {"contrast.tsv", audit.str()},
+      {"metadata.json", metadata.str()},
+  };
+  if (rmcc_enabled) {
+    files.emplace_back("rmcc-light.tsv", rmcc::to_tsv(rmcc_light));
+    files.emplace_back("rmcc-dark.tsv", rmcc::to_tsv(rmcc_dark));
+  }
+
+  fs::create_directories(out);
+  for (const auto& [name, data] : files) {
+    const auto temp = out / (name + ".tmp");
+    {
+      std::ofstream f(temp, std::ios::binary | std::ios::trunc);
+      f.exceptions(std::ios::badbit | std::ios::failbit);
+      f << data;
+      f.close();
+    }
+    fs::rename(temp, out / name);
+  }
+  std::cout << "generated Light/Dark; variant=" << m3e::variant_name(variant)
+            << " requested=" << req_spec_num << " effective=" << eff_spec_num
+            << " rmcc=" << rmcc_tag << " refined="
+            << (rmcc_light.summary.pass_refined + rmcc_dark.summary.pass_refined)
+            << " unsat=" << (rmcc_light.summary.unsat + rmcc_dark.summary.unsat) << '\n';
+  return 0;
+} catch (const std::exception& e) {
+  std::cerr << e.what() << '\n';
+  return 1;
+}

@@ -10,9 +10,9 @@ PRISM Monet non si limita a copiare colori RGB: esegue una **traduzione semantic
 
 ```text
 Wallpaper (Wayland / KPackage)
-   └─▶ PRISM Seed (estrazione colore seme deterministica)
-         └─▶ Monet Engine C++20 (HCT/CAM16 + palette tonali T0..T100)
-               └─▶ Semantic Role Translator (Material roles → KDE Plasma .colors Light/Dark)
+   └─▶ PRISM Seed P06 (Wu → Wsmeans → Celebi → Score, C++20)
+         └─▶ Material 3 Expressive / CMF 2026 Engine C++20 (libprism_m3e: 5 varianti + palette T0..T100)
+               └─▶ Semantic Role Translator + RMCC v2 (libprism_rmcc: garanzia WCAG 2.2 KDE Light/Dark)
                      └─▶ Catalogo atomico per digest + Live Controller (D-Bus, prewarm, tutela scelte manuali)
 ```
 
@@ -64,8 +64,10 @@ Dipendenze di build: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modul
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.2.5 \
+  -DPRISM_MONET_RELEASE=5.3.0 \
   -DBUILD_TESTING=OFF \
+  -DPRISM_BUILD_CLASSIC=OFF \
+  -DPRISM_BUILD_M3E=ON \
   -DPRISM_BUILD_RMCC=OFF \
   -DPRISM_BUILD_KDE=OFF \
   -DPRISM_BUILD_SEED=ON \
@@ -74,7 +76,8 @@ cmake -S work -B build -G Ninja \
 cmake --build build
 sudo cmake --install build --component monet_runtime
 sudo cmake --install build --component monet_live
-sudo install -Dm644 build/classic/libmonet_engine.a /usr/lib/prism-monet/classic/libmonet_engine.a
+sudo install -Dm644 build/m3e/libprism_m3e.a /usr/lib/prism-monet/m3e/libprism_m3e.a
+sudo install -Dm644 build/rmcc/libprism_rmcc.a /usr/lib/prism-monet/rmcc/libprism_rmcc.a
 sudo install -Dm755 build/seed/prism-seed-5.x /usr/lib/prism-monet/seed/prism-seed-5.x
 sudo install -Dm755 build/translator/prism-monet-translator /usr/lib/prism-monet/translator/prism-monet-translator
 sudo python3 -B work/dev/live/ricetta-build.py /usr/lib/prism-monet /usr/lib/prism-monet

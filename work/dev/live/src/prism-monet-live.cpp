@@ -421,8 +421,8 @@ QByteArray requestEvidence(const QString &request)
         hash.addData(file.read(1048576));
     }
     const QDir build(qEnvironmentVariable("PRISM_MONET_BUILD"));
-    for (const auto *name : {"seed/prism-seed-5.x", "classic/libmonet_engine.a",
-                             "translator/prism-monet-translator"}) {
+    for (const auto *name : {"seed/prism-seed-5.x", "m3e/libprism_m3e.a",
+                             "rmcc/libprism_rmcc.a", "translator/prism-monet-translator"}) {
         const auto path = QFile::encodeName(build.filePath(QString::fromLatin1(name)));
         struct stat info{};
         if (::stat(path.constData(), &info) == 0) {
