@@ -6,9 +6,7 @@ add_executable(prism-monet-translator
     ../adapter/kde_colors.cpp)
 target_compile_features(prism-monet-translator PRIVATE cxx_std_20)
 set_target_properties(prism-monet-translator PROPERTIES CXX_EXTENSIONS OFF)
-target_include_directories(prism-monet-translator PRIVATE
-    ../adapter/include
-    ../../classic/include)
+target_include_directories(prism-monet-translator PRIVATE ../adapter/include)
 target_link_libraries(prism-monet-translator PRIVATE PRISM::rmcc)
 target_compile_options(prism-monet-translator PRIVATE -ffp-contract=off)
 if(DEFINED PRISM_MONET_RELEASE)

@@ -1,4 +1,0 @@
-#!/bin/bash
-set -euo pipefail
-prefix=$(dirname "$(dirname "$(realpath -- "$0")")")
-exec /usr/bin/python3 -IB "$prefix/lib/prism-kde-auto-follow/autofollow.py" "$@"

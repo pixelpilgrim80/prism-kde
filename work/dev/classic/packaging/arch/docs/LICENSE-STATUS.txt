@@ -1,9 +1,0 @@
-PRISM Monet for KDE Plasma 6 — Licensing
-
-This C++20 color engine component is part of PRISM Monet and is distributed
-under the GNU General Public License v3.0 or later (GPL-3.0-or-later),
-implementing Material Color Utilities HCT/CAM16/TonalPalette specifications
-(Google LLC and contributors, Apache-2.0).
-
-See LICENSE and THIRD-PARTY-NOTICES.md in the repository root for full terms
-and third-party attributions.

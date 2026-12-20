@@ -19,7 +19,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent.parent.parent
-DEFAULT_FROZEN = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/runtime-frozen/usr/lib/prism-monet-alpha"
+DEFAULT_FROZEN = Path("/usr/lib/prism-monet")
 DEFAULT_CORE_SHA = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/evidence/CORE-CONGELATO.sha256"
 SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
 FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))

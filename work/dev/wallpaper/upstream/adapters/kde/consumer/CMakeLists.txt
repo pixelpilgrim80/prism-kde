@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-project(monet_kde_consumer LANGUAGES CXX)
-find_package(MonetKDE CONFIG REQUIRED)
-add_executable(adapter_consumer main.cpp)
-target_link_libraries(adapter_consumer PRIVATE Monet::KDEColors)
-set_target_properties(adapter_consumer PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)

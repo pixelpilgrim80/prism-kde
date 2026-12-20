@@ -114,13 +114,7 @@ cmake -S work -B build -G Ninja \
   -DCMAKE_INSTALL_PREFIX=/usr \
   -DPRISM_MONET_RELEASE=5.3.9 \
   -DBUILD_TESTING=OFF \
-  -DPRISM_BUILD_CLASSIC=OFF \
-  -DPRISM_BUILD_M3E=ON \
-  -DPRISM_BUILD_RMCC=OFF \
-  -DPRISM_BUILD_KDE=OFF \
-  -DPRISM_BUILD_SEED=ON \
-  -DPRISM_BUILD_TRANSLATOR=ON \
-  -DPRISM_BUILD_LIVE=ON
+  -DPRISM_BUILD_DESKTOP=ON
 cmake --build build
 sudo cmake --install build --component monet_runtime
 sudo cmake --install build --component monet_live
@@ -169,9 +163,7 @@ All tests run in private temporary environments (`HOME`/`XDG_*` isolated, `QT_QP
 ### 1. C++20 Engine, Vector Identities, Google Golden & RMCC v2 (`4` CTests)
 ```bash
 cmake -S work -B /tmp/prism-unit -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
-  -DPRISM_BUILD_CLASSIC=OFF -DPRISM_BUILD_M3E=ON -DPRISM_BUILD_RMCC=OFF \
-  -DPRISM_BUILD_KDE=OFF -DPRISM_BUILD_SEED=OFF -DPRISM_BUILD_TRANSLATOR=OFF -DPRISM_BUILD_LIVE=OFF
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DPRISM_BUILD_DESKTOP=OFF
 cmake --build /tmp/prism-unit
 ctest --test-dir /tmp/prism-unit --output-on-failure
 ```
@@ -191,8 +183,8 @@ PRISM_LIVE_TEST_SCRATCH=/tmp/prism-test \
 **PRISM Monet** is licensed under **`GPL-3.0-or-later`** (see [`LICENSE`](LICENSE)). Every included or adapted component uses a license legally compatible with `GPL-3.0-or-later`, and all required upstream notices are shipped inside the binary packages (`/usr/share/licenses/prism-monet-runtime/`):
 
 - **PRISM Monet original C++20 code** (single-seed triadic model, KDE `5.3.9` semantic translator, `libprism_rmcc`, live controller, systemd unit, runtime scripts, test suite, packaging): **`GPL-3.0-or-later`**.
-- **KDE Plasma `PackageFinder` adaptations** (Paolo Capriotti, Fushan Wen): **`GPL-2.0-or-later`** (combined under `GPL-3.0-or-later`; original text in [`work/dev/bridge/GPL-2.0-or-later.txt`](work/dev/bridge/GPL-2.0-or-later.txt)).
-- **Google Material Color Utilities algorithms** (`Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026): **`Apache-2.0`** (compatible with GPLv3+; full text and notice in [`work/dev/material/LICENSE`](work/dev/material/LICENSE) and [`work/dev/material/NOTICE`](work/dev/material/NOTICE)).
+- **KDE Plasma `PackageFinder` adaptations** (Paolo Capriotti, Fushan Wen): **`GPL-2.0-or-later`** (combined under `GPL-3.0-or-later`; original text in [`licenses/GPL-2.0-or-later.txt`](licenses/GPL-2.0-or-later.txt)).
+- **Google Material Color Utilities algorithms** (`Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026): **`Apache-2.0`** (compatible with GPLv3+; full text and notice in [`licenses/APACHE-2.0.txt`](licenses/APACHE-2.0.txt) and [`licenses/MATERIAL-NOTICE.txt`](licenses/MATERIAL-NOTICE.txt)).
 - **OKLab perceptual distance formulas** (Björn Ottosson): **`MIT` / Public Domain**.
 
 Full details and attributions are documented in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

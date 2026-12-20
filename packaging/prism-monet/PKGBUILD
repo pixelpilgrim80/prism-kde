@@ -23,13 +23,7 @@ build() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DPRISM_MONET_RELEASE="${pkgver}-${pkgrel}" \
     -DBUILD_TESTING=OFF \
-    -DPRISM_BUILD_CLASSIC=OFF \
-    -DPRISM_BUILD_M3E=ON \
-    -DPRISM_BUILD_RMCC=OFF \
-    -DPRISM_BUILD_KDE=OFF \
-    -DPRISM_BUILD_SEED=ON \
-    -DPRISM_BUILD_TRANSLATOR=ON \
-    -DPRISM_BUILD_LIVE=ON
+    -DPRISM_BUILD_DESKTOP=ON
   cmake --build "$srcdir/build" --parallel "${PRISM_BUILD_JOBS:-3}"
 }
 
@@ -51,9 +45,9 @@ package_prism-monet-runtime() {
 
   local lic="$pkgdir/usr/share/licenses/prism-monet-runtime"
   install -Dm644 "$srcdir/THIRD-PARTY-NOTICES.md" "$lic/THIRD-PARTY-NOTICES.md"
-  install -Dm644 "$srcdir/work/dev/material/LICENSE" "$lic/APACHE-2.0.txt"
-  install -Dm644 "$srcdir/work/dev/material/NOTICE" "$lic/MATERIAL-NOTICE.txt"
-  install -Dm644 "$srcdir/work/dev/bridge/GPL-2.0-or-later.txt" "$lic/GPL-2.0-or-later.txt"
+  install -Dm644 "$srcdir/licenses/APACHE-2.0.txt" "$lic/APACHE-2.0.txt"
+  install -Dm644 "$srcdir/licenses/MATERIAL-NOTICE.txt" "$lic/MATERIAL-NOTICE.txt"
+  install -Dm644 "$srcdir/licenses/GPL-2.0-or-later.txt" "$lic/GPL-2.0-or-later.txt"
 }
 
 package_prism-monet-live() {

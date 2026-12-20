@@ -6,7 +6,6 @@ find_package(KF6Screen REQUIRED)
 find_package(KF6Package REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 find_package(Plasma REQUIRED)
-include(GNUInstallDirs)
 
 add_executable(prism-monet-bin src/prism-monet-live.cpp src/desktop-autorita.cpp)
 set_target_properties(prism-monet-bin PROPERTIES AUTOMOC ON CXX_EXTENSIONS OFF)
@@ -28,34 +27,34 @@ target_link_libraries(prism-live-observer PRIVATE Qt6::Gui Qt6::DBus KF6::Screen
 add_executable(prism-live-resolver
     ../wallpaper/native/path_resolver.cpp
     ../wallpaper/native/plasma_default_wallpaper.cpp)
-set_target_properties(prism-live-resolver PROPERTIES OUTPUT_NAME resolver CXX_EXTENSIONS OFF)
+set_target_properties(prism-live-resolver PROPERTIES OUTPUT_NAME resolver AUTOMOC ON CXX_EXTENSIONS OFF)
 target_compile_features(prism-live-resolver PRIVATE cxx_std_20)
 target_compile_definitions(prism-live-resolver PRIVATE PRISM_LIVE_DEFAULT)
 target_link_libraries(prism-live-resolver PRIVATE Qt6::Gui KF6::Package KF6::CoreAddons KF6::ConfigCore Plasma::Plasma)
 
 install(TARGETS prism-live-observer prism-live-resolver
-    RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet/live COMPONENT monet_runtime)
+    RUNTIME DESTINATION lib/prism-monet/live COMPONENT monet_runtime)
 install(FILES
     runtime/catalogo.py
     runtime/produttore.py
     runtime/tentativo.py
     runtime/prewarm.py
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet COMPONENT monet_runtime)
+    DESTINATION lib/prism-monet COMPONENT monet_runtime)
 install(PROGRAMS
     runtime/launcher.sh
     runtime/worker.sh
     runtime/prewarm.sh
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet COMPONENT monet_runtime)
+    DESTINATION lib/prism-monet COMPONENT monet_runtime)
 install(FILES CONTRATTO-STATO.md
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/prism-monet-runtime COMPONENT monet_runtime)
+    DESTINATION share/doc/prism-monet-runtime COMPONENT monet_runtime)
 install(FILES LICENSE-STATUS.txt
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/prism-monet-runtime COMPONENT monet_runtime)
+    DESTINATION share/licenses/prism-monet-runtime COMPONENT monet_runtime)
 
 install(TARGETS prism-monet-bin
-    RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/prism-monet COMPONENT monet_live)
+    RUNTIME DESTINATION lib/prism-monet COMPONENT monet_live)
 install(PROGRAMS prism-monet
-    DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT monet_live)
+    DESTINATION bin COMPONENT monet_live)
 install(FILES prism-monet.service
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/user COMPONENT monet_live)
+    DESTINATION lib/systemd/user COMPONENT monet_live)
 install(FILES LICENSE-STATUS.txt
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/prism-monet-live COMPONENT monet_live)
+    DESTINATION share/licenses/prism-monet-live COMPONENT monet_live)

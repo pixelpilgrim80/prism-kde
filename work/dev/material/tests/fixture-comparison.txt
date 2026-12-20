@@ -1,8 +1,0 @@
-SOURCE: /mnt/data/monet-kde-laboratorio-v0.9-misure-percettive.html
-SEEDS: 25
-Total: 7700
-Exact RGB: 7700
-Different: 0
-Max-channel histogram: Counter()
-Examples:
-

@@ -35,13 +35,7 @@ jobs:
             cmake -S '$GITHUB_WORKSPACE/work' -B /tmp/prism-ci-unit -G Ninja \
               -DCMAKE_BUILD_TYPE=Release \
               -DBUILD_TESTING=ON \
-              -DPRISM_BUILD_CLASSIC=OFF \
-              -DPRISM_BUILD_M3E=ON \
-              -DPRISM_BUILD_RMCC=OFF \
-              -DPRISM_BUILD_KDE=OFF \
-              -DPRISM_BUILD_SEED=OFF \
-              -DPRISM_BUILD_TRANSLATOR=OFF \
-              -DPRISM_BUILD_LIVE=OFF
+              -DPRISM_BUILD_DESKTOP=OFF
             cmake --build /tmp/prism-ci-unit --parallel 2
             ctest --test-dir /tmp/prism-ci-unit --output-on-failure
           "

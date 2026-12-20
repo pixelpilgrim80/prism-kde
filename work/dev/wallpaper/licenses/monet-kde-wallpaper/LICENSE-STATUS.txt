@@ -1,3 +1,0 @@
-PRISM Monet for KDE Plasma 6 — Licensing
-
-See LICENSE (GPL-3.0-or-later) and THIRD-PARTY-NOTICES.md in the repository root.

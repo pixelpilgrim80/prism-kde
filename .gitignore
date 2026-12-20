@@ -6,6 +6,7 @@
 !/README.it.md
 !/README.es.md
 !/THIRD-PARTY-NOTICES.md
+!/licenses/
 !/packaging/
 /packaging/*
 !/packaging/prism-monet/
@@ -13,18 +14,6 @@
 /work/*
 !/work/CMakeLists.txt
 !/work/dev/
-!/patches/
-/patches/*
-!/patches/prism5-development.diff
-!/tests/
-/tests/*
-!/tests/prism5-development.py
-!/tests/classic-replay/
-/tests/classic-replay/*
-!/tests/classic-replay/edges.cpp
-!/tests/classic-replay/replay.cpp
-!/tests/classic-replay/inputs.txt
-!/tests/classic-replay/expected-public.txt
 
 __pycache__/
 *.pyc

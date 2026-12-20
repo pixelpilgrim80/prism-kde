@@ -8,7 +8,7 @@ mkdir -p -- "$build" "$packages"
 if [[ -f "$root/SOURCE-FILES.nul" ]]; then
     files=(cat "$root/SOURCE-FILES.nul")
 else
-    files=(git -C "$root" ls-files -z --cached --others --exclude-standard -- work LICENSE THIRD-PARTY-NOTICES.md)
+    files=(git -C "$root" ls-files -z --cached --others --exclude-standard -- work licenses LICENSE THIRD-PARTY-NOTICES.md)
 fi
 "${files[@]}" | LC_ALL=C sort -zu |
     tar --directory="$root" --null --files-from=- --create --gzip --file="$build/prism-monet-source.tar.gz"

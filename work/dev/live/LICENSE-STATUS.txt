@@ -11,6 +11,6 @@ See LICENSE and THIRD-PARTY-NOTICES.md in the repository root (and in
   under GPL-2.0-or-later by Paolo Capriotti and Fushan Wen).
 - Material Color Utilities algorithms and color math specifications
   (Google LLC and contributors):
-  Apache-2.0 (see work/dev/material/LICENSE and work/dev/material/NOTICE).
+  Apache-2.0 (see licenses/APACHE-2.0.txt and licenses/MATERIAL-NOTICE.txt).
 - OKLab perceptual color space formulas (Björn Ottosson):
   MIT / Public Domain.
