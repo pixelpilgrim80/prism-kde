@@ -15,12 +15,12 @@ Wallpaper (Wayland / KPackage)
    └─▶ PRISM Seed P06 (Wu → WSMeans 64-bit → Celebi → Score, C++20)
          └─▶ Motore Material 3 Expressive / CMF 2026 (libprism_m3e, C++20)
                ├─ 5 varianti Google moderne (Expressive [default], TonalSpot, Neutral, Vibrant, CMF 1/2 seed)
-               └─ Palette funzionali armonizzate verso il seed (Blend.harmonize: verde/ambra/rosso)
-                     └─▶ Traduttore Semantico KDE 5.3.5 + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
+               └─ Palette funzionali triadiche da singolo seed (0 colori arbitrari: p_G = R(+120°)·p_R, p_Y = p_R + p_G)
+                     └─▶ Traduttore Semantico KDE 5.3.9 + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
                            └─▶ Catalogo atomico SHA-256 + Live Controller (D-Bus, Prewarm, Sovranità utente)
 ```
 
-### Grammatica Semantica Material 3 Expressive → KDE Plasma 6 (`5.3.5`)
+### Grammatica Semantica Material 3 Expressive → KDE Plasma 6 (`5.3.9`)
 
 | Contesto KDE | Active | Inactive | Senso Semantico |
 | :--- | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Wallpaper (Wayland / KPackage)
 | **`Colors:Selection`** | `primary` / `on_primary` | `secondary_container` / `on_secondary_container` | Selezione attiva decisa + selezione inattiva tonale |
 | **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Tooltip inverso nativo Material (`ForegroundLink = inverse_primary`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Pannelli scuri a contrasto in Light; scuro elevato (mai bianco) in Dark |
-| **Stati funzionali** | `positive` (verde), `warning` (ambra), `error` (rosso) | Stesse famiglie armonizzate | Generati in `libprism_m3e` (`Blend.harmonize`), garantiti ≥ 4.5:1 AA da `RMCC v2` |
+| **Stati funzionali** | `positive` (verde), `warning` (ambra), `error` (rosso) | Stessa triade da singolo seed | Legge vettoriale pura da `error` (`+120°`, `p_R+p_G`, 0 colori fissi), ≥ 4.5:1 AA da `RMCC v2` |
 
 ## Caratteristiche principali
 
@@ -81,7 +81,7 @@ Dipendenze di build: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modul
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.3.5 \
+  -DPRISM_MONET_RELEASE=5.3.9 \
   -DBUILD_TESTING=OFF \
   -DPRISM_BUILD_CLASSIC=OFF \
   -DPRISM_BUILD_M3E=ON \

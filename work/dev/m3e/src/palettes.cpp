@@ -500,15 +500,13 @@ FunctionalTargets functional_palettes(Variant variant,
                                       bool dark,
                                       Platform platform) {
   const PaletteTargets main = palettes_for(variant, first, second, dark, platform);
-  const PaletteSpec& err = main[5];  // Native seed-derived error family (red)
-  const double functional_chroma = err.chroma;
-  const Hct green = hct_from_argb(harmonize(kFunctionalGreen, first.argb));
-  const Hct yellow = hct_from_argb(harmonize(kFunctionalYellow, first.argb));
-  return {{
-      {"positive", green.hue, functional_chroma},
-      {"warning", yellow.hue, functional_chroma},
-      err,
-  }};
+  const PaletteSpec& err = main[5];  // Seed-derived error vector p_R = (H_err, C_err)
+  // Exact triadic vector law in the 2D HCT chromatic plane (zero arbitrary colors/angles):
+  //   p_G = R(+120 deg) * p_R   => (H_err + 120, C_err)
+  //   p_Y = p_R + p_G           => (H_err +  60, C_err), with ||p_R + p_G|| == C_err
+  const PaletteSpec pos{"positive", norm_degrees(err.hue + 120.0), err.chroma};
+  const PaletteSpec warn{"warning", norm_degrees(err.hue + 60.0), err.chroma};
+  return {{pos, warn, err}};
 }
 
 Argb solve_to_argb(double hue, double chroma, double tone) {

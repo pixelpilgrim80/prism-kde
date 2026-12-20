@@ -136,17 +136,18 @@ int main() {
     const double shift = 180.0 - std::abs(std::abs(h_harm.hue - h_red.hue) - 180.0);
     CHECK(shift > 10.0 && shift <= 15.5);
     // Harmonizing a color with itself must be an identity on hue
-    const Hct h_same = hct_from_argb(harmonize(kFunctionalGreen, kFunctionalGreen));
-    const Hct h_green = hct_from_argb(kFunctionalGreen);
-    const double self_diff = 180.0 - std::abs(std::abs(h_same.hue - h_green.hue) - 180.0);
+    const Hct h_same = hct_from_argb(harmonize(red, red));
+    const double self_diff = 180.0 - std::abs(std::abs(h_same.hue - h_red.hue) - 180.0);
     CHECK(self_diff < 1.0);
   }
 
-  // Verify functional roles across all 5 variants x Light/Dark x Phone/Watch x 4 contrasts:
+  // Verify single-seed triadic vector functional roles across all 5 variants x Light/Dark x Phone/Watch x 4 contrasts:
   //   - exactly 15 roles (positive*, warning*, error*)
   //   - error* roles match resolve_roles() bit-for-bit
-  //   - positive & warning stay recognizable (green hue ~115..170, yellow/amber ~65..110)
+  //   - exact 2D chromatic vector identities: p_G = R(+120 deg) * p_R, p_Y = p_R + p_G (||p_Y|| == ||p_R||)
+  //   - positive in [132..152], warning in [72..92]
   //   - positive & warning meet >= 4.5 WCAG against surface on Phone
+  constexpr double kDegToRad = 3.14159265358979323846264338327950288 / 180.0;
   for (Variant v : all_variants) {
     const SpecVersion sp = (v == Variant::Cmf) ? SpecVersion::Spec2026 : SpecVersion::Spec2025;
     const auto s2 = (v == Variant::Cmf) ? std::optional<Hct>{accent2} : std::nullopt;
@@ -160,8 +161,22 @@ int main() {
                                        "error_container", "on_error_container"}) {
             CHECK(func_rs.by_name.at(err_role) == main_rs.by_name.at(err_role));
           }
-          CHECK(func_rs.palettes[0].hue >= 115.0 && func_rs.palettes[0].hue <= 170.0);
-          CHECK(func_rs.palettes[1].hue >= 60.0 && func_rs.palettes[1].hue <= 115.0);
+          const PaletteSpec& pos_p = func_rs.palettes[0];
+          const PaletteSpec& warn_p = func_rs.palettes[1];
+          const PaletteSpec& err_p = func_rs.palettes[2];
+          CHECK(std::abs(pos_p.hue - norm_degrees(err_p.hue + 120.0)) < 1e-12);
+          CHECK(std::abs(warn_p.hue - norm_degrees(err_p.hue + 60.0)) < 1e-12);
+          CHECK(std::abs(pos_p.chroma - err_p.chroma) < 1e-12);
+          CHECK(std::abs(warn_p.chroma - err_p.chroma) < 1e-12);
+          // Exact vector sum p_R + p_G == p_Y in 2D Cartesian chromatic plane
+          const double sum_x = err_p.chroma * std::cos(err_p.hue * kDegToRad) +
+                               pos_p.chroma * std::cos(pos_p.hue * kDegToRad);
+          const double sum_y = err_p.chroma * std::sin(err_p.hue * kDegToRad) +
+                               pos_p.chroma * std::sin(pos_p.hue * kDegToRad);
+          CHECK(std::abs(sum_x - warn_p.chroma * std::cos(warn_p.hue * kDegToRad)) < 1e-10);
+          CHECK(std::abs(sum_y - warn_p.chroma * std::sin(warn_p.hue * kDegToRad)) < 1e-10);
+          CHECK(pos_p.hue >= 132.0 && pos_p.hue <= 152.0);
+          CHECK(warn_p.hue >= 72.0 && warn_p.hue <= 92.0);
           if (p == Platform::Phone && cl >= 0.0) {
             const Argb surf = main_rs.by_name.at("surface");
             CHECK(contrast_ratio_argb(func_rs.by_name.at("positive"), surf) >= 4.4);

@@ -1,8 +1,8 @@
-# PRISM Monet 5.3.5 Development Layout
+# PRISM Monet 5.3.9 Development Layout
 
 Active C++20 and runtime component trees in `work/dev/`:
 
-- `m3e/` — `libprism_m3e`: native C++20 Seed P06 (`Wu → WSMeans → Celebi → Score`), Material 3 Expressive (`SPEC_2025`) / CMF 2026 (`SPEC_2026`, 1/2 seeds) engine, and harmonized functional palettes (`positive` / `warning` / `error` via `Blend.harmonize`).
+- `m3e/` — `libprism_m3e`: native C++20 Seed P06 (`Wu → WSMeans → Celebi → Score`), Material 3 Expressive (`SPEC_2025`) / CMF 2026 (`SPEC_2026`, 1/2 seeds) engine, and single-seed triadic functional palettes (`positive = R(+120°)·error`, `warning = error + positive`, zero hardcoded colors).
 - `rmcc/` — `libprism_rmcc`: RMCC v2 conservative WCAG 2.2 guarantor on continuous `TonalPalette` (`T0..T100`) implementing the KDE 5.3.5 semantic grammar.
 - `seed/` — `prism-seed-5.x`: wallpaper image loader and Seed P06 CLI wrapper.
 - `bridge/` — `prism-monet-translator` (`translator/generate_m3e.cpp` + `adapter/kde_colors.cpp`), KDE color adapter, and Wayland observer.
