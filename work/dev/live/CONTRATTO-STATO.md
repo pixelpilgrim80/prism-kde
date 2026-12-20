@@ -1,8 +1,10 @@
-# PRISM Monet 5.2.4 · Contratto di stato, protezione manuale e resilienza
+# PRISM Monet 5.3.x · Contratto di stato, protezione manuale e resilienza
 
-Questo documento formalizza i contratti operativi di PRISM Monet 5.2.4
-(edizione statica per KDE Plasma Wayland, consolidamento dei gate Q01–Q06).
-Il core cromatico (`Seed`, `Engine`, `Translator`) resta congelato e invariato.
+Questo documento formalizza i contratti operativi di PRISM Monet 5.3.x
+(edizione statica per KDE Plasma 6 Wayland, gate Q01–Q06).
+I contratti di sicurezza e sovranità utente restano invariati attraverso
+gli aggiornamenti del core cromatico (`libprism_m3e`, `libprism_rmcc`,
+traduttore semantico KDE `5.3.5`), isolati tramite `recipe_id` (`static-<sha256>`).
 
 ---
 

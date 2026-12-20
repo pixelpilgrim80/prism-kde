@@ -17,7 +17,7 @@ This repository includes or adapts algorithms and components from the following 
 - **Copyright**: Google LLC and contributors
 - **License**: `Apache-2.0` (full text in [`work/dev/material/LICENSE`](work/dev/material/LICENSE), notice in [`work/dev/material/NOTICE`](work/dev/material/NOTICE))
 - **Used in**:
-  - `work/dev/m3e/` — native C++20 implementation of `Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `TonalPalette`, Material 3 Expressive (`SPEC_2025`: `Neutral`, `TonalSpot`, `Expressive`, `Vibrant`) and `CMF` (`SPEC_2026`, 1/2 seeds), aligned to upstream commit `e7dd2e6b54aa`;
+  - `work/dev/m3e/` — native C++20 implementation of `Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, `TonalPalette`, Material 3 Expressive (`SPEC_2025`: `Neutral`, `TonalSpot`, `Expressive`, `Vibrant`) and `CMF` (`SPEC_2026`, 1/2 seeds), aligned to upstream commit `e7dd2e6b54aa`;
   - legacy `work/dev/classic/` and `work/dev/material/`.
 - **Disclaimer**: PRISM Monet is an independent community project and is not an official Google or KDE product.
 
