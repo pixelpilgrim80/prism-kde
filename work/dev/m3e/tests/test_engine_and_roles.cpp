@@ -125,6 +125,57 @@ int main() {
   }
   CHECK(threw);
 
+  // 6. Functional generation (green positive, yellow/amber warning, red error) + Blend.harmonize
+  // Verify Google Blend.harmonize reference vector: Red(#FFFF0000) harmonized toward Blue(#FF0000FF)
+  // shifts hue by at most 15 deg toward blue while preserving chroma/tone.
+  {
+    const Argb red = 0xffff0000u;
+    const Argb pure_blue = 0xff0000ffu;
+    const Hct h_red = hct_from_argb(red);
+    const Hct h_harm = hct_from_argb(harmonize(red, pure_blue));
+    const double shift = 180.0 - std::abs(std::abs(h_harm.hue - h_red.hue) - 180.0);
+    CHECK(shift > 10.0 && shift <= 15.5);
+    // Harmonizing a color with itself must be an identity on hue
+    const Hct h_same = hct_from_argb(harmonize(kFunctionalGreen, kFunctionalGreen));
+    const Hct h_green = hct_from_argb(kFunctionalGreen);
+    const double self_diff = 180.0 - std::abs(std::abs(h_same.hue - h_green.hue) - 180.0);
+    CHECK(self_diff < 1.0);
+  }
+
+  // Verify functional roles across all 5 variants x Light/Dark x Phone/Watch x 4 contrasts:
+  //   - exactly 15 roles (positive*, warning*, error*)
+  //   - error* roles match resolve_roles() bit-for-bit
+  //   - positive & warning stay recognizable (green hue ~115..170, yellow/amber ~65..110)
+  //   - positive & warning meet >= 4.5 WCAG against surface on Phone
+  for (Variant v : all_variants) {
+    const SpecVersion sp = (v == Variant::Cmf) ? SpecVersion::Spec2026 : SpecVersion::Spec2025;
+    const auto s2 = (v == Variant::Cmf) ? std::optional<Hct>{accent2} : std::nullopt;
+    for (Platform p : {Platform::Phone, Platform::Watch}) {
+      for (bool dark : {false, true}) {
+        for (double cl : contrasts) {
+          const auto main_rs = resolve_roles(v, blue, s2, dark, p, sp, cl);
+          const auto func_rs = resolve_functional_roles(v, blue, s2, dark, p, sp, cl);
+          CHECK(func_rs.ordered.size() == 15);
+          for (const char* err_role : {"error", "error_dim", "on_error",
+                                       "error_container", "on_error_container"}) {
+            CHECK(func_rs.by_name.at(err_role) == main_rs.by_name.at(err_role));
+          }
+          CHECK(func_rs.palettes[0].hue >= 115.0 && func_rs.palettes[0].hue <= 170.0);
+          CHECK(func_rs.palettes[1].hue >= 60.0 && func_rs.palettes[1].hue <= 115.0);
+          if (p == Platform::Phone && cl >= 0.0) {
+            const Argb surf = main_rs.by_name.at("surface");
+            CHECK(contrast_ratio_argb(func_rs.by_name.at("positive"), surf) >= 4.4);
+            CHECK(contrast_ratio_argb(func_rs.by_name.at("warning"), surf) >= 4.4);
+            CHECK(contrast_ratio_argb(func_rs.by_name.at("on_positive"),
+                                      func_rs.by_name.at("positive")) >= 5.8);
+            CHECK(contrast_ratio_argb(func_rs.by_name.at("on_warning"),
+                                      func_rs.by_name.at("warning")) >= 5.8);
+          }
+        }
+      }
+    }
+  }
+
   std::cout << "test_engine_and_roles: PASS\n";
   return 0;
 }

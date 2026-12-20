@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PRISM Monet Translator 5.3.0 driver:
-//   libprism_m3e (Material 3 Expressive / CMF 2026 C++20)
-//   -> existing 5.2.5 KDE role translator (monet::kde::map)
+// PRISM Monet Translator 5.3.5 driver:
+//   libprism_m3e (Material 3 Expressive / CMF 2026 + functional positive/warning/error C++20)
+//   -> KDE 5.3.5 semantic role translator (monet::kde::map)
 //   -> libprism_rmcc (RMCC v2 conservative WCAG guarantor on TonalPalette T0..T100).
 #include <monet/kde_colors.h>
 #include "prism_rmcc/rmcc.hpp"
@@ -23,16 +23,17 @@
 #include <utility>
 
 #ifndef PRISM_MONET_RELEASE
-#define PRISM_MONET_RELEASE "5.3.0"
+#define PRISM_MONET_RELEASE "5.3.5"
 #endif
 
 namespace monet::kde {
 namespace {
-constexpr std::array<std::string_view, 15> kNeededRoles{
-    "error", "on_error_container", "on_primary", "on_secondary_container",
-    "on_surface", "on_surface_variant", "primary", "secondary",
-    "secondary_container", "surface", "surface_container", "surface_container_high",
-    "surface_container_low", "surface_container_lowest", "tertiary",
+constexpr std::array<std::string_view, 20> kNeededRoles{
+    "error", "inverse_on_surface", "inverse_primary", "inverse_surface",
+    "on_primary", "on_secondary_container", "on_surface", "on_surface_variant",
+    "positive", "primary", "secondary", "secondary_container",
+    "surface", "surface_container", "surface_container_high", "surface_container_highest",
+    "surface_container_low", "surface_container_lowest", "tertiary", "warning",
 };
 }  // namespace
 
@@ -79,13 +80,19 @@ monet::engine::Spec to_legacy_spec(m3e::SpecVersion s) noexcept {
   return s == m3e::SpecVersion::Spec2026 ? monet::engine::Spec::v2026 : monet::engine::Spec::v2025;
 }
 
-std::map<std::string, std::uint32_t> project_roles(const m3e::RoleSet& rs) {
+std::map<std::string, std::uint32_t> project_roles(const m3e::RoleSet& rs,
+                                                   const m3e::FunctionalRoleSet& fs) {
   std::map<std::string, std::uint32_t> values;
   for (std::string_view name : monet::kde::required_roles()) {
-    const auto it = rs.by_name.find(std::string(name));
+    const std::string key(name);
+    if (const auto fit = fs.by_name.find(key); fit != fs.by_name.end()) {
+      values.emplace(key, fit->second);
+      continue;
+    }
+    const auto it = rs.by_name.find(key);
     if (it == rs.by_name.end())
-      throw monet::engine::Unsupported("m3e role set missing required role: " + std::string(name));
-    values.emplace(std::string(name), it->second);
+      throw monet::engine::Unsupported("m3e role set missing required role: " + key);
+    values.emplace(key, it->second);
   }
   return values;
 }
@@ -192,9 +199,13 @@ int main(int argc, char** argv) try {
       m3e::resolve_roles(variant, h1, h2, false, m3e::Platform::Phone, spec, contrast);
   const m3e::RoleSet dark_rs =
       m3e::resolve_roles(variant, h1, h2, true, m3e::Platform::Phone, spec, contrast);
+  const m3e::FunctionalRoleSet light_func =
+      m3e::resolve_functional_roles(variant, h1, h2, false, m3e::Platform::Phone, spec, contrast);
+  const m3e::FunctionalRoleSet dark_func =
+      m3e::resolve_functional_roles(variant, h1, h2, true, m3e::Platform::Phone, spec, contrast);
 
-  auto light_roles = project_roles(light_rs);
-  auto dark_roles = project_roles(dark_rs);
+  auto light_roles = project_roles(light_rs, light_func);
+  auto dark_roles = project_roles(dark_rs, dark_func);
 
   const monet::engine::Spec legacy_eff_spec = to_legacy_spec(light_rs.spec_effective);
   monet::engine::Config cfg{seed1_argb, to_legacy_variant(variant), false, contrast,
@@ -208,8 +219,8 @@ int main(int argc, char** argv) try {
   rmcc::KdeSchemeReport rmcc_light;
   rmcc::KdeSchemeReport rmcc_dark;
   if (rmcc_enabled) {
-    rmcc_light = rmcc::refine_kde_scheme(light_rs, dark_rs, rmcc_cfg);
-    rmcc_dark = rmcc::refine_kde_scheme(dark_rs, light_rs, rmcc_cfg);
+    rmcc_light = rmcc::refine_kde_scheme(light_rs, dark_rs, light_func, dark_func, rmcc_cfg);
+    rmcc_dark = rmcc::refine_kde_scheme(dark_rs, light_rs, dark_func, light_func, rmcc_cfg);
     if (rmcc_cfg.scope == rmcc::Scope::Apply) {
       apply_rmcc_to_document(light, rmcc_light);
       apply_rmcc_to_document(dark, rmcc_dark);
@@ -247,6 +258,7 @@ int main(int argc, char** argv) try {
   metadata.imbue(std::locale::classic());
   metadata << "{\n"
            << "  \"adapter\": \"monet-kde-color-adapter-r1\",\n"
+           << "  \"grammar\": \"5.3.5\",\n"
            << "  \"engine\": \"prism-m3e-cpp20\",\n"
            << "  \"seed_argb\": " << seed1_argb << ",\n";
   if (seed2_argb) metadata << "  \"seed2_argb\": " << *seed2_argb << ",\n";

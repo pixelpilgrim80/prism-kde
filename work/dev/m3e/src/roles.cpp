@@ -892,4 +892,132 @@ RoleSet resolve_roles(Variant variant,
   return resolve_spec2025(variant, first, dark, contrast_level, platform, requested);
 }
 
+FunctionalRoleSet resolve_functional_roles(Variant variant,
+                                           const Hct& first,
+                                           const std::optional<Hct>& second,
+                                           bool dark,
+                                           Platform platform,
+                                           SpecVersion requested,
+                                           double contrast_level) {
+  const RoleSet main = resolve_roles(variant, first, second, dark, platform, requested, contrast_level);
+
+  FunctionalRoleSet out;
+  out.variant = main.variant;
+  out.spec_requested = main.spec_requested;
+  out.spec_effective = main.spec_effective;
+  out.platform = main.platform;
+  out.dark = main.dark;
+  out.contrast = main.contrast;
+  out.seed1 = main.seed1;
+  out.seed2 = main.seed2;
+  out.palettes = functional_palettes(variant, first, second, dark, platform);
+  out.ordered.reserve(15);
+
+  const auto role_tone = [&](std::string_view name) -> double {
+    for (const auto& r : main.ordered) {
+      if (r.name == name) return r.tone;
+    }
+    return dark ? 18.0 : 87.0;
+  };
+
+  const bool phone = platform == Platform::Phone;
+  const bool is_cmf = (variant == Variant::Cmf);
+  const double bright = role_tone("surface_bright");
+  const double dim = role_tone("surface_dim");
+  const double c_high = role_tone("surface_container_high");
+  const double highest = is_cmf ? (dark ? bright : dim) : (phone ? (dark ? bright : dim) : c_high);
+
+  const std::optional<ContrastCurve> phone_cont_curve =
+      contrast_level > 0.0 ? std::optional<ContrastCurve>{contrast_curve_for(1.5)} : std::nullopt;
+  const ContrastCurve watch_cont_curve{1.0, 1.0, 3.0, 4.5};
+
+  const auto push_func = [&](std::string name, const PaletteSpec& pal, double tone) {
+    const Argb argb = resolve_color(pal, tone, 1.0);
+    out.by_name[name] = argb;
+    out.ordered.push_back({std::move(name), pal.family, tone, 1.0, argb});
+  };
+
+  const auto emit_family = [&](const PaletteSpec& pal) {
+    const std::string name(pal.family);
+    if (is_cmf) {
+      const double cont_init = dark ? t_min_c(pal) : t_max_c(pal);
+      const double container_tone = solve_tone_contrast(
+          cont_init, contrast_level, platform, true, false, highest, std::nullopt, phone_cont_curve);
+      const double main_init = t_max_c(pal);
+      const double main_tone = phone
+                                   ? solve_tone_delta(main_init, container_tone, 5.0,
+                                                      Polarity::RelativeLighter,
+                                                      DeltaConstraint::Farther, false, dark,
+                                                      contrast_level, platform, true, false,
+                                                      highest, contrast_curve_for(4.5))
+                                   : solve_tone_contrast(main_init, contrast_level, platform, true,
+                                                         false, highest, std::nullopt,
+                                                         contrast_curve_for(4.5));
+      const double on_main_tone = solve_tone_contrast(
+          main_tone, contrast_level, platform, false, false, main_tone, std::nullopt,
+          contrast_curve_for(6.0));
+      const double on_cont_tone = solve_tone_contrast(
+          container_tone, contrast_level, platform, false, false, container_tone, std::nullopt,
+          contrast_curve_for(6.0));
+      push_func(name, pal, main_tone);
+      push_func(name + "_dim", pal, main_tone);
+      push_func("on_" + name, pal, on_main_tone);
+      push_func(name + "_container", pal, container_tone);
+      push_func("on_" + name + "_container", pal, on_cont_tone);
+      return;
+    }
+
+    // SPEC_2025 error-style semantics for functional families
+    const double main_init = phone
+                                 ? (dark ? t_min_c(pal, 0.0, 98.0) : t_max_c(pal))
+                                 : find_desired_chroma_by_tone(pal.hue, pal.chroma,
+                                                               foreground_tone(25.0, 7.0), 100.0);
+    const double dim_init = t_min_c(pal);
+    const double cont_init = phone
+                                 ? (dark ? t_min_c(pal, 30.0, 93.0) : t_max_c(pal, 0.0, 90.0))
+                                 : 30.0;
+    double main_tone = 0.0;
+    double dim_tone = 0.0;
+    double container_tone = 0.0;
+    if (phone) {
+      container_tone = solve_tone_contrast(cont_init, contrast_level, platform, true, false,
+                                           highest, std::nullopt, phone_cont_curve);
+      main_tone = solve_tone_delta(main_init, container_tone, 5.0, Polarity::RelativeLighter,
+                                   DeltaConstraint::Farther, false, dark, contrast_level, platform,
+                                   true, false, highest, contrast_curve_for(4.5));
+      dim_tone = solve_tone_delta(dim_init, main_tone, 5.0, Polarity::Darker,
+                                  DeltaConstraint::Farther, true, dark, contrast_level, platform,
+                                  true, false, c_high, contrast_curve_for(4.5));
+    } else {
+      main_tone = solve_tone_contrast(main_init, contrast_level, platform, true, false, c_high,
+                                      std::nullopt, ContrastCurve{3.0, 7.0, 7.0, 7.0});
+      dim_tone = solve_tone_delta(dim_init, main_tone, 5.0, Polarity::Darker,
+                                  DeltaConstraint::Farther, true, dark, contrast_level, platform,
+                                  true, false, c_high, contrast_curve_for(4.5));
+      container_tone = solve_tone_delta(cont_init, dim_tone, 10.0, Polarity::Darker,
+                                        DeltaConstraint::Farther, true, dark, contrast_level,
+                                        platform, true, false, c_high, watch_cont_curve);
+    }
+    const double on_bg = phone ? main_tone : dim_tone;
+    const double on_main_tone = solve_tone_contrast(
+        on_bg, contrast_level, platform, false, false, on_bg, std::nullopt,
+        phone ? contrast_curve_for(6.0) : ContrastCurve{4.5, 7.0, 11.0, 21.0});
+    const double on_cont_tone = solve_tone_contrast(
+        container_tone, contrast_level, platform, false, false, container_tone, std::nullopt,
+        phone ? contrast_curve_for(4.5) : ContrastCurve{3.0, 7.0, 7.0, 11.0});
+
+    push_func(name, pal, main_tone);
+    push_func(name + "_dim", pal, dim_tone);
+    push_func("on_" + name, pal, on_main_tone);
+    push_func(name + "_container", pal, container_tone);
+    push_func("on_" + name + "_container", pal, on_cont_tone);
+  };
+
+  // [0]=positive (green), [1]=warning (yellow/amber), [2]=error (red, exact parity with resolve_roles)
+  emit_family(out.palettes[0]);
+  emit_family(out.palettes[1]);
+  emit_family(out.palettes[2]);
+  return out;
+}
+
 }  // namespace prism::m3e

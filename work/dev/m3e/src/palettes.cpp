@@ -484,6 +484,33 @@ PaletteTargets palettes_for(Variant variant,
   return spec2025_palettes(variant, first, dark, platform);
 }
 
+Argb harmonize(Argb design_color, Argb source_color) {
+  const Hct from = hct_from_argb(design_color);
+  const Hct to = hct_from_argb(source_color);
+  const double diff = 180.0 - std::abs(std::abs(from.hue - to.hue) - 180.0);
+  const double rotation = std::min(diff * 0.5, 15.0);
+  const double direction = norm_degrees(to.hue - from.hue) <= 180.0 ? 1.0 : -1.0;
+  const double output_hue = norm_degrees(from.hue + rotation * direction);
+  return solve_to_argb(output_hue, from.chroma, from.tone);
+}
+
+FunctionalTargets functional_palettes(Variant variant,
+                                      const Hct& first,
+                                      const std::optional<Hct>& second,
+                                      bool dark,
+                                      Platform platform) {
+  const PaletteTargets main = palettes_for(variant, first, second, dark, platform);
+  const PaletteSpec& err = main[5];  // Native seed-derived error family (red)
+  const double functional_chroma = err.chroma;
+  const Hct green = hct_from_argb(harmonize(kFunctionalGreen, first.argb));
+  const Hct yellow = hct_from_argb(harmonize(kFunctionalYellow, first.argb));
+  return {{
+      {"positive", green.hue, functional_chroma},
+      {"warning", yellow.hue, functional_chroma},
+      err,
+  }};
+}
+
 Argb solve_to_argb(double hue, double chroma, double tone) {
   if (!std::isfinite(hue) || !std::isfinite(chroma) || !std::isfinite(tone))
     throw std::invalid_argument("HCT must be finite");

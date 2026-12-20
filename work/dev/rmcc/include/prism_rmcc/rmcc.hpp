@@ -131,10 +131,18 @@ SlotResult refine_slot(const SlotInput& input,
                        prism::m3e::TonalPalette& palette,
                        const Settings& settings = {});
 
-// Evaluate/refine the full 172-slot KDE 5.2.5 color mapping directly on top of a libprism_m3e
-// (main, opposite) RoleSet pair. Two-pass acyclic order:
+// Evaluate/refine the full 172-slot KDE 5.3.5 color mapping directly on top of a libprism_m3e
+// (main, opposite) RoleSet + FunctionalRoleSet pair. Two-pass acyclic order:
 //   Pass 1: Backgrounds (optional surface_threshold separation vs Window)
-//   Pass 2: Foregrounds, Decorations, and WM texts against final backgrounds.
+//   Pass 2: Foregrounds (including harmonized positive/warning/error), Decorations, and WM texts
+//           against final backgrounds.
+KdeSchemeReport refine_kde_scheme(const prism::m3e::RoleSet& main_rs,
+                                  const prism::m3e::RoleSet& opposite_rs,
+                                  const prism::m3e::FunctionalRoleSet& main_func,
+                                  const prism::m3e::FunctionalRoleSet& opposite_func,
+                                  const Settings& settings = {});
+
+// Convenience overload: resolves FunctionalRoleSet for main and opposite automatically.
 KdeSchemeReport refine_kde_scheme(const prism::m3e::RoleSet& main_rs,
                                   const prism::m3e::RoleSet& opposite_rs,
                                   const Settings& settings = {});

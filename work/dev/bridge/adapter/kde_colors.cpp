@@ -58,35 +58,109 @@ void validate(const Document& d) {
 }
 Document map(const RoleValues& s) {
     Document d{s.config,s.effective_spec,{}, {}};
+    const bool dark = s.config.dark;
     for(auto set:sets)for(bool inactive:{false,true}) {
         const std::string name=set;
-        const auto context=name=="Tooltip" || name=="Complementary"?Context::opposite:Context::main;
         const std::string g="Colors:"+name+(inactive?"][Inactive":"");
-        const bool selection=name=="Selection",button=name=="Button";
-        const std::string bg=selection?(inactive?"secondary_container":"primary"):
-            button?"secondary_container":name=="View"?"surface_container_lowest":
-            (name=="Header" || context==Context::opposite)?"surface_container":"surface";
-        const std::string fg=selection?(inactive?"on_secondary_container":"on_primary"):
-            inactive?"on_surface_variant":button?"on_secondary_container":"on_surface";
-        const std::string alternate=selection || button?bg:name=="View" || name=="Window"?"surface_container_low":"surface_container_high";
-        add(d,s,g,"BackgroundNormal",bg,context,name=="Window"?Category::direct:Category::policy);
-        add(d,s,g,"BackgroundAlternate",alternate,context,Category::policy);
-        add(d,s,g,"ForegroundNormal",fg,context,selection || button || inactive || context==Context::opposite?Category::policy:Category::direct);
+        const bool selection=(name=="Selection");
+        const bool button=(name=="Button");
+        const bool tooltip=(name=="Tooltip");
+        const bool complementary=(name=="Complementary");
+        const bool header=(name=="Header");
+        const bool inverse_surface_group = tooltip || (complementary && !dark);
+
+        std::string bg="surface";
+        Context bg_ctx=Context::main;
+        std::string alternate="surface_container_low";
+        Context alt_ctx=Context::main;
+
+        if(selection) {
+            bg = inactive ? "secondary_container" : "primary";
+            alternate = bg;
+        } else if(button) {
+            bg = inactive ? "surface_container" : "surface_container_high";
+            alternate = bg;
+        } else if(name=="View") {
+            bg = "surface_container_lowest";
+            alternate = "surface_container_low";
+        } else if(header) {
+            bg = inactive ? "surface" : "surface_container_high";
+            alternate = inactive ? "surface_container_low" : "surface_container";
+        } else if(tooltip) {
+            bg = "inverse_surface";
+            alternate = "inverse_surface";
+        } else if(complementary) {
+            if(!dark) {
+                bg = "inverse_surface";
+                alternate = "surface_container_high";
+                alt_ctx = Context::opposite;
+            } else {
+                bg = "surface_container_highest";
+                alternate = "surface_container_high";
+            }
+        }
+
+        std::string fg="on_surface";
+        Context fg_ctx=Context::main;
+        if(selection) {
+            fg = inactive ? "on_secondary_container" : "on_primary";
+        } else if(inverse_surface_group) {
+            if(inactive) {
+                fg = "on_surface_variant";
+                fg_ctx = Context::opposite;
+            } else {
+                fg = "inverse_on_surface";
+                fg_ctx = Context::main;
+            }
+        } else {
+            fg = inactive ? "on_surface_variant" : "on_surface";
+        }
+
+        const Category bg_cat = (name=="Window" || tooltip) ? Category::direct : Category::policy;
+        const Category fg_cat = (!inactive && (name=="Window" || name=="View" || name=="Button" || name=="Header" || tooltip || (complementary && dark)))
+            ? Category::direct : Category::policy;
+
+        add(d,s,g,"BackgroundNormal",bg,bg_ctx,bg_cat);
+        add(d,s,g,"BackgroundAlternate",alternate,alt_ctx,Category::policy);
+        add(d,s,g,"ForegroundNormal",fg,fg_ctx,fg_cat);
+
         for(auto key:{"ForegroundInactive","ForegroundActive","ForegroundLink","ForegroundVisited","ForegroundNegative","ForegroundNeutral","ForegroundPositive","DecorationFocus","DecorationHover"}) {
+            const std::string_view kv(key);
             std::string role;
-            if(selection)role=fg; // preserve readable selected text; no nonexistent "on_primary_error" role
-            else if(std::string_view(key)=="ForegroundInactive")role="on_surface_variant";
-            else if(std::string_view(key)=="ForegroundNegative")role=button?"on_error_container":"error";
-            else if(std::string_view(key)=="ForegroundVisited" || std::string_view(key)=="ForegroundNeutral")role="tertiary";
-            else if(std::string_view(key)=="ForegroundPositive" || std::string_view(key)=="DecorationHover")role="secondary";
-            else role="primary";
-            auto cat=context==Context::main && !selection && !button && (std::string_view(key)=="ForegroundNegative" || std::string_view(key)=="ForegroundInactive")?Category::direct:Category::policy;
-            add(d,s,g,key,role,context,cat);
+            Context rctx = Context::main;
+            Category cat = Category::policy;
+
+            if(selection) {
+                role = fg;
+                rctx = Context::main;
+            } else if(inverse_surface_group) {
+                if(kv=="ForegroundInactive") { role="on_surface_variant"; rctx=Context::opposite; }
+                else if(kv=="ForegroundActive" || kv=="ForegroundLink" || kv=="DecorationFocus") {
+                    role="inverse_primary"; rctx=Context::main;
+                    if(tooltip && kv=="ForegroundLink") cat=Category::direct;
+                }
+                else if(kv=="ForegroundVisited") { role="tertiary"; rctx=Context::opposite; }
+                else if(kv=="ForegroundNegative") { role="error"; rctx=Context::opposite; }
+                else if(kv=="ForegroundNeutral") { role="warning"; rctx=Context::opposite; }
+                else if(kv=="ForegroundPositive") { role="positive"; rctx=Context::opposite; }
+                else { role="secondary"; rctx=Context::opposite; }
+            } else {
+                if(kv=="ForegroundInactive") { role="on_surface_variant"; cat=Category::direct; }
+                else if(kv=="ForegroundNegative") { role="error"; cat=Category::direct; }
+                else if(kv=="ForegroundNeutral") { role="warning"; }
+                else if(kv=="ForegroundPositive") { role="positive"; }
+                else if(kv=="ForegroundVisited") { role="tertiary"; }
+                else if(kv=="DecorationHover") { role="secondary"; }
+                else { role="primary"; }
+            }
+            add(d,s,g,key,role,rctx,cat);
         }
     }
     for(bool inactive:{false,true}) {
-        add(d,s,"WM",inactive?"inactiveBackground":"activeBackground","surface_container",Context::main,Category::policy);
-        add(d,s,"WM",inactive?"inactiveForeground":"activeForeground",inactive?"on_surface_variant":"on_surface",Context::main,Category::policy);
+        add(d,s,"WM",inactive?"inactiveBackground":"activeBackground",
+            inactive?"surface":"surface_container_high",Context::main,Category::policy);
+        add(d,s,"WM",inactive?"inactiveForeground":"activeForeground",
+            inactive?"on_surface_variant":"on_surface",Context::main,Category::policy);
     }
     d.settings={{"General","Name",s.config.dark?"Monet KDE Dark":"Monet KDE Light"},{"General","shadeSortColumn","false"},
         {"KDE","contrast","7"},{"ColorEffects:Inactive","Enable","false"},{"ColorEffects:Inactive","ChangeSelectionColor","false"},

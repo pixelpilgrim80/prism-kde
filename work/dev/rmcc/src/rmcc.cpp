@@ -19,6 +19,7 @@ namespace prism::rmcc {
 namespace {
 
 using prism::m3e::Argb;
+using prism::m3e::FunctionalRoleSet;
 using prism::m3e::PaletteSpec;
 using prism::m3e::ResolvedRole;
 using prism::m3e::RoleSet;
@@ -74,24 +75,37 @@ double worst_ratio(Argb fg, const std::vector<ContextRef>& contexts) noexcept {
   return std::isfinite(worst) ? worst : 0.0;
 }
 
-const ResolvedRole& find_role(const RoleSet& rs, std::string_view name) {
+const ResolvedRole& find_role(const RoleSet& rs,
+                              const FunctionalRoleSet& fs,
+                              std::string_view name) {
+  for (const auto& r : fs.ordered) {
+    if (r.name == name) return r;
+  }
   for (const auto& r : rs.ordered) {
     if (r.name == name) return r;
   }
-  throw std::invalid_argument("missing Material role in RoleSet: " + std::string(name));
+  throw std::invalid_argument("missing Material/functional role: " + std::string(name));
 }
 
-const PaletteSpec& find_palette_spec(const RoleSet& rs, std::string_view family) {
+const PaletteSpec& find_palette_spec(const RoleSet& rs,
+                                     const FunctionalRoleSet& fs,
+                                     std::string_view family) {
   for (const auto& p : rs.palettes) {
     if (family == p.family) return p;
   }
-  throw std::invalid_argument("missing palette family in RoleSet: " + std::string(family));
+  for (const auto& p : fs.palettes) {
+    if (family == p.family) return p;
+  }
+  throw std::invalid_argument("missing palette family: " + std::string(family));
 }
 
 class PalettePool {
  public:
-  TonalPalette& get(bool opposite, const RoleSet& rs, const ResolvedRole& role) {
-    const PaletteSpec& spec = find_palette_spec(rs, role.palette);
+  TonalPalette& get(bool opposite,
+                    const RoleSet& rs,
+                    const FunctionalRoleSet& fs,
+                    const ResolvedRole& role) {
+    const PaletteSpec& spec = find_palette_spec(rs, fs, role.palette);
     const double eff_chroma = spec.chroma * role.chroma_multiplier;
     const auto key = std::tuple<bool, std::string, long long>{
         opposite, role.palette, std::llround(eff_chroma * 1e6)};
@@ -226,6 +240,8 @@ SlotResult refine_slot(const SlotInput& input, TonalPalette& palette, const Sett
 
 KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
                                   const RoleSet& opposite_rs,
+                                  const FunctionalRoleSet& main_func,
+                                  const FunctionalRoleSet& opposite_func,
                                   const Settings& settings) {
   validate_settings(settings);
 
@@ -244,6 +260,19 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
   report.settings = settings;
   report.slots.reserve(172);
 
+  struct RoleRef {
+    std::string name;
+    bool opposite = false;
+  };
+  const auto resolve_ref = [&](const RoleRef& ref) -> const ResolvedRole& {
+    return ref.opposite ? find_role(opposite_rs, opposite_func, ref.name)
+                        : find_role(main_rs, main_func, ref.name);
+  };
+  const auto pool_for = [&](const RoleRef& ref, const ResolvedRole& r) -> TonalPalette& {
+    return ref.opposite ? pool.get(true, opposite_rs, opposite_func, r)
+                        : pool.get(false, main_rs, main_func, r);
+  };
+
   struct GroupBg {
     Argb normal = 0;
     Argb alternate = 0;
@@ -251,50 +280,67 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
   std::map<std::string, GroupBg> resolved_bg;
 
   // Determine Window.BackgroundNormal anchor first (in main context).
-  const ResolvedRole& window_bg_role = find_role(main_rs, "surface");
+  const ResolvedRole& window_bg_role = find_role(main_rs, main_func, "surface");
   const Argb window_bg_argb = window_bg_role.argb;
 
-  // Pass 1: Backgrounds for all 14 KDE color groups (Active + Inactive)
+  // Pass 1: Backgrounds for all 14 KDE color groups (Active + Inactive) — Grammar 5.3.5
   std::vector<SlotResult> bg_results;
   bg_results.reserve(28);
   for (std::string_view set_name : sets) {
     for (bool inactive : {false, true}) {
-      const bool opposite = (set_name == "Tooltip" || set_name == "Complementary");
-      const RoleSet& rs = opposite ? opposite_rs : main_rs;
       const std::string group =
           "Colors:" + std::string(set_name) + (inactive ? "][Inactive" : "");
       const bool selection = (set_name == "Selection");
       const bool button = (set_name == "Button");
+      const bool tooltip = (set_name == "Tooltip");
+      const bool complementary = (set_name == "Complementary");
+      const bool header = (set_name == "Header");
+      const bool inverse_surface_group = tooltip || (complementary && !main_rs.dark);
 
-      const std::string bg_role_name =
-          selection ? (inactive ? "secondary_container" : "primary")
-                    : button ? "secondary_container"
-                             : set_name == "View" ? "surface_container_lowest"
-                                                  : (set_name == "Header" || opposite)
-                                                        ? "surface_container"
-                                                        : "surface";
-      const std::string alt_role_name =
-          (selection || button)
-              ? bg_role_name
-              : (set_name == "View" || set_name == "Window") ? "surface_container_low"
-                                                             : "surface_container_high";
+      RoleRef bg_ref{"surface", false};
+      RoleRef alt_ref{"surface_container_low", false};
+      if (selection) {
+        bg_ref = {inactive ? "secondary_container" : "primary", false};
+        alt_ref = bg_ref;
+      } else if (button) {
+        bg_ref = {inactive ? "surface_container" : "surface_container_high", false};
+        alt_ref = bg_ref;
+      } else if (set_name == "View") {
+        bg_ref = {"surface_container_lowest", false};
+        alt_ref = {"surface_container_low", false};
+      } else if (header) {
+        bg_ref = {inactive ? "surface" : "surface_container_high", false};
+        alt_ref = {inactive ? "surface_container_low" : "surface_container", false};
+      } else if (tooltip) {
+        bg_ref = {"inverse_surface", false};
+        alt_ref = {"inverse_surface", false};
+      } else if (complementary) {
+        if (!main_rs.dark) {
+          bg_ref = {"inverse_surface", false};
+          alt_ref = {"surface_container_high", true};
+        } else {
+          bg_ref = {"surface_container_highest", false};
+          alt_ref = {"surface_container_high", false};
+        }
+      }
 
-      const ResolvedRole& bg_role = find_role(rs, bg_role_name);
-      const ResolvedRole& alt_role = find_role(rs, alt_role_name);
+      const ResolvedRole& bg_role = resolve_ref(bg_ref);
+      const ResolvedRole& alt_role = resolve_ref(alt_ref);
 
-      SlotInput bg_in{group, "BackgroundNormal", bg_role_name, bg_role.palette, opposite,
+      SlotInput bg_in{group, "BackgroundNormal", bg_ref.name, bg_role.palette, bg_ref.opposite,
                       SlotCategory::Surface, bg_role.argb, bg_role.tone, {}};
-      // Optional container separation against Window.BackgroundNormal (only for main-context containers).
-      if (settings.surface_threshold > 0.0 && !opposite && (button || selection || set_name == "Header")) {
+      // Optional container separation against Window.BackgroundNormal
+      if (settings.surface_threshold > 0.0 && !inverse_surface_group &&
+          (button || selection || (header && !inactive) || (complementary && main_rs.dark))) {
         bg_in.contexts.push_back({"Colors:Window.BackgroundNormal", window_bg_argb});
       }
-      SlotResult bg_res = refine_slot(bg_in, pool.get(opposite, rs, bg_role), settings);
+      SlotResult bg_res = refine_slot(bg_in, pool_for(bg_ref, bg_role), settings);
 
-      SlotInput alt_in{group, "BackgroundAlternate", alt_role_name, alt_role.palette, opposite,
-                       SlotCategory::Surface, alt_role.argb, alt_role.tone, {}};
-      SlotResult alt_res = refine_slot(alt_in, pool.get(opposite, rs, alt_role), settings);
-      // Selection and Button keep BackgroundAlternate identical to BackgroundNormal (KDE 5.2.5 invariant).
-      if (selection || button) {
+      SlotInput alt_in{group, "BackgroundAlternate", alt_ref.name, alt_role.palette,
+                       alt_ref.opposite, SlotCategory::Surface, alt_role.argb, alt_role.tone, {}};
+      SlotResult alt_res = refine_slot(alt_in, pool_for(alt_ref, alt_role), settings);
+      // Selection, Button and Tooltip keep BackgroundAlternate identical to BackgroundNormal.
+      if (selection || button || tooltip) {
         alt_res.final_argb = bg_res.final_argb;
         alt_res.changed = bg_res.changed;
         alt_res.refined_tone = bg_res.refined_tone;
@@ -311,12 +357,12 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
   std::size_t bg_cursor = 0;
   for (std::string_view set_name : sets) {
     for (bool inactive : {false, true}) {
-      const bool opposite = (set_name == "Tooltip" || set_name == "Complementary");
-      const RoleSet& rs = opposite ? opposite_rs : main_rs;
       const std::string group =
           "Colors:" + std::string(set_name) + (inactive ? "][Inactive" : "");
       const bool selection = (set_name == "Selection");
-      const bool button = (set_name == "Button");
+      const bool tooltip = (set_name == "Tooltip");
+      const bool complementary = (set_name == "Complementary");
+      const bool inverse_surface_group = tooltip || (complementary && !main_rs.dark);
 
       // Emit the 2 background slots first for deterministic group ordering
       report.slots.push_back(bg_results[bg_cursor++]);
@@ -333,54 +379,70 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
             {"View.OverlayTile14", composite_srgb(0xffffffffu, window_bg_argb, 0.14)});
       }
 
-      const std::string fg_role_name =
-          selection ? (inactive ? "on_secondary_container" : "on_primary")
-                    : inactive ? "on_surface_variant"
-                               : button ? "on_secondary_container" : "on_surface";
-      const ResolvedRole& fg_role = find_role(rs, fg_role_name);
-      SlotInput fg_in{group, "ForegroundNormal", fg_role_name, fg_role.palette, opposite,
+      RoleRef fg_ref{"on_surface", false};
+      if (selection) {
+        fg_ref = {inactive ? "on_secondary_container" : "on_primary", false};
+      } else if (inverse_surface_group) {
+        fg_ref = inactive ? RoleRef{"on_surface_variant", true}
+                          : RoleRef{"inverse_on_surface", false};
+      } else {
+        fg_ref = {inactive ? "on_surface_variant" : "on_surface", false};
+      }
+      const ResolvedRole& fg_role = resolve_ref(fg_ref);
+      SlotInput fg_in{group, "ForegroundNormal", fg_ref.name, fg_role.palette, fg_ref.opposite,
                       SlotCategory::Text, fg_role.argb, fg_role.tone, contexts};
-      report.slots.push_back(refine_slot(fg_in, pool.get(opposite, rs, fg_role), settings));
+      report.slots.push_back(refine_slot(fg_in, pool_for(fg_ref, fg_role), settings));
 
       for (std::string_view key : extra_keys) {
-        std::string role_name;
+        RoleRef rref;
         if (selection) {
-          role_name = fg_role_name;
-        } else if (key == "ForegroundInactive") {
-          role_name = "on_surface_variant";
-        } else if (key == "ForegroundNegative") {
-          role_name = button ? "on_error_container" : "error";
-        } else if (key == "ForegroundVisited" || key == "ForegroundNeutral") {
-          role_name = "tertiary";
-        } else if (key == "ForegroundPositive" || key == "DecorationHover") {
-          role_name = "secondary";
+          rref = fg_ref;
+        } else if (inverse_surface_group) {
+          if (key == "ForegroundInactive") rref = {"on_surface_variant", true};
+          else if (key == "ForegroundActive" || key == "ForegroundLink" ||
+                   key == "DecorationFocus")
+            rref = {"inverse_primary", false};
+          else if (key == "ForegroundVisited") rref = {"tertiary", true};
+          else if (key == "ForegroundNegative") rref = {"error", true};
+          else if (key == "ForegroundNeutral") rref = {"warning", true};
+          else if (key == "ForegroundPositive") rref = {"positive", true};
+          else rref = {"secondary", true};  // DecorationHover
         } else {
-          role_name = "primary";
+          if (key == "ForegroundInactive") rref = {"on_surface_variant", false};
+          else if (key == "ForegroundNegative") rref = {"error", false};
+          else if (key == "ForegroundNeutral") rref = {"warning", false};
+          else if (key == "ForegroundPositive") rref = {"positive", false};
+          else if (key == "ForegroundVisited") rref = {"tertiary", false};
+          else if (key == "DecorationHover") rref = {"secondary", false};
+          else rref = {"primary", false};  // ForegroundActive, ForegroundLink, DecorationFocus
         }
-        const ResolvedRole& r = find_role(rs, role_name);
+        const ResolvedRole& r = resolve_ref(rref);
         const SlotCategory cat =
             key.starts_with("Decoration") ? SlotCategory::Decoration : SlotCategory::Text;
-        SlotInput in{group, std::string(key), role_name, r.palette, opposite, cat,
+        SlotInput in{group, std::string(key), rref.name, r.palette, rref.opposite, cat,
                      r.argb, r.tone, contexts};
-        report.slots.push_back(refine_slot(in, pool.get(opposite, rs, r), settings));
+        report.slots.push_back(refine_slot(in, pool_for(rref, r), settings));
       }
     }
   }
 
-  // WM group (4 slots)
+  // WM group (4 slots) — Grammar 5.3.5 (Node 3A: Active surface_container_high vs Inactive surface)
   for (bool inactive : {false, true}) {
-    const ResolvedRole& wm_bg_role = find_role(main_rs, "surface_container");
+    const std::string bg_name = inactive ? "surface" : "surface_container_high";
     const std::string fg_name = inactive ? "on_surface_variant" : "on_surface";
-    const ResolvedRole& wm_fg_role = find_role(main_rs, fg_name);
+    const ResolvedRole& wm_bg_role = find_role(main_rs, main_func, bg_name);
+    const ResolvedRole& wm_fg_role = find_role(main_rs, main_func, fg_name);
     const std::string bg_key = inactive ? "inactiveBackground" : "activeBackground";
     const std::string fg_key = inactive ? "inactiveForeground" : "activeForeground";
 
-    SlotInput bg_in{"WM", bg_key, "surface_container", wm_bg_role.palette, false,
+    SlotInput bg_in{"WM", bg_key, bg_name, wm_bg_role.palette, false,
                     SlotCategory::Surface, wm_bg_role.argb, wm_bg_role.tone, {}};
-    SlotResult bg_res = refine_slot(bg_in, pool.get(false, main_rs, wm_bg_role), settings);
+    SlotResult bg_res =
+        refine_slot(bg_in, pool.get(false, main_rs, main_func, wm_bg_role), settings);
     SlotInput fg_in{"WM", fg_key, fg_name, wm_fg_role.palette, false, SlotCategory::WmText,
                     wm_fg_role.argb, wm_fg_role.tone, {{"WM." + bg_key, bg_res.final_argb}}};
-    SlotResult fg_res = refine_slot(fg_in, pool.get(false, main_rs, wm_fg_role), settings);
+    SlotResult fg_res =
+        refine_slot(fg_in, pool.get(false, main_rs, main_func, wm_fg_role), settings);
 
     report.slots.push_back(std::move(bg_res));
     report.slots.push_back(std::move(fg_res));
@@ -419,6 +481,22 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
     report.summary.avg_delta_oklab_refined = sum_delta / static_cast<double>(refined_delta_count);
   }
   return report;
+}
+
+KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
+                                  const RoleSet& opposite_rs,
+                                  const Settings& settings) {
+  const auto to_opt_hct = [](std::optional<Argb> v) -> std::optional<prism::m3e::Hct> {
+    return v ? std::optional<prism::m3e::Hct>{prism::m3e::hct_from_argb(*v)} : std::nullopt;
+  };
+  const FunctionalRoleSet main_func = prism::m3e::resolve_functional_roles(
+      main_rs.variant, prism::m3e::hct_from_argb(main_rs.seed1), to_opt_hct(main_rs.seed2),
+      main_rs.dark, main_rs.platform, main_rs.spec_requested, main_rs.contrast);
+  const FunctionalRoleSet opp_func = prism::m3e::resolve_functional_roles(
+      opposite_rs.variant, prism::m3e::hct_from_argb(opposite_rs.seed1),
+      to_opt_hct(opposite_rs.seed2), opposite_rs.dark, opposite_rs.platform,
+      opposite_rs.spec_requested, opposite_rs.contrast);
+  return refine_kde_scheme(main_rs, opposite_rs, main_func, opp_func, settings);
 }
 
 std::string to_tsv(const KdeSchemeReport& report) {

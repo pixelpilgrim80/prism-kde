@@ -51,4 +51,15 @@ RoleSet resolve_roles(Variant variant,
                       SpecVersion requested = SpecVersion::Spec2025,
                       double contrast_level = 0.0);
 
+// Resolve the 15 functional roles (positive, warning, error x {main, dim, on, container, on_container})
+// harmonized with the wallpaper seed and contrast-solved against the same scheme surfaces.
+// The 5 error* roles match resolve_roles() bit-for-bit.
+FunctionalRoleSet resolve_functional_roles(Variant variant,
+                                           const Hct& first,
+                                           const std::optional<Hct>& second = std::nullopt,
+                                           bool dark = false,
+                                           Platform platform = Platform::Phone,
+                                           SpecVersion requested = SpecVersion::Spec2025,
+                                           double contrast_level = 0.0);
+
 }  // namespace prism::m3e

@@ -169,6 +169,52 @@ int main() {
               << " | avg_dE=" << std::fixed << std::setprecision(2) << avg_de << '\n';
   }
 
+  // Verify Grammar 5.3.5 semantic nodes explicitly (Light & Dark)
+  {
+    const Hct blue = hct_from_argb(0xff4285f4u);
+    const RoleSet l = resolve_roles(Variant::Expressive, blue, std::nullopt, false);
+    const RoleSet d = resolve_roles(Variant::Expressive, blue, std::nullopt, true);
+    const KdeSchemeReport rep_l = refine_kde_scheme(l, d);
+    const KdeSchemeReport rep_d = refine_kde_scheme(d, l);
+    const auto find_slot = [](const KdeSchemeReport& r, std::string_view g,
+                              std::string_view k) -> const SlotResult& {
+      for (const auto& s : r.slots) {
+        if (s.group == g && s.key == k) return s;
+      }
+      std::exit(1);
+    };
+    // Node 1A: Tooltip uses inverse_surface / inverse_on_surface / inverse_primary
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "BackgroundNormal").material_role == "inverse_surface");
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundNormal").material_role == "inverse_on_surface");
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundLink").material_role == "inverse_primary");
+    CHECK(find_slot(rep_d, "Colors:Tooltip", "BackgroundNormal").material_role == "inverse_surface");
+    // Node 2A: Complementary Light is dark (inverse_surface), Dark is elevated dark (surface_container_highest)
+    CHECK(find_slot(rep_l, "Colors:Complementary", "BackgroundNormal").material_role == "inverse_surface");
+    CHECK(find_slot(rep_d, "Colors:Complementary", "BackgroundNormal").material_role == "surface_container_highest");
+    CHECK(hct_from_argb(find_slot(rep_d, "Colors:Complementary", "BackgroundNormal").final_argb).tone < 40.0);
+    // Node 3A: Header & WM Active vs Inactive differentiated
+    CHECK(find_slot(rep_l, "Colors:Header", "BackgroundNormal").material_role == "surface_container_high");
+    CHECK(find_slot(rep_l, "Colors:Header][Inactive", "BackgroundNormal").material_role == "surface");
+    CHECK(find_slot(rep_l, "WM", "activeBackground").material_role == "surface_container_high");
+    CHECK(find_slot(rep_l, "WM", "inactiveBackground").material_role == "surface");
+    // Node 4A & 5A: Button neutral elevated, no collision with Selection[Inactive]
+    CHECK(find_slot(rep_l, "Colors:Button", "BackgroundNormal").material_role == "surface_container_high");
+    CHECK(find_slot(rep_l, "Colors:Button][Inactive", "BackgroundNormal").material_role == "surface_container");
+    CHECK(find_slot(rep_l, "Colors:Selection", "BackgroundNormal").material_role == "primary");
+    CHECK(find_slot(rep_l, "Colors:Selection][Inactive", "BackgroundNormal").material_role == "secondary_container");
+    // Node 6A: Functional roles positive / warning / error everywhere (no Button on_error_container)
+    CHECK(find_slot(rep_l, "Colors:Window", "ForegroundPositive").material_role == "positive");
+    CHECK(find_slot(rep_l, "Colors:Window", "ForegroundNeutral").material_role == "warning");
+    CHECK(find_slot(rep_l, "Colors:Window", "ForegroundNegative").material_role == "error");
+    CHECK(find_slot(rep_l, "Colors:Button", "ForegroundNegative").material_role == "error");
+    CHECK(find_slot(rep_d, "Colors:Complementary", "ForegroundPositive").material_role == "positive");
+    CHECK(find_slot(rep_d, "Colors:Complementary", "ForegroundPositive").palette_family == "positive");
+    CHECK(find_slot(rep_d, "Colors:Complementary", "ForegroundNeutral").palette_family == "warning");
+  }
+
+  // Verify zero UNSAT across all 60 AA schemes
+  CHECK(total_unsat_aa == 0);
+
   // Verify AAA (7.0) mode produces strictly stricter results and remains 100% consistent
   {
     const Hct blue = hct_from_argb(0xff4285f4u);

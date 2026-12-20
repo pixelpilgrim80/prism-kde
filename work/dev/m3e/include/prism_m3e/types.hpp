@@ -37,6 +37,7 @@ struct PaletteSpec {
 };
 
 using PaletteTargets = std::array<PaletteSpec, 6>;
+using FunctionalTargets = std::array<PaletteSpec, 3>;  // positive (green), warning (yellow/amber), error (red)
 
 // All 5 modern Material 3 Expressive variants:
 //   - Neutral, TonalSpot, Expressive, Vibrant (SPEC_2025, 1 seed)
@@ -101,6 +102,20 @@ struct RoleSet {
   Argb seed1 = 0;
   std::optional<Argb> seed2;
   PaletteTargets palettes{};
+  std::vector<ResolvedRole> ordered;
+  std::map<std::string, Argb> by_name;
+};
+
+struct FunctionalRoleSet {
+  Variant variant = Variant::Expressive;
+  SpecVersion spec_requested = SpecVersion::Spec2025;
+  SpecVersion spec_effective = SpecVersion::Spec2025;
+  Platform platform = Platform::Phone;
+  bool dark = false;
+  double contrast = 0.0;
+  Argb seed1 = 0;
+  std::optional<Argb> seed2;
+  FunctionalTargets palettes{};  // [0]=positive, [1]=warning, [2]=error
   std::vector<ResolvedRole> ordered;
   std::map<std::string, Argb> by_name;
 };

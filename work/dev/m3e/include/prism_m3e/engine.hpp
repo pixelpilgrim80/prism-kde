@@ -34,6 +34,23 @@ PaletteTargets palettes_for(Variant variant,
                             bool dark,
                             Platform platform = Platform::Phone);
 
+// Canonical reference hues for functional palettes (harmonized toward the wallpaper seed)
+inline constexpr Argb kFunctionalGreen = 0xff34a853u;   // Positive / Success
+inline constexpr Argb kFunctionalYellow = 0xfffbbc05u;  // Warning / Caution
+
+// Google Material Color Utilities Blend.harmonize: shifts design_color hue toward
+// source_color hue by up to 15 degrees while preserving chroma and tone.
+Argb harmonize(Argb design_color, Argb source_color);
+
+// Functional palette generation (3 families: positive [green], warning [yellow/amber], error [red]).
+// - positive & warning: harmonized toward first seed (max 15 deg), chroma matched to variant energy.
+// - error: identical to the scheme's native seed-derived error family.
+FunctionalTargets functional_palettes(Variant variant,
+                                      const Hct& first,
+                                      const std::optional<Hct>& second = std::nullopt,
+                                      bool dark = false,
+                                      Platform platform = Platform::Phone);
+
 // HCT inverse solver & TonalPalette (P07-A1 + Google 1a34bd2d696a yellow tone 99 fix)
 Argb solve_to_argb(double hue, double chroma, double tone);
 

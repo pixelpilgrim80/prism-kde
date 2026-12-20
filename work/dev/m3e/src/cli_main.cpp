@@ -28,6 +28,10 @@ void usage() {
       << "                      [--mode light|dark] [--platform phone|watch]\n"
       << "                      [--spec 2025|2026] [--contrast NUM]\n"
       << "                      --seed1 '#RRGGBB' [--seed2 '#RRGGBB']\n"
+      << "  prism-m3e-cli functional [--variant neutral|tonal_spot|expressive|vibrant|cmf]\n"
+      << "                           [--mode light|dark] [--platform phone|watch]\n"
+      << "                           [--spec 2025|2026] [--contrast NUM]\n"
+      << "                           --seed1 '#RRGGBB' [--seed2 '#RRGGBB']\n"
       << "  prism-m3e-cli palettes [--variant neutral|tonal_spot|expressive|vibrant|cmf]\n"
       << "                         [--mode light|dark] [--platform phone|watch]\n"
       << "                         --seed1 '#RRGGBB' [--seed2 '#RRGGBB']\n";
@@ -110,6 +114,18 @@ int main(int argc, char** argv) {
 
     if (cmd == "roles") {
       const RoleSet roles = resolve_roles(variant, h1, h2, dark, platform, spec, contrast);
+      std::cout << "role,resolved_tone,rgb_hex,argb_full,palette,nearest_tone\n"
+                << std::setprecision(std::numeric_limits<double>::max_digits10);
+      for (const auto& r : roles.ordered) {
+        std::cout << r.name << ',' << r.tone << ',' << to_hex_rgb(r.argb) << ','
+                  << to_hex_argb(r.argb) << ',' << r.palette << ',' << std::lround(r.tone) << '\n';
+      }
+      return 0;
+    }
+
+    if (cmd == "functional") {
+      const FunctionalRoleSet roles =
+          resolve_functional_roles(variant, h1, h2, dark, platform, spec, contrast);
       std::cout << "role,resolved_tone,rgb_hex,argb_full,palette,nearest_tone\n"
                 << std::setprecision(std::numeric_limits<double>::max_digits10);
       for (const auto& r : roles.ordered) {
