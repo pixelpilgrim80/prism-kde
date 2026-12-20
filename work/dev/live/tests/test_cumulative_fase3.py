@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Fase 3 cumulative verification:
 1. Frozen chromatic core SHA-256 verification
-2. Byte-for-byte chromatic payload invariance against stock Q05-S02 reference catalog
-3. Q02 / Q03 / Q04-FIX04 regression gates executed directly on the Q05-Q06-DEV candidate
-4. Q05 (6/6) and Q06 (5/5) suites"""
+2. Byte-for-byte chromatic payload invariance against optional reference catalog (or CI determinism)
+3. Q02 / Q03 / Q04-FIX04 regression gates executed directly on the live candidate
+4. Q05 (7/7) and Q06 (9/9) suites"""
 import hashlib
 import json
 import os
@@ -15,9 +16,10 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent.parent.parent
-Q05_S02_CATALOG = REPO / "reports/PRISM5-BETA-STATICA-01/Q05-S02/private-zephyrus-f8VAWT/catalog"
+_REF_CATALOG_ENV = os.environ.get("PRISM_LIVE_REFERENCE_CATALOG", "")
+Q05_S02_CATALOG = Path(_REF_CATALOG_ENV) if _REF_CATALOG_ENV else Path("/nonexistent-reference-catalog")
 DEFAULT_FROZEN = Path("/usr/lib/prism-monet")
-SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", str(REPO / "reports/PRISM5-BETA-STATICA-01/Q05-Q06-DEV/build-repo-tests")))
+SCRATCH = Path(os.environ.get("PRISM_LIVE_TEST_SCRATCH", "/tmp/prism-live-tests"))
 FROZEN_RUNTIME = Path(os.environ.get("PRISM_LIVE_FROZEN_RUNTIME", str(DEFAULT_FROZEN)))
 SOURCE_RUNTIME = ROOT / "runtime"
 LAB_BIN = Path(os.environ.get("PRISM_LIVE_LAB_BIN", str(SCRATCH / "build-lab/prism-monet-bin")))
