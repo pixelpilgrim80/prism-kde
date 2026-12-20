@@ -231,8 +231,18 @@ int main(int argc, char** argv) try {
 
   const int req_spec_num = (spec == m3e::SpecVersion::Spec2026) ? 2026 : 2025;
   const int eff_spec_num = (light_rs.spec_effective == m3e::SpecVersion::Spec2026) ? 2026 : 2025;
-  const char* rmcc_tag = !rmcc_enabled ? "off"
-                         : (rmcc_cfg.scope == rmcc::Scope::Audit ? "v2-audit" : "v2-conservative-aa");
+  const char* rmcc_tag = "v2-custom";
+  if (!rmcc_enabled) {
+    rmcc_tag = "off";
+  } else if (rmcc_cfg.scope == rmcc::Scope::Audit) {
+    rmcc_tag = "v2-audit";
+  } else if (rmcc_cfg.preserve_conforming && rmcc_cfg.text_threshold == 4.5 &&
+             rmcc_cfg.decoration_threshold == 3.0 && rmcc_cfg.surface_threshold == 0.0) {
+    rmcc_tag = "v2-conservative-aa";
+  } else if (rmcc_cfg.preserve_conforming && rmcc_cfg.text_threshold == 7.0 &&
+             rmcc_cfg.decoration_threshold == 3.0 && rmcc_cfg.surface_threshold == 0.0) {
+    rmcc_tag = "v2-conservative-aaa";
+  }
   std::ostringstream metadata;
   metadata.imbue(std::locale::classic());
   metadata << "{\n"
