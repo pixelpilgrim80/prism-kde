@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef MONET_KDE_COLORS_H
 #define MONET_KDE_COLORS_H
 #include <monet/engine.h>

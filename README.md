@@ -1,52 +1,83 @@
 # PRISM Monet for KDE Plasma 6
 
-**English** | **[Italiano](README.it.md)**
+**English** | **[Italiano](README.it.md)** | **[Español](README.es.md)**
 
-**PRISM Monet** automatically generates and applies Material 3 Expressive / Monet color schemes (**PRISM Monet Light** and **PRISM Monet Dark**) derived from the active static wallpaper on **KDE Plasma 6 (Wayland)**, while strictly preserving user manual choices.
+**PRISM Monet** generates and applies Material 3 Expressive / Monet color schemes (**PRISM Monet Light** and **PRISM Monet Dark**) derived from the active static wallpaper on **KDE Plasma 6 (Wayland)**, preserving semantic coherence, geometric rigor, and user sovereignty.
 
-## Philosophy & Architecture
+---
 
-Android Material and KDE Plasma speak two different chromatic languages: Material models mobile/ChromeOS surfaces and component intent (`primary`, `surface_container_high`, `inverse_surface`, `on_surface_variant`, etc.), whereas KDE Plasma models desktop widgets through seven semantic container groups (`Window`, `View`, `Button`, `Selection`, `Tooltip`, `Complementary`, `Header` × Active/Inactive) plus `WM` (172 color keys).
+## Philosophy: Translating Between Two Chromatic Grammars
 
-PRISM Monet does not blindly copy RGB values: it performs a **pure C++20 semantic translation of color roles** (zero Java/Kotlin runtime dependencies) that preserves Material's visual meaning, hierarchy, and WCAG 2.2 readability in KDE Plasma 6:
+Android Material and KDE Plasma 6 do not merely use different palettes; they speak two distinct **formal chromatic grammars**:
+
+- **Material 3 Expressive** models mobile and ChromeOS interfaces through elevation planes (`surface_container_lowest` → `highest`), inverse surfaces (`inverse_surface`, `inverse_on_surface`, `inverse_primary`), and component intent (`primary`, `secondary_container`, `tertiary`, `error`).
+- **KDE Plasma 6 (`KColorScheme` / KWin / Kirigami)** models a multi-window desktop through seven semantic container groups (`Window`, `View`, `Button`, `Selection`, `Tooltip`, `Complementary`, `Header` × Active/Inactive) plus `WM` — **172 concrete color slots**.
+
+Copying raw RGB values from one system to the other breaks meaning. **PRISM Monet** performs a **semantic translation in pure C++20** (zero Java/Kotlin runtime dependencies): each color role is translated so that visual hierarchy, active/inactive window distinction, state legibility, and functional signals retain the same *sense* inside KDE Plasma.
+
+---
+
+## Chromatic Geometry & Single-Seed Vector Model (`5.3.9`)
+
+The color engine operates in **HCT** (*Hue, Chroma, Tone*), a perceptual cylindrical coordinate space $(H, C, T)$ that admits an equivalent Cartesian vector representation in $\mathbb{R}^3$:
+
+$$\vec{v} = (C\cos H,\; C\sin H,\; T) \in \mathbb{R}^3$$
+
+This representation cleanly decouples **chromatic identity** (the 2D horizontal plane $(H, C)$) from **luminance and contrast** (the orthogonal vertical axis $T \in [0, 100]$).
+
+### Zero Hardcoded Colors, Zero Arbitrary Angles
+Starting from a **single seed** $S_1$ extracted from the wallpaper, `libprism_m3e` computes the five core Material families and the native red error vector $\vec{p}_R = (H_{\text{err}}, C_{\text{err}})$ (with $H_{\text{err}} \in [12^\circ, 32^\circ]$). Exploiting rotational invariance on the chromatic plane $(H, C)$, the remaining functional families (`positive` / green and `warning` / amber-yellow) are uniquely determined by two elementary linear-algebra operations:
+
+1. **Triadic symmetry ($C_3$ rotation by $+120^\circ$)**:
+   $$\vec{p}_G = R(+120^\circ)\,\vec{p}_R = (H_{\text{err}} + 120^\circ,\; C_{\text{err}}) \qquad (\text{positive / green})$$
+2. **Exact vector sum (additive red + green = yellow)**:
+   $$\vec{p}_Y = \vec{p}_R + \vec{p}_G = (H_{\text{err}} + 60^\circ,\; C_{\text{err}}) \qquad (\text{warning / amber-yellow})$$
+   Because $\|\vec{p}_R\| = \|\vec{p}_G\| = C_{\text{err}}$ and the angle between them is $120^\circ$, $\|\vec{p}_R + \vec{p}_G\| = \sqrt{2C^2 + 2C^2\cos 120^\circ} = C_{\text{err}}$ exactly — no normalization factor and no arbitrary constants are required.
+
+### Orthogonal Lifting Along $T$ (`RMCC v2`)
+On the 2D chromatic plane, the three vectors $(\vec{p}_R, \vec{p}_Y, \vec{p}_G)$ are linearly dependent (any pair spans $\mathbb{R}^2$, and $\vec{p}_R$ alone generates the entire triad). The tonal resolver and **`libprism_rmcc` (RMCC v2)** then lift each vector orthogonally along the vertical tone axis $T \in [0, 100]$ relative to each KDE surface plane (Light or Dark):
+- In $\mathbb{R}^3$, the lifted triad is **linearly independent** ($\det(\vec{v}_R, \vec{v}_Y, \vec{v}_G) \neq 0$), ensuring three perceptually distinct functional signals.
+- `RMCC v2` searches exclusively along each role's continuous `TonalPalette(H, C)` (`T0..T100`), guaranteeing **WCAG 2.2 AA (`≥ 4.5:1`) / AAA (`≥ 7.0:1`)** without ever distorting $H$ or $C$.
+
+---
+
+## Architecture & Semantic Mapping (`5.3.9`)
 
 ```text
 Wallpaper (Wayland / KPackage)
    └─▶ PRISM Seed P06 (Wu → WSMeans 64-bit → Celebi → Score, C++20)
          └─▶ Material 3 Expressive / CMF 2026 Engine (libprism_m3e, C++20)
                ├─ 5 modern Google schemes (Expressive [default], TonalSpot, Neutral, Vibrant, CMF 1/2-seed)
-               └─ Single-seed triadic functional palettes (zero hardcoded colors: p_G = R(+120°)·p_R, p_Y = p_R + p_G)
-                     └─▶ KDE 5.3.9 Semantic Role Translator + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
+               └─ Single-seed triadic functional palettes (0 hardcoded colors: p_G = R(+120°)·p_R, p_Y = p_R + p_G)
+                     └─▶ KDE 5.3.9 Semantic Translator + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
                            └─▶ Atomic SHA-256 Catalog + Live Controller (D-Bus, Prewarm, User Sovereignty)
 ```
 
-### Material 3 Expressive → KDE Plasma 6 Semantic Grammar (`5.3.9`)
-
-| KDE Context | Active | Inactive | Semantic Intent |
+| KDE Context | Active | Inactive | Semantic Role in KDE Plasma 6 |
 | :--- | :--- | :--- | :--- |
-| **`Colors:Window`** | `surface` / `on_surface` | `surface` / `on_surface_variant` | Base window canvas |
+| **`Colors:Window`** | `surface` / `on_surface` | `surface` / `on_surface_variant` | Base window surface |
 | **`Colors:View`** | `surface_container_lowest` / `on_surface` | `surface_container_lowest` / `on_surface_variant` | Content views & lists (`BackgroundAlternate = surface_container_low`) |
 | **`Colors:Header` & `WM`** | `surface_container_high` / `on_surface` | `surface` / `on_surface_variant` | Clear surface separation between active and inactive windows |
-| **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Neutral elevated controls, zero collision with inactive selection |
+| **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Neutral elevated controls, zero collision with `Selection[Inactive]` |
 | **`Colors:Selection`** | `primary` / `on_primary` | `secondary_container` / `on_secondary_container` | Crisp active selection + tonal inactive selection |
 | **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Native Material inverse tooltip (`ForegroundLink = inverse_primary`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Contrasting dark panels in Light mode; elevated dark (never white) in Dark mode |
-| **Functional states** | `positive` (green), `warning` (amber), `error` (red) | Same single-seed triad | Pure vector law from `error` (`+120°`, `p_R+p_G`, zero hardcoded colors), ≥ 4.5:1 AA by `RMCC v2` |
+| **Functional states** | `positive` (green), `warning` (amber), `error` (red) | Same single-seed triad | Pure vector derivation from `error`, guaranteed `≥ 4.5:1` AA by `RMCC v2` |
+
+---
 
 ## Key Features
 
-- **100% C++20 Chromatic Core**: bit-exact parity with Google Material Color Utilities (`576/576` combinations = `33,984/33,984` roles verified against upstream Kotlin) plus `RMCC v2` conservative WCAG 2.2 guarantor operating directly on continuous `TonalPalette` (`T0..T100`).
-- **Atomic Digest Catalog & Background Prewarm**: caches Light/Dark pairs by wallpaper SHA-256 and `recipe_id` (`static-<sha256>`). Pre-catalogs the wallpaper gallery at low priority (`nice 19`, `ionice -c 3`) only after the active wallpaper is `READY`, with immediate preemption (`INTERACTIVE > PREWARM`) on wallpaper switch.
-- **Responsive & Low Overhead**:
-  - Hooks `org.kde.plasmashell` over D-Bus (`wallpaperChanged`) + `QFileSystemWatcher` on `~/.config/kdeglobals` (~350 ms response on color scheme switch).
-  - Adaptive safety polling (`30 s` idle when D-Bus is connected, `5 s` during transitions; configurable via `PRISM_MONET_POLL_MS`).
+- **100% C++20 Deterministic Core**: bit-exact parity with Google Material Color Utilities (`576/576` combinations = `33,984/33,984` roles verified against upstream Kotlin) + `RMCC v2` verified across `60/60` KDE schemes (`8,520` slots, `0` AA violations, `0 UNSAT`).
+- **Atomic Digest Catalog & Background Prewarm**: caches Light/Dark pairs by wallpaper SHA-256 and `recipe_id` (`static-<sha256>`). Pre-catalogs the wallpaper gallery at low priority (`nice 19`, `ionice -c 3`) only after the active wallpaper is `READY`, with immediate preemption (`INTERACTIVE > PREWARM`).
+- **Low-Overhead Reactivity**: D-Bus hook on `org.kde.plasmashell` (`wallpaperChanged`) + `QFileSystemWatcher` on `~/.config/kdeglobals` (~350 ms on color scheme switch) + adaptive safety polling (`30 s` idle, `5 s` in transition; `PRISM_MONET_POLL_MS`).
 - **User Sovereignty & Resilience**:
-  - If another color scheme (e.g. Breeze) is selected, PRISM updates `PrismMonetLight` / `PrismMonetDark` slots without touching `kdeglobals`.
+  - Foreign schemes (e.g. Breeze) are never overwritten; PRISM updates only its own `PrismMonetLight` / `PrismMonetDark` slots.
   - Manual user edits (`MANUAL_CHANGE_PRESERVED`) remain protected indefinitely with no TTL (see [CONTRATTO-STATO.md](work/dev/live/CONTRATTO-STATO.md)).
-  - Atomic writes with `fsync`, automatic quarantine of corrupt records (`.quarantine/`), crash reconciliation on startup, and clean `--restore`.
+  - Atomic writes with `fsync`, automatic forensic quarantine (`.quarantine/`), crash reconciliation on startup, and clean `--restore`.
 - **Automatic Startup**: systemd user unit `prism-monet.service` enabled on `graphical-session.target`.
 
-> **Current scope**: static wallpapers (local images and static KPackages). `DayNight` wallpaper support and interactive variant/contrast selection (`5.4.0` / `6.0.0`) are planned for upcoming releases.
+> **Current scope**: static wallpapers (local images and static KPackages). `DayNight` support and interactive variant/contrast selection (`5.4.0` / `6.0.0`) are planned for upcoming releases.
 
 ---
 
@@ -62,7 +93,7 @@ sudo pacman -U \
 systemctl --user daemon-reload
 systemctl --user start prism-monet.service
 ```
-`prism-monet-live` automatically enables `prism-monet.service` for future graphical sessions (`systemctl --global enable prism-monet.service`).
+`prism-monet-live` enables `prism-monet.service` globally for future graphical logins (`systemctl --global enable prism-monet.service`).
 
 #### Build locally from source
 ```bash
@@ -71,7 +102,7 @@ sudo pacman -U /tmp/prism-out/prism-monet-runtime-*.pkg.tar.zst /tmp/prism-out/p
 systemctl --user daemon-reload
 systemctl --user start prism-monet.service
 ```
-> **Note for redistributable binary packages**: to guarantee universal `x86-64-baseline` compatibility, build packages on a standard Arch toolchain (e.g. `archlinux:base-devel` container or `extra-x86_64-build` — see [`.github/workflows/build-arch.yml`](.github/workflows/build-arch.yml)). CachyOS `x86_64_v3`/`v4` hosts link system CRT objects that mark binaries as `x86-64-v3`.
+> **Redistributable binary packages**: build on a standard Arch toolchain (`archlinux:base-devel` or `extra-x86_64-build` — see [`.github/workflows/build-arch.yml`](.github/workflows/build-arch.yml)) to guarantee universal `x86-64-baseline` ELF binaries. CachyOS `x86_64_v3`/`v4` hosts embed `x86-64-v3` requirements via system CRT objects.
 
 ### 2. Other Linux Distributions (Generic CMake, KDE Plasma 6)
 
@@ -104,15 +135,13 @@ systemctl --user enable --now prism-monet.service
 
 ---
 
-## Usage
+## Usage & CLI
 
 1. Open **System Settings → Colors & Themes → Colors** and select **`PRISM Monet Light`** or **`PRISM Monet Dark`**.
-2. Every time you change your static wallpaper, Plasma updates the color scheme automatically.
-
-### Useful CLI Commands
+2. Every static wallpaper change automatically updates the active Plasma scheme.
 
 ```bash
-# Service status and live journal
+# Service status and live logs
 systemctl --user status prism-monet.service
 journalctl --user -u prism-monet.service -f
 
@@ -125,9 +154,7 @@ systemctl --user stop prism-monet.service
 prism-monet --restore
 ```
 
-### Environment Variables
-
-| Variable | Default | Description |
+| Environment Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PRISM_MONET_POLL_MS` | `30000` | Safety polling interval (ms) while idle (`1000..300000`) |
 | `PRISM_MONET_PREWARM_ENABLED` | `1` | Set to `0` to disable automatic background prewarm |
@@ -137,9 +164,9 @@ prism-monet --restore
 
 ## Isolated Verification & Tests
 
-All tests run completely isolated (private `HOME`/`XDG_*`, `QT_QPA_PLATFORM=offscreen`) without touching the user's KDE session.
+All tests run in private temporary environments (`HOME`/`XDG_*` isolated, `QT_QPA_PLATFORM=offscreen`) without modifying the user's KDE session.
 
-### 1. C++20 Engine, Golden Parity & RMCC v2 (`4` CTests)
+### 1. C++20 Engine, Vector Identities, Google Golden & RMCC v2 (`4` CTests)
 ```bash
 cmake -S work -B /tmp/prism-unit -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
@@ -159,9 +186,13 @@ PRISM_LIVE_TEST_SCRATCH=/tmp/prism-test \
 
 ---
 
-## Licenses
+## Licensing & Legal Compatibility
 
-**PRISM Monet** is released under **`GPL-3.0-or-later`** (see [`LICENSE`](LICENSE)) and is fully compatible with its third-party components:
+**PRISM Monet** is licensed under **`GPL-3.0-or-later`** (see [`LICENSE`](LICENSE)). Every included or adapted component uses a license legally compatible with `GPL-3.0-or-later`, and all required upstream notices are shipped inside the binary packages (`/usr/share/licenses/prism-monet-runtime/`):
 
-- **PRISM Monet code (C++20, `libprism_rmcc`, orchestration, live controller, systemd unit, runtime scripts, tests, packaging) & KDE Plasma integration**: **`GPL-3.0-or-later`** (includes adaptations from KDE Plasma `PackageFinder`, `GPL-2.0-or-later`).
-- **Material Color Utilities algorithms (`libprism_m3e`: `Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026)** (Google LLC and contributors): **`Apache-2.0`** (see [`work/dev/material/LICENSE`](work/dev/material/LICENSE) and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)).
+- **PRISM Monet original C++20 code** (single-seed triadic model, KDE `5.3.9` semantic translator, `libprism_rmcc`, live controller, systemd unit, runtime scripts, test suite, packaging): **`GPL-3.0-or-later`**.
+- **KDE Plasma `PackageFinder` adaptations** (Paolo Capriotti, Fushan Wen): **`GPL-2.0-or-later`** (combined under `GPL-3.0-or-later`; original text in [`work/dev/bridge/GPL-2.0-or-later.txt`](work/dev/bridge/GPL-2.0-or-later.txt)).
+- **Google Material Color Utilities algorithms** (`Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026): **`Apache-2.0`** (compatible with GPLv3+; full text and notice in [`work/dev/material/LICENSE`](work/dev/material/LICENSE) and [`work/dev/material/NOTICE`](work/dev/material/NOTICE)).
+- **OKLab perceptual distance formulas** (Björn Ottosson): **`MIT` / Public Domain**.
+
+Full details and attributions are documented in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).

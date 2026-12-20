@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Produce and inspect one isolated PRISM catalog record."""
 import argparse
 import hashlib

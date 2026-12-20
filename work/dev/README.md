@@ -28,4 +28,4 @@ ctest --test-dir /tmp/prism-unit --output-on-failure
 ./packaging/prism-monet/build.sh /tmp/prism-build /tmp/prism-out
 ```
 
-See the root [`README.md`](../../README.md) ([Italiano](../../README.it.md)) and [`.github/workflows/build-arch.yml`](../../.github/workflows/build-arch.yml) for the full CI and `Q02–Q06` verification pipeline.
+See the root [`README.md`](../../README.md) ([Italiano](../../README.it.md) | [Español](../../README.es.md)) and [`.github/workflows/build-arch.yml`](../../.github/workflows/build-arch.yml) for the full CI and `Q02–Q06` verification pipeline.

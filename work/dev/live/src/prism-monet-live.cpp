@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // PRISM Monet wallpaper observer, generator and desktop controller.
 #include "desktop.h"
 #include "local_wallpaper_uri.h"

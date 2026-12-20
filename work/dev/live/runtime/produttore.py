@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Process one pending request in a private, trusted queue."""
 import argparse
 import fcntl

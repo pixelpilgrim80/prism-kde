@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Controlled launch and persistent receipt for one catalog request."""
 import argparse
 import fcntl

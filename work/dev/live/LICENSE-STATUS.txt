@@ -1,12 +1,16 @@
 PRISM Monet for KDE Plasma 6 — Licensing
 
 Project license: GNU General Public License v3.0 or later (GPL-3.0-or-later).
-See LICENSE and THIRD-PARTY-NOTICES.md in the repository root.
+See LICENSE and THIRD-PARTY-NOTICES.md in the repository root (and in
+/usr/share/licenses/prism-monet-runtime/ on installed systems).
 
-- PRISM Monet C++20 implementation, orchestration, live controller, systemd unit,
-  runtime scripts, test suite, packaging, and KDE Plasma integration:
+- PRISM Monet C++20 implementation, single-seed triadic functional model,
+  RMCC v2, orchestration, live controller, systemd unit, runtime scripts,
+  test suite, packaging, and KDE Plasma integration:
   GPL-3.0-or-later (incorporating KDE Plasma PackageFinder adaptations licensed
   under GPL-2.0-or-later by Paolo Capriotti and Fushan Wen).
-- Material Color Utilities components and color math specifications
+- Material Color Utilities algorithms and color math specifications
   (Google LLC and contributors):
   Apache-2.0 (see work/dev/material/LICENSE and work/dev/material/NOTICE).
+- OKLab perceptual color space formulas (Björn Ottosson):
+  MIT / Public Domain.

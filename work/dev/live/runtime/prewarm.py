@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Q05 declarative static wallpaper gallery prewarm with low priority and clean preemption."""
 import argparse
 import fcntl

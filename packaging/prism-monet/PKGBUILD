@@ -3,7 +3,7 @@ pkgname=(prism-monet-runtime prism-monet-live)
 pkgver=5.3.9
 pkgrel=1
 arch=(x86_64)
-license=(GPL-3.0-or-later Apache-2.0)
+license=(GPL-3.0-or-later Apache-2.0 MIT)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
              qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma python)
 options=(!debug !strip staticlibs !lto)
@@ -48,6 +48,12 @@ package_prism-monet-runtime() {
   install -Dm755 "$srcdir/build/seed/prism-seed-5.x" "$rt/seed/prism-seed-5.x"
   install -Dm755 "$srcdir/build/translator/prism-monet-translator" "$rt/translator/prism-monet-translator"
   python3 -B "$srcdir/work/dev/live/ricetta-build.py" "$rt" "$rt"
+
+  local lic="$pkgdir/usr/share/licenses/prism-monet-runtime"
+  install -Dm644 "$srcdir/THIRD-PARTY-NOTICES.md" "$lic/THIRD-PARTY-NOTICES.md"
+  install -Dm644 "$srcdir/work/dev/material/LICENSE" "$lic/APACHE-2.0.txt"
+  install -Dm644 "$srcdir/work/dev/material/NOTICE" "$lic/MATERIAL-NOTICE.txt"
+  install -Dm644 "$srcdir/work/dev/bridge/GPL-2.0-or-later.txt" "$lic/GPL-2.0-or-later.txt"
 }
 
 package_prism-monet-live() {
@@ -58,4 +64,5 @@ package_prism-monet-live() {
   replaces=(prism-monet-alpha-live)
   install=prism-monet-live.install
   DESTDIR="$pkgdir" cmake --install "$srcdir/build" --component monet_live
+  install -Dm644 "$srcdir/THIRD-PARTY-NOTICES.md" "$pkgdir/usr/share/licenses/prism-monet-live/THIRD-PARTY-NOTICES.md"
 }

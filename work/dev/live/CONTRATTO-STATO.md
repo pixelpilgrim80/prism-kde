@@ -4,7 +4,7 @@ Questo documento formalizza i contratti operativi di PRISM Monet 5.3.x
 (edizione statica per KDE Plasma 6 Wayland, gate Q01–Q06).
 I contratti di sicurezza e sovranità utente restano invariati attraverso
 gli aggiornamenti del core cromatico (`libprism_m3e`, `libprism_rmcc`,
-traduttore semantico KDE `5.3.5`), isolati tramite `recipe_id` (`static-<sha256>`).
+traduttore semantico KDE `5.3.9`), isolati tramite `recipe_id` (`static-<sha256>`).
 
 ---
 
