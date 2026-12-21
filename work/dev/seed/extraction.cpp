@@ -89,7 +89,18 @@ void check_container(const QByteArray& bytes, const QByteArray& format) {
             fail(QStringLiteral("JPEG incompleto: manca EOI."));
         return;
     }
-    if (format != "png") fail(QStringLiteral("Formato non supportato: usare PNG o JPEG."));
+    if (format == "svg") {
+        if (!bytes.contains("<svg"))
+            fail(QStringLiteral("SVG non valido: manca elemento <svg>."));
+        return;
+    }
+    if (format == "svgz") {
+        if (bytes.size() < 10 || static_cast<unsigned char>(bytes[0]) != 0x1fu ||
+            static_cast<unsigned char>(bytes[1]) != 0x8bu)
+            fail(QStringLiteral("SVGZ non valido: intestazione gzip assente."));
+        return;
+    }
+    if (format != "png") fail(QStringLiteral("Formato non supportato: usare PNG, JPEG o SVG/SVGZ."));
     qsizetype offset = 8;
     while (offset + 12 <= bytes.size()) {
         const auto* b = reinterpret_cast<const unsigned char*>(bytes.constData() + offset);

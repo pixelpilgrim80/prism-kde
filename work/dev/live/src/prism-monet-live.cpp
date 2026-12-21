@@ -184,6 +184,53 @@ QString materializeColorDescriptor(quint32 argb) {
     return QFileInfo(dest).canonicalFilePath();
 }
 
+QString cacheHomeDir() {
+    const auto xdg = qEnvironmentVariable("XDG_CACHE_HOME");
+    return QDir::isAbsolutePath(xdg) ? QDir::cleanPath(xdg) : QDir::homePath() + "/.cache";
+}
+
+QString resolvePotdCacheFile(const QString &providerRaw, int pxW, int pxH) {
+    const QString provider = providerRaw.trimmed().isEmpty() ? QStringLiteral("apod") : providerRaw.trimmed();
+    if (provider.contains('/') || provider.contains('\\') || provider.contains("..")) return {};
+    const QDir dir(cacheHomeDir() + QStringLiteral("/plasma_engine_potd"));
+    if (!dir.exists()) return {};
+
+    auto isReadablePotdImage = [](const QString &candidatePath) -> bool {
+        const QFileInfo info(candidatePath);
+        if (!info.isFile() || info.isSymLink() || info.size() <= 0) return false;
+        const auto fmt = QImageReader::imageFormat(candidatePath);
+        return fmt == "jpeg" || fmt == "jpg" || fmt == "png";
+    };
+
+    QStringList exactCandidates;
+    if (provider == QLatin1String("bing")) {
+        if (pxH > pxW && pxW > 0 && pxH > 0) exactCandidates << QStringLiteral("bing:1080x1920");
+        else if (pxW > 1920 || pxH > 1080) exactCandidates << QStringLiteral("bing:3840x2160");
+        else exactCandidates << QStringLiteral("bing:1920x1080");
+        exactCandidates << QStringLiteral("bing:3840x2160")
+                        << QStringLiteral("bing:1920x1080")
+                        << QStringLiteral("bing:1080x1920")
+                        << QStringLiteral("bing");
+    } else {
+        exactCandidates << provider;
+    }
+    for (const auto &name : exactCandidates) {
+        const QString p = dir.filePath(name);
+        if (isReadablePotdImage(p)) return QFileInfo(p).canonicalFilePath();
+    }
+
+    // Fallback: dated/parameterized entries saved by plasma_engine_potd (e.g. "<provider>:YYYY-MM-DD" or "<provider>:...")
+    const QString prefix = provider + ':';
+    const auto entries = dir.entryInfoList(QDir::Files | QDir::NoSymLinks, QDir::Time);
+    for (const auto &info : entries) {
+        if (!info.fileName().startsWith(prefix)) continue;
+        if (info.fileName().endsWith(QLatin1String(".json"), Qt::CaseInsensitive)) continue;
+        if (isReadablePotdImage(info.absoluteFilePath()))
+            return info.canonicalFilePath();
+    }
+    return {};
+}
+
 bool isPrismColorDescriptorFile(const QString &path) {
     QFileInfo info(path);
     if (!info.isFile() || info.isSymLink() || info.size() != 23) return false;
@@ -247,6 +294,33 @@ WallpaperSource wallpaper(const QString &connector) {
         QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
             {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]},
             {"plugin", plugin}, {"color", hex}};
+        return {canonical, binding, {}, targetSize};
+    }
+
+    if (plugin == "org.kde.potd") {
+        const QString provider = p.value("Provider").toString().trimmed().isEmpty()
+            ? QStringLiteral("apod") : p.value("Provider").toString().trimmed();
+        const int pxW = screenPx.size() == 2 ? screenPx[0].toInt() : 0;
+        const int pxH = screenPx.size() == 2 ? screenPx[1].toInt() : 0;
+        const QString canonical = resolvePotdCacheFile(provider, pxW, pxH);
+        if (canonical.isEmpty())
+            return {{}, {}, QStringLiteral("org.kde.potd: immagine in cache non ancora disponibile per ") + provider, targetSize};
+        QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
+            {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]},
+            {"plugin", plugin}, {"provider", provider}, {"image", canonical}};
+        return {canonical, binding, {}, targetSize};
+    }
+
+    if (plugin == "org.kde.haenau") {
+        const QString located = QStandardPaths::locate(
+            QStandardPaths::GenericDataLocation,
+            QStringLiteral("plasma/wallpapers/org.kde.haenau/contents/ui/wallpaper.svgz"));
+        const QString canonical = located.isEmpty() ? QString() : QFileInfo(located).canonicalFilePath();
+        if (canonical.isEmpty())
+            return {{}, {}, QStringLiteral("org.kde.haenau: risorsa wallpaper.svgz non trovata"), targetSize};
+        QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
+            {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]},
+            {"plugin", plugin}, {"image", canonical}};
         return {canonical, binding, {}, targetSize};
     }
 
@@ -710,6 +784,7 @@ private:
                 selection_ = observed;
                 const auto format = QImageReader::imageFormat(source.path);
                 if (format != "png" && format != "jpeg" && format != "jpg"
+                    && format != "svg" && format != "svgz"
                     && !isPrismColorDescriptorFile(source.path)) {
                     outcome = "SOURCE_UNSUPPORTED";
                     qInfo().noquote() << "SCAN_RESULT" << id << outcome;
@@ -970,6 +1045,7 @@ private:
     void setupConfigWatcher() {
         configDir_ = configHomeDir();
         kdeglobalsPath_ = QDir(configDir_).filePath("kdeglobals");
+        potdDir_ = cacheHomeDir() + QStringLiteral("/plasma_engine_potd");
         if (QDir(configDir_).exists())
             configWatcher_.addPath(configDir_);
         if (QFileInfo::exists(kdeglobalsPath_) && !QFileInfo(kdeglobalsPath_).isSymLink())
@@ -980,6 +1056,14 @@ private:
         });
         connect(&configWatcher_, &QFileSystemWatcher::directoryChanged, this, [this](const QString &) {
             onConfigActivity();
+        });
+        if (QDir(potdDir_).exists())
+            potdWatcher_.addPath(potdDir_);
+        connect(&potdWatcher_, &QFileSystemWatcher::directoryChanged, this, [this](const QString &) {
+            if (!stopping_ && watch_) {
+                qInfo().noquote() << "POTD_CACHE_CHANGED" << potdDir_;
+                debounce_.start();
+            }
         });
     }
 
@@ -993,6 +1077,10 @@ private:
             && !QFileInfo(kdeglobalsPath_).isSymLink()
             && !configWatcher_.files().contains(kdeglobalsPath_)) {
             configWatcher_.addPath(kdeglobalsPath_);
+        }
+        if (!potdDir_.isEmpty() && QDir(potdDir_).exists()
+            && !potdWatcher_.directories().contains(potdDir_)) {
+            potdWatcher_.addPath(potdDir_);
         }
         lastKdeglobalsDigest_ = kdeglobalsDigest(kdeglobalsPath_);
     }
@@ -1045,7 +1133,9 @@ private:
     QString lastStatus_;
     QString lastDetail_;
     QFileSystemWatcher configWatcher_;
+    QFileSystemWatcher potdWatcher_;
     QString configDir_;
+    QString potdDir_;
     QString kdeglobalsPath_;
     QByteArray lastKdeglobalsDigest_;
     QTimer debounce_;

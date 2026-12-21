@@ -77,7 +77,7 @@ Wallpaper (Wayland / KPackage)
   - Escrituras atómicas con `fsync`, cuarentena forense automática (`.quarantine/`), reconciliación tras fallos al iniciar y `--restore` limpio.
 - **Inicio automático**: unidad de usuario systemd `prism-monet.service` habilitada en `graphical-session.target`.
 
-> **Alcance actual**: fondos de pantalla estáticos (imágenes locales y KPackages estáticos). El soporte `DayNight` y la selección interactiva de variante/contraste (`5.4.0` / `6.0.0`) están planificados para versiones posteriores.
+> **Alcance actual**: complementos de fondo estáticos y deterministas de KDE Plasma 6 — **Imagen** (`org.kde.image`, imágenes locales y KPackages estáticos), **Presentación** (`org.kde.slideshow`), **Color plano** (`org.kde.color`, semilla exacta), **Mosaico** (`org.kde.tiled`), **Imagen del día** (`org.kde.potd`, observador de caché local) y **Haenau** (`org.kde.haenau`, SVGZ). Los fondos animados/continuos (`Hunyango`, `#day-night`, vídeo) y la selección interactiva de variante/contraste están planificados para versiones posteriores.
 
 ---
 
@@ -112,7 +112,7 @@ Dependencias de compilación: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cm
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.4.1 \
+  -DPRISM_MONET_RELEASE=5.4.3 \
   -DBUILD_TESTING=OFF \
   -DPRISM_BUILD_DESKTOP=ON
 cmake --build build
