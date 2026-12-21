@@ -112,7 +112,7 @@ Build dependencies: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-module
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.3.10 \
+  -DPRISM_MONET_RELEASE=5.4.0 \
   -DBUILD_TESTING=OFF \
   -DPRISM_BUILD_DESKTOP=ON
 cmake --build build

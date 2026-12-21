@@ -10,9 +10,9 @@ import signal
 import subprocess
 import tempfile
 
-from catalogo import (HelperUnavailable, MAX_ENTRY, MAX_SOURCE, Preempted, bounded_read,
-                      cleanup_incomplete_staging, digest, generate, publish,
-                      quarantine_corrupt_file, recipe, validate)
+from catalogo import (HelperUnavailable, MAX_ENTRY, MAX_SOURCE, Preempted, SourceChanged,
+                      bounded_read, cleanup_incomplete_staging, digest, file_sha256, generate,
+                      publish, quarantine_corrupt_file, recipe, validate)
 
 
 class SourceUnavailable(Exception):
@@ -147,25 +147,19 @@ def produce(request_path, catalog, policy_file, build, pause=None, priority="int
                         or not Path(asset).is_absolute()):
                     raise InvalidInput("richiesta incoerente")
                 path = Path(asset)
-                if cold_cache and hasattr(os, "posix_fadvise"):
-                    try:
-                        fd = os.open(path, os.O_RDONLY)
-                        try:
-                            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                        finally:
-                            os.close(fd)
-                    except OSError:
-                        pass
                 try:
-                    payload = bounded_read(path, MAX_SOURCE)
+                    actual_digest = file_sha256(path, limit=MAX_SOURCE, cold_cache=cold_cache)
                 except OSError as error:
                     raise SourceUnavailable(str(error)) from error
-                if digest(payload) != source_digest:
+                if actual_digest != source_digest:
                     raise SourceUnavailable("asset sostituito dopo la richiesta")
                 check_preempt(priority, queue)
                 with tempfile.TemporaryDirectory(prefix=".staging-", dir=catalog) as stage:
                     folder = Path(stage)
-                    result = generate(path, payload, build, expected, folder)
+                    try:
+                        result = generate(path, None, build, expected, folder)
+                    except SourceChanged as error:
+                        raise SourceUnavailable(str(error)) from error
                     check_preempt(priority, queue)
                     if recipe(source_digest, build, policy["generation"]) != expected:
                         raise InvalidInput("build cambiata durante l'elaborazione")

@@ -15,10 +15,12 @@ import time
 import urllib.parse
 import uuid
 
-from catalogo import (MAX_ENTRY, cleanup_incomplete_staging, encode,
+from catalogo import (MAX_ENTRY, cleanup_incomplete_staging, encode, file_sha256,
                       quarantine_corrupt_file, recipe, validate)
 from produttore import interactive_wanted, read_object
+from tentativo import DEFAULT_WORKER, attempt
 
+DEFAULT_LAUNCHER = (Path(__file__).resolve().parent / "launcher.sh").resolve()
 MAX_IMAGE_BYTES = 64 * 1024 * 1024
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 
@@ -33,28 +35,6 @@ def is_supported_image(path):
     except OSError:
         return False
     return header.startswith(b"\x89PNG\r\n\x1a\n") or header.startswith(b"\xff\xd8\xff")
-
-
-def file_sha256(path, cold_cache=False):
-    h = hashlib.sha256()
-    fd = os.open(path, os.O_RDONLY)
-    try:
-        if cold_cache and hasattr(os, "posix_fadvise"):
-            try:
-                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-            except OSError:
-                pass
-        with os.fdopen(fd, "rb") as stream:
-            fd = -1
-            while True:
-                chunk = stream.read(1024 * 1024)
-                if not chunk:
-                    break
-                h.update(chunk)
-    finally:
-        if fd >= 0:
-            os.close(fd)
-    return h.hexdigest()
 
 
 def recipe_id_qt_compat(policy):
@@ -228,6 +208,13 @@ def _apply_low_priority():
             applied["nice"] = current_nice
     except OSError:
         pass
+    ionice = shutil.which("ionice")
+    if ionice:
+        pid = str(os.getpid())
+        if subprocess.run([ionice, "-c", "3", "-p", pid], capture_output=True, check=False).returncode == 0:
+            applied["ionice"] = "idle(-c3)"
+        elif subprocess.run([ionice, "-c", "2", "-n", "7", "-p", pid], capture_output=True, check=False).returncode == 0:
+            applied["ionice"] = "best-effort(-c2-n7)"
     return applied
 
 
@@ -291,8 +278,17 @@ def run_prewarm(args):
     queue.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     prio_info = _apply_low_priority() if args.low_priority else {"nice": None, "ionice": None}
+    use_in_process = False
+    try:
+        use_in_process = (
+            not launcher.is_symlink() and not worker.is_symlink()
+            and launcher.resolve() == DEFAULT_LAUNCHER
+            and worker.resolve() == DEFAULT_WORKER
+        )
+    except OSError:
+        use_in_process = False
     ionice_prefix = []
-    if args.low_priority:
+    if args.low_priority and not use_in_process and prio_info["ionice"] is None:
         ionice_prefix, prio_info["ionice"] = _detect_ionice_prefix()
 
     prewarm_lock_path = queue / ".prewarm.lock"
@@ -380,38 +376,50 @@ def run_prewarm(args):
                 asset_path = item["asset"]
                 req_path = queue / f"{digest_hex}.json"
                 attempt_id = f"prewarm-{uuid.uuid4().hex[:12]}"
-                base_cmd = [
-                    str(launcher),
-                    str(req_path),
-                    str(catalog),
-                    str(policy_file),
-                    str(build),
-                    "--worker", str(worker),
-                    "--asset", asset_path,
-                    "--generation", generation,
-                    "--attempt-id", attempt_id,
-                    "--priority", "prewarm",
-                ]
-                if args.cold_cache:
-                    base_cmd.append("--cold-cache")
-                cmd = [*ionice_prefix, *base_cmd] if ionice_prefix else base_cmd
-
                 t_asset = time.monotonic()
-                proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-                active_child["proc"] = proc
-                try:
-                    stdout, stderr = proc.communicate(timeout=135)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    stdout, stderr = proc.communicate()
-                finally:
-                    active_child["proc"] = None
-                dt_asset = round(time.monotonic() - t_asset, 4)
+                if use_in_process:
+                    try:
+                        outcome = attempt(
+                            req_path.absolute(), catalog, policy_file, build, worker.absolute(),
+                            retry=False, asset=asset_path, generation=generation,
+                            attempt_id=attempt_id, priority="prewarm", cold_cache=args.cold_cache,
+                        )
+                    except (OSError, ValueError, KeyError, TypeError) as error:
+                        outcome = {"status": "TEMPORARY" if isinstance(error, OSError) else "INVALID",
+                                   "reason": "launcher_precondition", "detail": str(error)}
+                    dt_asset = round(time.monotonic() - t_asset, 4)
+                else:
+                    base_cmd = [
+                        str(launcher),
+                        str(req_path),
+                        str(catalog),
+                        str(policy_file),
+                        str(build),
+                        "--worker", str(worker),
+                        "--asset", asset_path,
+                        "--generation", generation,
+                        "--attempt-id", attempt_id,
+                        "--priority", "prewarm",
+                    ]
+                    if args.cold_cache:
+                        base_cmd.append("--cold-cache")
+                    cmd = [*ionice_prefix, *base_cmd] if ionice_prefix else base_cmd
 
-                try:
-                    outcome = json.loads(stdout) if stdout.strip() else {}
-                except ValueError:
-                    outcome = {"status": "UNKNOWN", "detail": (stdout + stderr)[-512:]}
+                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    active_child["proc"] = proc
+                    try:
+                        stdout, stderr = proc.communicate(timeout=135)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        stdout, stderr = proc.communicate()
+                    finally:
+                        active_child["proc"] = None
+                    dt_asset = round(time.monotonic() - t_asset, 4)
+
+                    try:
+                        outcome = json.loads(stdout) if stdout.strip() else {}
+                    except ValueError:
+                        outcome = {"status": "UNKNOWN", "detail": (stdout + stderr)[-512:]}
                 status = outcome.get("status", "UNKNOWN")
                 if status == "READY":
                     summary["produced"] += 1

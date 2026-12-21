@@ -23,7 +23,7 @@
 #include <utility>
 
 #ifndef PRISM_MONET_RELEASE
-#define PRISM_MONET_RELEASE "5.3.10"
+#define PRISM_MONET_RELEASE "5.4.0"
 #endif
 
 namespace monet::kde {

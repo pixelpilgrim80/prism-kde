@@ -13,8 +13,11 @@ import tempfile
 import time
 import uuid
 
-from catalogo import quarantine_corrupt_file, sync_dir
-from produttore import (MAX_ENTRY, bounded_read, interactive_wanted, recipe, validate, read_object)
+from catalogo import HelperUnavailable, Preempted, quarantine_corrupt_file, sync_dir
+from produttore import (InvalidInput, MAX_ENTRY, SourceUnavailable, bounded_read,
+                        interactive_wanted, produce, read_object, recipe, validate)
+
+DEFAULT_WORKER = (Path(__file__).resolve().parent / "worker.sh").resolve()
 
 
 def save(path, result):
@@ -171,71 +174,110 @@ def attempt(request, catalog, policy_file, build, worker, retry=False, asset=Non
                     raise ValueError("richiesta incompatibile o non valida")
                 if current is None or current["asset"] != asset:
                     save(request, {"source_sha256": key, "generation": generation, "asset": asset})
-            cmd = [worker, request, catalog, policy_file, build]
-            if priority != "interactive":
-                cmd.extend(["--priority", priority])
-            if cold_cache:
-                cmd.append("--cold-cache")
             result = {**identity, "attempts": count + 1}
-            preempted_sig = {"hit": False}
-            worker_proc = {"proc": None}
-            prev_term = None
-            if priority == "prewarm":
-                def _on_term(_signum, _frame):
-                    preempted_sig["hit"] = True
-                    child = worker_proc["proc"]
-                    if child is not None and child.poll() is None:
-                        try:
-                            child.terminate()
-                        except OSError:
-                            pass
-                prev_term = signal.signal(signal.SIGTERM, _on_term)
+            use_in_process = False
             try:
-                proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                worker_proc["proc"] = proc
+                use_in_process = (not worker.is_symlink()) and (worker.resolve() == DEFAULT_WORKER)
+            except OSError:
+                use_in_process = False
+            if use_in_process:
                 try:
-                    stdout, stderr = proc.communicate(timeout=130)
-                except subprocess.TimeoutExpired as error:
-                    proc.kill()
-                    proc.communicate()
-                    raise error
-                finally:
-                    worker_proc["proc"] = None
-                process = subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
-            except (OSError, subprocess.TimeoutExpired) as error:
-                result.update(status="TEMPORARY", reason="worker_launch_or_timeout", detail=str(error))
-            else:
-                if preempted_sig["hit"] and not target.exists():
-                    return {**identity, "status": "PREEMPTED", "reason": "sigterm"}
-                if target.is_symlink():
-                    raise ValueError("record READY inatteso: link")
-                if target.exists():
+                    answer = produce(request.resolve(), catalog, policy_file, build,
+                                     pause=None, priority=priority, cold_cache=cold_cache)
+                except Preempted as error:
+                    if not target.exists():
+                        return {**identity, "status": "PREEMPTED", "reason": str(error)}
                     validate(read_object(target), expected)
                     result.update(status="READY", reason="catalog_published",
-                                  persistence="confirmed", exit_code=process.returncode)
+                                  persistence="confirmed", exit_code=0)
+                except HelperUnavailable as error:
+                    result.update(status="TEMPORARY", reason=error.reason, helper=error.tool,
+                                  exit_code=2, detail=str(error)[-4096:])
+                except (SourceUnavailable, InvalidInput, OSError, ValueError, KeyError, TypeError,
+                        subprocess.SubprocessError) as error:
+                    status = ("TEMPORARY" if isinstance(error, SourceUnavailable)
+                              else "INVALID" if isinstance(error, InvalidInput) else "UNKNOWN")
+                    result.update(status=status, reason="worker_outcome", exit_code=2,
+                                  detail=str(error)[-4096:])
                 else:
-                    try:
-                        output = json.loads(process.stdout)
-                        status = output.get("status") if isinstance(output, dict) else None
-                    except (ValueError, UnicodeError):
-                        output = None
-                        status = None
-                    if status == "PREEMPTED" and process.returncode == 3:
-                        return {**identity, "status": "PREEMPTED",
-                                "reason": (output or {}).get("reason", "preempted")}
-                    if status == "BUSY" and process.returncode == 0:
+                    if answer == "PREEMPTED" and not target.exists():
+                        return {**identity, "status": "PREEMPTED", "reason": "interactive_pending"}
+                    if answer == "BUSY" and not target.exists():
                         return {**identity, "status": "BUSY", "reason": "worker_lock"}
-                    if status not in ("TEMPORARY", "INVALID", "UNKNOWN") or process.returncode != 2:
-                        status = "UNKNOWN"
-                    result.update(status=status, reason="worker_outcome", exit_code=process.returncode,
-                                  detail=(process.stdout + process.stderr)[-4096:].decode(errors="replace"))
-                    if (status == "TEMPORARY" and output.get("reason") in
-                            ("helper_failed_to_start", "helper_timeout")
-                            and output.get("helper") in ("prism-seed-5.x", "prism-monet-translator")):
-                        result.update(reason=output["reason"], helper=output["helper"])
-            finally:
-                if prev_term is not None:
-                    signal.signal(signal.SIGTERM, prev_term)
+                    if target.is_symlink():
+                        raise ValueError("record READY inatteso: link")
+                    if target.exists():
+                        validate(read_object(target), expected)
+                        result.update(status="READY", reason="catalog_published",
+                                      persistence="confirmed", exit_code=0)
+                    else:
+                        result.update(status="UNKNOWN", reason="worker_outcome", exit_code=2,
+                                      detail=f"unexpected producer answer: {answer}")
+            else:
+                cmd = [worker, request, catalog, policy_file, build]
+                if priority != "interactive":
+                    cmd.extend(["--priority", priority])
+                if cold_cache:
+                    cmd.append("--cold-cache")
+                preempted_sig = {"hit": False}
+                worker_proc = {"proc": None}
+                prev_term = None
+                if priority == "prewarm":
+                    def _on_term(_signum, _frame):
+                        preempted_sig["hit"] = True
+                        child = worker_proc["proc"]
+                        if child is not None and child.poll() is None:
+                            try:
+                                child.terminate()
+                            except OSError:
+                                pass
+                    prev_term = signal.signal(signal.SIGTERM, _on_term)
+                try:
+                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    worker_proc["proc"] = proc
+                    try:
+                        stdout, stderr = proc.communicate(timeout=130)
+                    except subprocess.TimeoutExpired as error:
+                        proc.kill()
+                        proc.communicate()
+                        raise error
+                    finally:
+                        worker_proc["proc"] = None
+                    process = subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    result.update(status="TEMPORARY", reason="worker_launch_or_timeout", detail=str(error))
+                else:
+                    if preempted_sig["hit"] and not target.exists():
+                        return {**identity, "status": "PREEMPTED", "reason": "sigterm"}
+                    if target.is_symlink():
+                        raise ValueError("record READY inatteso: link")
+                    if target.exists():
+                        validate(read_object(target), expected)
+                        result.update(status="READY", reason="catalog_published",
+                                      persistence="confirmed", exit_code=process.returncode)
+                    else:
+                        try:
+                            output = json.loads(process.stdout)
+                            status = output.get("status") if isinstance(output, dict) else None
+                        except (ValueError, UnicodeError):
+                            output = None
+                            status = None
+                        if status == "PREEMPTED" and process.returncode == 3:
+                            return {**identity, "status": "PREEMPTED",
+                                    "reason": (output or {}).get("reason", "preempted")}
+                        if status == "BUSY" and process.returncode == 0:
+                            return {**identity, "status": "BUSY", "reason": "worker_lock"}
+                        if status not in ("TEMPORARY", "INVALID", "UNKNOWN") or process.returncode != 2:
+                            status = "UNKNOWN"
+                        result.update(status=status, reason="worker_outcome", exit_code=process.returncode,
+                                      detail=(process.stdout + process.stderr)[-4096:].decode(errors="replace"))
+                        if (status == "TEMPORARY" and output.get("reason") in
+                                ("helper_failed_to_start", "helper_timeout")
+                                and output.get("helper") in ("prism-seed-5.x", "prism-monet-translator")):
+                            result.update(reason=output["reason"], helper=output["helper"])
+                finally:
+                    if prev_term is not None:
+                        signal.signal(signal.SIGTERM, prev_term)
             series = previous.get("series", 0)
             same = (previous.get("asset") == asset and previous.get("status") == result["status"]
                     and type(series) is int and 0 <= series < 1000000)

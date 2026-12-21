@@ -33,7 +33,7 @@ add_executable(prism-monet-bin variant/prism-monet-live.cpp variant/desktop-auto
 set_target_properties(prism-monet-bin PROPERTIES AUTOMOC ON)
 target_compile_features(prism-monet-bin PRIVATE cxx_std_20)
 target_include_directories(prism-monet-bin PRIVATE "{wallpaper_inc}")
-target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.3.10-test")
+target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.4.0-test")
 target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::ConfigCore)
 """
     # 1. Exact build (no seams)

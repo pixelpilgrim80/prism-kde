@@ -24,6 +24,13 @@ class Preempted(Exception):
     """Production was cleanly preempted by higher-priority interactive work."""
 
 
+class SourceChanged(Exception):
+    """Source file bytes changed between digest check and seed extraction."""
+
+
+_BUILD_DIGEST_CACHE = {}
+
+
 def sync_dir(path):
     flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
     fd = os.open(path, flags)
@@ -72,6 +79,45 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def file_sha256(path, limit=MAX_SOURCE, cold_cache=False):
+    """Stream-hash a regular file in 1 MiB chunks without buffering the whole image in RAM."""
+    h = hashlib.sha256()
+    total = 0
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        if cold_cache and hasattr(os, "posix_fadvise"):
+            try:
+                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            except OSError:
+                pass
+        with os.fdopen(fd, "rb") as stream:
+            fd = -1
+            while True:
+                chunk = stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if limit is not None and total > limit:
+                    raise ValueError(f"file oltre il limite: {path}")
+                h.update(chunk)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+    return h.hexdigest()
+
+
+def _cached_file_digest(path):
+    st = os.stat(path)
+    sig = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+    key = str(path)
+    cached = _BUILD_DIGEST_CACHE.get(key)
+    if cached is not None and cached[0] == sig:
+        return cached[1]
+    val = file_sha256(path, limit=None)
+    _BUILD_DIGEST_CACHE[key] = (sig, val)
+    return val
+
+
 def encode(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, indent=2).encode("utf-8")
 
@@ -88,7 +134,7 @@ def recipe(source_digest, build, generation):
     names = ("seed/prism-seed-5.x", "translator/prism-monet-translator",
              "m3e/libprism_m3e.a", "rmcc/libprism_rmcc.a")
     return {"schema": 1, "source_sha256": source_digest, "generation": generation,
-            "build_sha256": {name: digest((build / name).read_bytes()) for name in names},
+            "build_sha256": {name: _cached_file_digest(build / name) for name in names},
             "policy": POLICY, "profile": PROFILE, "seed_selection": 1,
             "translator_mode": "m3e-expressive-rmcc"}
 
@@ -144,9 +190,12 @@ def helper(tool, args, folder, env):
 
 
 def generate(image, payload, build, expected, staging):
-    suffix = ".png" if payload.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg"
-    snapshot = staging / ("source" + suffix)
-    snapshot.write_bytes(payload)
+    if payload is not None and not Path(image).is_file():
+        suffix = ".png" if payload.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg"
+        source_arg = staging / ("source" + suffix)
+        source_arg.write_bytes(payload)
+    else:
+        source_arg = Path(image)
     env = os.environ.copy()
     for name in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"):
         private = staging / name
@@ -158,8 +207,10 @@ def generate(image, payload, build, expected, staging):
                DBUS_SESSION_BUS_ADDRESS=f"unix:path={staging}/no-bus")
     seed_file = staging / "seed.json"
     helper(build / "seed/prism-seed-5.x",
-           ["--image", snapshot, "--select", 1, "--output", seed_file], staging, env)
+           ["--image", source_arg, "--select", 1, "--output", seed_file], staging, env)
     seed = json.loads(bounded_read(seed_file, MAX_ENTRY))
+    if seed.get("sha256") != expected["source_sha256"]:
+        raise SourceChanged("asset sostituito durante l'elaborazione")
     colors = staging / "colors"
     colors.mkdir()
     argb = seed["selected_seed"]["argb"]
