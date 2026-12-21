@@ -37,6 +37,8 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
+#include <KDarkLightSchedule>
+#include <KDarkLightScheduleProvider>
 
 #ifndef PRISM_MONET_RELEASE
 #define PRISM_MONET_RELEASE "5.x"
@@ -125,8 +127,88 @@ struct WallpaperSource {
     QJsonObject binding;
     QString unavailable;
     QString targetSize;
-    bool operator==(const WallpaperSource &) const = default;
+    QDateTime nextDayNightSwitchUtc;
+    bool operator==(const WallpaperSource &other) const {
+        return path == other.path && binding == other.binding
+            && unavailable == other.unavailable && targetSize == other.targetSize;
+    }
 };
+
+struct DayNightDecision {
+    bool valid = false;
+    bool isDark = false;
+    QDateTime nextSwitchUtc;
+    QString source;
+};
+
+QDateTime transitionMidpointUtc(const KDarkLightTransition &t) {
+    const auto start = t.startDateTime().toUTC();
+    const auto end = t.endDateTime().toUTC();
+    const qint64 span = std::max<qint64>(0, start.msecsTo(end));
+    return start.addMSecs(span / 2);
+}
+
+DayNightDecision evaluateDayNightSchedule(const KDarkLightSchedule &schedule,
+                                          const QDateTime &nowLocal,
+                                          const QString &sourceName) {
+    if (schedule.cycles().isEmpty()) return {};
+    const auto prev = schedule.previousTransition(nowLocal);
+    const auto next = schedule.nextTransition(nowLocal);
+    DayNightDecision out;
+    out.valid = true;
+    out.source = sourceName;
+    if (prev.has_value()) {
+        if (prev->test(nowLocal) == KDarkLightTransition::InProgress) {
+            const qreal prog = prev->progress(nowLocal);
+            const QDateTime mid = transitionMidpointUtc(*prev);
+            if (prev->type() == KDarkLightTransition::Morning) {
+                if (prog < 0.5) {
+                    out.isDark = true;
+                    out.nextSwitchUtc = mid;
+                } else {
+                    out.isDark = false;
+                    out.nextSwitchUtc = next ? transitionMidpointUtc(*next) : QDateTime();
+                }
+            } else {
+                if (prog < 0.5) {
+                    out.isDark = false;
+                    out.nextSwitchUtc = mid;
+                } else {
+                    out.isDark = true;
+                    out.nextSwitchUtc = next ? transitionMidpointUtc(*next) : QDateTime();
+                }
+            }
+        } else {
+            out.isDark = (prev->type() == KDarkLightTransition::Evening);
+            out.nextSwitchUtc = next ? transitionMidpointUtc(*next) : QDateTime();
+        }
+        return out;
+    }
+    if (next.has_value()) {
+        out.isDark = (next->type() == KDarkLightTransition::Morning);
+        out.nextSwitchUtc = transitionMidpointUtc(*next);
+        return out;
+    }
+    return {};
+}
+
+DayNightDecision resolveDayNightPhase(const KDarkLightSchedule *liveSchedule,
+                                      const QString &wallpaperStateStr,
+                                      const QDateTime &nowLocal) {
+    if (liveSchedule && !liveSchedule->cycles().isEmpty()) {
+        const auto d = evaluateDayNightSchedule(*liveSchedule, nowLocal, QStringLiteral("knighttime-live"));
+        if (d.valid) return d;
+    }
+    if (!wallpaperStateStr.isEmpty()) {
+        if (const auto parsed = KDarkLightSchedule::fromState(wallpaperStateStr)) {
+            const auto d = evaluateDayNightSchedule(*parsed, nowLocal, QStringLiteral("wallpaper-state"));
+            if (d.valid) return d;
+        }
+    }
+    // Standard KDarkLightSchedule default (06:00-06:30 morning, 18:00-18:30 evening) until knighttimed responds.
+    const auto fallback = KDarkLightSchedule::forecast(nowLocal);
+    return evaluateDayNightSchedule(fallback, nowLocal, QStringLiteral("knighttime-default"));
+}
 
 bool parseSolidColorArgb(const QJsonValue &val, quint32 &outArgb) {
     if (val.isUndefined() || val.isNull()) {
@@ -241,7 +323,8 @@ bool isPrismColorDescriptorFile(const QString &path) {
     return data.size() == 23 && rx.match(QString::fromLatin1(data)).hasMatch();
 }
 
-WallpaperSource wallpaper(const QString &connector) {
+WallpaperSource wallpaper(const QString &connector,
+                          const KDarkLightSchedule *liveSchedule = nullptr) {
     QByteArray output;
     QString error;
     if (!exec(qEnvironmentVariable("PRISM_MONET_HELPERS") + "/observer", {"-platform", "wayland", "--snapshot"}, 13000, output, error)) {
@@ -340,27 +423,36 @@ WallpaperSource wallpaper(const QString &connector) {
     QString path = local.path;
     const auto &variant = local.variant;
     QString packageEntry;
+    DayNightDecision dayNight;
     if (plugin == "org.kde.tiled") {
         if (!variant.isEmpty())
             return unavailable("org.kde.tiled: frammento non supportato");
         if (QFileInfo(path).isDir())
             return unavailable("org.kde.tiled: atteso file immagine statico");
     } else if (implicitDefault || QFileInfo(path).isDir()) {
-        // The configured URI does not reveal the active day/night blend.
-        if (variant == "day-night")
-            return unavailable("KPackage: fase o transizione giorno/notte non osservabile");
         const auto size = screen["qt_pixel_extent"].toArray();
         if (size.size() != 2 || size[0].toInt() <= 0 || size[1].toInt() <= 0)
             return unavailable("KPackage: risoluzione fisica dell'output non disponibile");
         auto packageUri = QUrl::fromLocalFile(path);
-        if (!variant.isEmpty()) packageUri.setFragment(variant);
         QStringList args{"--target", QString::number(size[0].toInt()) + 'x' + QString::number(size[1].toInt())};
-        if (implicitDefault) args << "--plasma-default";
-        else args << "--uri" << packageUri.toString(QUrl::FullyEncoded);
-        // DynamicMode controls how KDE constructs the URI; MediaProxy uses
-        // the URI fragment and the Plasma palette when it resolves the package.
-        if (variant.isEmpty() && frame.value("plasma_dark").isBool())
-            args << "--mode" << (frame["plasma_dark"].toBool() ? "dark" : "light");
+        if (variant == "day-night") {
+            dayNight = resolveDayNightPhase(
+                liveSchedule, p.value("DarkLightScheduleState").toString(), QDateTime::currentDateTime());
+            if (!dayNight.valid)
+                return unavailable("KPackage: impossibile determinare la fase giorno/notte");
+            // Strip #day-night so resolver selects the active phase image cleanly (light or dark).
+            if (implicitDefault) args << "--plasma-default";
+            else args << "--uri" << packageUri.toString(QUrl::FullyEncoded);
+            args << "--mode" << (dayNight.isDark ? "dark" : "light");
+        } else {
+            if (!variant.isEmpty()) packageUri.setFragment(variant);
+            if (implicitDefault) args << "--plasma-default";
+            else args << "--uri" << packageUri.toString(QUrl::FullyEncoded);
+            // DynamicMode controls how KDE constructs the URI; MediaProxy uses
+            // the URI fragment and the Plasma palette when it resolves the package.
+            if (variant.isEmpty() && frame.value("plasma_dark").isBool())
+                args << "--mode" << (frame["plasma_dark"].toBool() ? "dark" : "light");
+        }
         if (!exec(qEnvironmentVariable("PRISM_MONET_HELPERS") + "/resolver", args, 12000, output, error))
             return unavailable("KPackage: errore del resolver (" + error + ')');
 
@@ -415,7 +507,11 @@ WallpaperSource wallpaper(const QString &connector) {
         {"plugin", plugin}, {"image", image}};
     if (!packageEntry.isEmpty()) binding["package_entry"] = packageEntry;
     if (implicitDefault) binding["source_origin"] = "plasma_default_wallpaper_package";
-    return {canonical, binding, {}, targetSize};
+    if (dayNight.valid) {
+        binding["day_night_phase"] = dayNight.isDark ? QStringLiteral("dark") : QStringLiteral("light");
+        binding["day_night_source"] = dayNight.source;
+    }
+    return {canonical, binding, {}, targetSize, dayNight.nextSwitchUtc};
 }
 
 bool validSeed(const QString &argb) {
@@ -666,11 +762,28 @@ public:
         debounce_.setInterval(350);
         connect(&debounce_, &QTimer::timeout, this, [this] { scan("debounce"); });
         connect(&timer_, &QTimer::timeout, this, [this] { scan("poll"); });
+        dayNightTimer_.setSingleShot(true);
+        connect(&dayNightTimer_, &QTimer::timeout, this, [this] {
+            if (!stopping_ && watch_) {
+                qInfo().noquote() << "DAYNIGHT_TRANSITION_TIMER";
+                debounce_.start();
+            }
+        });
         if (watch_) {
             idlePollMs_ = configuredIdlePollMs();
             activePollMs_ = std::min(idlePollMs_, 5000);
             dbusConnected_ = QDBusConnection::sessionBus().connect(kService, kPath, kIface,
                     "wallpaperChanged", this, SLOT(onWallpaperChanged(uint)));
+            if (dbusConnected_) {
+                dayNightProvider_ = std::make_unique<KDarkLightScheduleProvider>();
+                connect(dayNightProvider_.get(), &KDarkLightScheduleProvider::scheduleChanged, this, [this] {
+                    dayNightLiveReady_ = true;
+                    if (!stopping_ && watch_) {
+                        qInfo().noquote() << "DAYNIGHT_SCHEDULE_CHANGED";
+                        debounce_.start();
+                    }
+                });
+            }
             setupConfigWatcher();
             timer_.start(activePollMs_);
         }
@@ -759,7 +872,11 @@ private:
                 updatePollInterval(false);
                 return;
             }
-            const auto source = wallpaper(connector_);
+            const KDarkLightSchedule liveSched =
+                (dayNightProvider_ && dayNightLiveReady_) ? dayNightProvider_->schedule() : KDarkLightSchedule();
+            const auto *schedPtr = liveSched.cycles().isEmpty() ? nullptr : &liveSched;
+            const auto source = wallpaper(connector_, schedPtr);
+            armDayNightTimer(source.nextDayNightSwitchUtc);
             const auto fingerprint = digestFile(source.path);
             qInfo().noquote() << "SCAN_ASSET" << id << fingerprint;
             if (fingerprint.isEmpty()) {
@@ -1019,7 +1136,10 @@ private:
     QString generate(const WallpaperSource &source, const QString &fingerprint,
                      const Desktop::SelectionObservation &observed, const QJsonObject &recipe, const QString &recipeId) {
         const auto stillCurrent = [&] {
-            const auto current = wallpaper(connector_);
+            const KDarkLightSchedule liveSched =
+                (dayNightProvider_ && dayNightLiveReady_) ? dayNightProvider_->schedule() : KDarkLightSchedule();
+            const auto *schedPtr = liveSched.cycles().isEmpty() ? nullptr : &liveSched;
+            const auto current = wallpaper(connector_, schedPtr);
             return current == source && digestFile(current.path) == fingerprint
                 && catalogPolicy() == recipe;
         };
@@ -1098,6 +1218,17 @@ private:
         debounce_.start();
     }
 
+    void armDayNightTimer(const QDateTime &nextSwitchUtc) {
+        if (!watch_ || stopping_ || !nextSwitchUtc.isValid()) {
+            dayNightTimer_.stop();
+            return;
+        }
+        const qint64 deltaMs = QDateTime::currentDateTimeUtc().msecsTo(nextSwitchUtc) + 500;
+        // Cap single-shot sleep to 1 hour so suspend/resume and DST changes are always caught promptly.
+        const int waitMs = static_cast<int>(std::clamp<qint64>(deltaMs, 1000, 3600LL * 1000LL));
+        dayNightTimer_.start(waitMs);
+    }
+
     void updatePollInterval(bool stable) {
         if (!watch_ || stopping_) return;
         const bool canUseIdle = (dbusConnected_ || !qEnvironmentVariableIsEmpty("PRISM_MONET_POLL_MS"))
@@ -1134,11 +1265,14 @@ private:
     QString lastDetail_;
     QFileSystemWatcher configWatcher_;
     QFileSystemWatcher potdWatcher_;
+    std::unique_ptr<KDarkLightScheduleProvider> dayNightProvider_;
+    bool dayNightLiveReady_ = false;
     QString configDir_;
     QString potdDir_;
     QString kdeglobalsPath_;
     QByteArray lastKdeglobalsDigest_;
     QTimer debounce_;
+    QTimer dayNightTimer_;
     QTimer timer_;
 };
 

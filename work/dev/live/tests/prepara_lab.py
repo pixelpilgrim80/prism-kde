@@ -29,12 +29,13 @@ def build_exact_and_lab(live_root=None, scratch=None):
 project(prism_monet_test LANGUAGES CXX)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui DBus)
 find_package(KF6Config REQUIRED)
+find_package(KNightTime REQUIRED)
 add_executable(prism-monet-bin variant/prism-monet-live.cpp variant/desktop-autorita.cpp)
 set_target_properties(prism-monet-bin PROPERTIES AUTOMOC ON)
 target_compile_features(prism-monet-bin PRIVATE cxx_std_20)
 target_include_directories(prism-monet-bin PRIVATE "{wallpaper_inc}")
-target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.4.3-test")
-target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::ConfigCore)
+target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.4.4-test")
+target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::ConfigCore KNightTime)
 """
     # 1. Exact build (no seams)
     exact_src = scratch / "exact-src"

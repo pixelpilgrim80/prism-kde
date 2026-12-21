@@ -18,7 +18,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed \
             git cmake ninja gcc extra-cmake-modules vulkan-headers \
-            qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma \
+            qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma knighttime \
             plasma-workspace kirigami libglvnd python util-linux binutils libarchive
 
       - name: Checkout repository

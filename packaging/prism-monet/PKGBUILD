@@ -1,11 +1,11 @@
 pkgbase=prism-monet
 pkgname=(prism-monet-runtime prism-monet-live)
-pkgver=5.4.3
+pkgver=5.4.4
 pkgrel=1
 arch=(x86_64)
 license=(GPL-3.0-or-later Apache-2.0 MIT)
 makedepends=(cmake ninja gcc extra-cmake-modules vulkan-headers
-             qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma python)
+             qt6-base qt6-declarative kconfig libkscreen kpackage kcoreaddons libplasma knighttime python)
 options=(!debug !strip staticlibs !lto)
 source=(prism-monet-source.tar.gz)
 sha256sums=(SOURCE_SHA256)
@@ -53,7 +53,7 @@ package_prism-monet-runtime() {
 package_prism-monet-live() {
   pkgdesc='PRISM Monet static wallpaper controller and systemd user unit'
   depends=("prism-monet-runtime=$pkgver-$pkgrel" glibc libgcc libstdc++
-           qt6-base kconfig systemd)
+           qt6-base kconfig knighttime systemd)
   conflicts=(prism-monet-alpha-live)
   replaces=(prism-monet-alpha-live)
   install=prism-monet-live.install
