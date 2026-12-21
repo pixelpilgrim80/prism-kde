@@ -60,7 +60,7 @@ Wallpaper (Wayland / KPackage)
 | **`Colors:Header` & `WM`** | `surface_container_high` / `on_surface` | `surface` / `on_surface_variant` | Stacco netto di superficie tra finestra attiva e inattiva |
 | **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Controlli neutri elevati, zero collisione con `Selection[Inactive]` |
 | **`Colors:Selection`** | `primary` (`alt: primary_dim`) / palette completa 10 ruoli | `primary_container` / palette completa 10 ruoli | Tavolozza semantica e funzionale completa su Selection, garantita `≥ 4.5:1` AA da `RMCC v2` |
-| **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Tooltip inverso nativo Material (`ForegroundLink = inverse_primary`) |
+| **`Colors:Tooltip`** | `inverse_surface` / `opposite.on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Tooltip inverso nativo Material (`ForegroundLink = inverse_primary`, `Normal > Inactive`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Pannelli scuri a contrasto in Light; scuro elevato (mai bianco) in Dark |
 | **Stati funzionali** | `positive` (verde), `warning` (ambra), `error` (rosso) | Stessa triade da singolo seed | Derivazione vettoriale pura da `error`, garantita `≥ 4.5:1` AA da `RMCC v2` |
 

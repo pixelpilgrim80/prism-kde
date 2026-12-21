@@ -60,7 +60,7 @@ Wallpaper (Wayland / KPackage)
 | **`Colors:Header` & `WM`** | `surface_container_high` / `on_surface` | `surface` / `on_surface_variant` | Clear surface separation between active and inactive windows |
 | **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Neutral elevated controls, zero collision with `Selection[Inactive]` |
 | **`Colors:Selection`** | `primary` (`alt: primary_dim`) / full 10-role palette | `primary_container` / full 10-role palette | Full semantic/functional palette on Selection, lifted to `≥ 4.5:1` AA by `RMCC v2` |
-| **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Native Material inverse tooltip (`ForegroundLink = inverse_primary`) |
+| **`Colors:Tooltip`** | `inverse_surface` / `opposite.on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Native Material inverse tooltip (`ForegroundLink = inverse_primary`, `Normal > Inactive`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Contrasting dark panels in Light mode; elevated dark (never white) in Dark mode |
 | **Functional states** | `positive` (green), `warning` (amber), `error` (red) | Same single-seed triad | Pure vector derivation from `error`, guaranteed `≥ 4.5:1` AA by `RMCC v2` |
 

@@ -114,8 +114,8 @@ Document map(const RoleValues& s) {
                 fg = "on_surface_variant";
                 fg_ctx = Context::opposite;
             } else {
-                fg = "inverse_on_surface";
-                fg_ctx = Context::main;
+                fg = "on_surface";
+                fg_ctx = Context::opposite;
             }
         } else {
             fg = inactive ? "on_surface_variant" : "on_surface";

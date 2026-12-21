@@ -124,6 +124,20 @@ int main() {
           }
         }
 
+        // Invariant: on every Active group, ForegroundNormal must have >= contrast than ForegroundInactive
+        {
+          std::map<std::string, double> norm_c, inac_c;
+          for (const auto& sl : rep.slots) {
+            if (sl.group.starts_with("Colors:") && sl.group.find("Inactive") == std::string::npos) {
+              if (sl.key == "ForegroundNormal") norm_c[sl.group] = sl.final_worst_contrast;
+              if (sl.key == "ForegroundInactive") inac_c[sl.group] = sl.final_worst_contrast;
+            }
+          }
+          for (const auto& [g, nc] : norm_c) {
+            CHECK(nc + 1e-9 >= inac_c.at(g));
+          }
+        }
+
         // Audit scope must NEVER mutate any color
         Settings audit_st = aa;
         audit_st.scope = Scope::Audit;
@@ -183,9 +197,12 @@ int main() {
       }
       std::exit(1);
     };
-    // Node 1A: Tooltip uses inverse_surface / inverse_on_surface / inverse_primary
+    // Node 1A: Tooltip uses inverse_surface / opposite.on_surface / inverse_primary (Normal > Inactive contrast)
     CHECK(find_slot(rep_l, "Colors:Tooltip", "BackgroundNormal").material_role == "inverse_surface");
-    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundNormal").material_role == "inverse_on_surface");
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundNormal").material_role == "on_surface");
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundNormal").opposite_context == true);
+    CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundNormal").final_worst_contrast >
+          find_slot(rep_l, "Colors:Tooltip", "ForegroundInactive").final_worst_contrast);
     CHECK(find_slot(rep_l, "Colors:Tooltip", "ForegroundLink").material_role == "inverse_primary");
     CHECK(find_slot(rep_d, "Colors:Tooltip", "BackgroundNormal").material_role == "inverse_surface");
     // Node 2A: Complementary Light is dark (inverse_surface), Dark is elevated dark (surface_container_highest)

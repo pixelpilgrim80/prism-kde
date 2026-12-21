@@ -384,7 +384,7 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
         fg_ref = {inactive ? "on_primary_container" : "on_primary", false};
       } else if (inverse_surface_group) {
         fg_ref = inactive ? RoleRef{"on_surface_variant", true}
-                          : RoleRef{"inverse_on_surface", false};
+                          : RoleRef{"on_surface", true};
       } else {
         fg_ref = {inactive ? "on_surface_variant" : "on_surface", false};
       }

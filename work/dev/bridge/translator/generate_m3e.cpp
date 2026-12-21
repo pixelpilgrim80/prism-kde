@@ -28,8 +28,8 @@
 
 namespace monet::kde {
 namespace {
-constexpr std::array<std::string_view, 21> kNeededRoles{
-    "error", "inverse_on_surface", "inverse_primary", "inverse_surface",
+constexpr std::array<std::string_view, 20> kNeededRoles{
+    "error", "inverse_primary", "inverse_surface",
     "on_primary", "on_primary_container", "on_surface", "on_surface_variant",
     "positive", "primary", "primary_container", "primary_dim", "secondary",
     "surface", "surface_container", "surface_container_high", "surface_container_highest",
