@@ -18,7 +18,7 @@ This repository includes or adapts algorithms and components from the following 
 - **License**: `Apache-2.0` (full license text in [`licenses/APACHE-2.0.txt`](licenses/APACHE-2.0.txt), upstream notice in [`licenses/MATERIAL-NOTICE.txt`](licenses/MATERIAL-NOTICE.txt))
 - **Used in**:
   - `work/dev/m3e/` — native C++20 implementation of `Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, `TonalPalette`, Material 3 Expressive (`SPEC_2025`: `Neutral`, `TonalSpot`, `Expressive`, `Vibrant`) and `CMF` (`SPEC_2026`, 1/2 seeds), aligned to upstream commit `e7dd2e6b54aa`.
-- **Original PRISM extensions (`GPL-3.0-or-later`)**: the single-seed triadic vector derivation of functional palettes (`positive = R(+120°)·error`, `warning = error + positive`), the KDE `5.3.9` semantic translator (`work/dev/bridge/adapter/kde_colors.cpp`), and the `RMCC v2` contrast guarantor (`work/dev/rmcc/`) are original PRISM Monet components licensed under `GPL-3.0-or-later`.
+- **Original PRISM extensions (`GPL-3.0-or-later`)**: the single-seed triadic vector derivation of functional palettes (`positive = R(+120°)·error`, `warning = error + positive`), the KDE `5.3.10` semantic translator (`work/dev/bridge/adapter/kde_colors.cpp`), and the `RMCC v2` contrast guarantor (`work/dev/rmcc/`) are original PRISM Monet components licensed under `GPL-3.0-or-later`.
 - **Disclaimer**: PRISM Monet is an independent community project and is not an official Google or KDE product.
 
 ## 3. OKLab Perceptual Color Space Formulas

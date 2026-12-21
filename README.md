@@ -17,7 +17,7 @@ Copying raw RGB values from one system to the other breaks meaning. **PRISM Mone
 
 ---
 
-## Chromatic Geometry & Single-Seed Vector Model (`5.3.9`)
+## Chromatic Geometry & Single-Seed Vector Model (`5.3.10`)
 
 The color engine operates in **HCT** (*Hue, Chroma, Tone*), a perceptual cylindrical coordinate space $(H, C, T)$ that admits an equivalent Cartesian vector representation in $\mathbb{R}^3$:
 
@@ -182,7 +182,7 @@ PRISM_LIVE_TEST_SCRATCH=/tmp/prism-test \
 
 **PRISM Monet** is licensed under **`GPL-3.0-or-later`** (see [`LICENSE`](LICENSE)). Every included or adapted component uses a license legally compatible with `GPL-3.0-or-later`, and all required upstream notices are shipped inside the binary packages (`/usr/share/licenses/prism-monet-runtime/`):
 
-- **PRISM Monet original C++20 code** (single-seed triadic model, KDE `5.3.9` semantic translator, `libprism_rmcc`, live controller, systemd unit, runtime scripts, test suite, packaging): **`GPL-3.0-or-later`**.
+- **PRISM Monet original C++20 code** (single-seed triadic model, KDE `5.3.10` semantic translator, `libprism_rmcc`, live controller, systemd unit, runtime scripts, test suite, packaging): **`GPL-3.0-or-later`**.
 - **KDE Plasma `PackageFinder` adaptations** (Paolo Capriotti, Fushan Wen): **`GPL-2.0-or-later`** (combined under `GPL-3.0-or-later`; original text in [`licenses/GPL-2.0-or-later.txt`](licenses/GPL-2.0-or-later.txt)).
 - **Google Material Color Utilities algorithms** (`Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026): **`Apache-2.0`** (compatible with GPLv3+; full text and notice in [`licenses/APACHE-2.0.txt`](licenses/APACHE-2.0.txt) and [`licenses/MATERIAL-NOTICE.txt`](licenses/MATERIAL-NOTICE.txt)).
 - **OKLab perceptual distance formulas** (Björn Ottosson): **`MIT` / Public Domain**.

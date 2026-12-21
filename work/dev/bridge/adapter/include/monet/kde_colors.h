@@ -50,7 +50,7 @@ struct Document {
     std::vector<Entry> colors;
     std::vector<Setting> settings;
 };
-// Exact roles consumed by the KDE 5.3.9 semantic mapping (ordered, stable).
+// Exact roles consumed by the KDE 5.3.10 semantic mapping (ordered, stable).
 std::span<const std::string_view> required_roles() noexcept;
 Document map(const RoleValues&);
 std::string serialize(const Document&);

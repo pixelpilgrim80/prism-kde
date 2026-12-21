@@ -17,7 +17,7 @@ Copiare valori RGB grezzi da un sistema all'altro ne altera il significato. **PR
 
 ---
 
-## Geometria dello spazio cromatico & Modello vettoriale da singolo seed (`5.3.9`)
+## Geometria dello spazio cromatico & Modello vettoriale da singolo seed (`5.3.10`)
 
 Il motore opera nello spazio percettivo cilindrico **HCT** (*Hue, Chroma, Tone*), $(H, C, T)$, che ammette una rappresentazione vettoriale cartesiana equivalente in $\mathbb{R}^3$:
 
@@ -182,7 +182,7 @@ PRISM_LIVE_TEST_SCRATCH=/tmp/prism-test \
 
 **PRISM Monet** è rilasciato sotto licenza **`GPL-3.0-or-later`** (vedi [`LICENSE`](LICENSE)). Ogni componente inclusa o adattata utilizza una licenza giuridicamente compatibile con la ridistribuzione sotto `GPL-3.0-or-later`, e tutte le note di attribuzione richieste vengono installate anche nei pacchetti binari (`/usr/share/licenses/prism-monet-runtime/`):
 
-- **Codice originale C++20 PRISM Monet** (modello triadico da singolo seed, traduttore semantico KDE `5.3.9`, `libprism_rmcc`, controller live, unit systemd, script runtime, suite di test, packaging): **`GPL-3.0-or-later`**.
+- **Codice originale C++20 PRISM Monet** (modello triadico da singolo seed, traduttore semantico KDE `5.3.10`, `libprism_rmcc`, controller live, unit systemd, script runtime, suite di test, packaging): **`GPL-3.0-or-later`**.
 - **Adattamenti da KDE Plasma `PackageFinder`** (Paolo Capriotti, Fushan Wen): **`GPL-2.0-or-later`** (combinati sotto `GPL-3.0-or-later`; testo originale in [`licenses/GPL-2.0-or-later.txt`](licenses/GPL-2.0-or-later.txt)).
 - **Algoritmi Google Material Color Utilities** (`Wu`/`WSMeans`/`Celebi`/`Score`, `HCT`/`CAM16`, `Blend.harmonize`, Material 3 Expressive / CMF 2026): **`Apache-2.0`** (pienamente compatibile con GPLv3+; testo completo e notice in [`licenses/APACHE-2.0.txt`](licenses/APACHE-2.0.txt) e [`licenses/MATERIAL-NOTICE.txt`](licenses/MATERIAL-NOTICE.txt)).
 - **Formule dello spazio percettivo OKLab** (Björn Ottosson): **`MIT` / Pubblico Dominio**.
