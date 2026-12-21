@@ -96,7 +96,8 @@ def _preempt_active_prewarm(queue, timeout_s=2.0):
 
 
 def attempt(request, catalog, policy_file, build, worker, retry=False, asset=None,
-            generation=None, attempt_id=None, priority="interactive", cold_cache=False):
+            generation=None, attempt_id=None, priority="interactive", cold_cache=False,
+            batch_worker=None):
     key = request.stem
     if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
         raise ValueError("chiave richiesta non valida")
@@ -183,7 +184,8 @@ def attempt(request, catalog, policy_file, build, worker, retry=False, asset=Non
             if use_in_process:
                 try:
                     answer = produce(request.resolve(), catalog, policy_file, build,
-                                     pause=None, priority=priority, cold_cache=cold_cache)
+                                     pause=None, priority=priority, cold_cache=cold_cache,
+                                     batch_worker=batch_worker)
                 except Preempted as error:
                     if not target.exists():
                         return {**identity, "status": "PREEMPTED", "reason": str(error)}

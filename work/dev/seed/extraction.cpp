@@ -161,7 +161,7 @@ PreparedRaster prepare(const QImage& image) {
 
 }  // namespace
 
-Extraction extract(const QString& path) {
+Extraction extract(const QString& path, bool with_preview) {
     const auto source = QFileInfo(path).absoluteFilePath();
     auto bytes = snapshot(source);
     const auto digest = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
@@ -211,8 +211,10 @@ Extraction extract(const QString& path) {
         separation = static_cast<int>(std::round(d));
     }
 
-    return {image.scaled(900, 600, Qt::KeepAspectRatio, Qt::SmoothTransformation),
-            source, QString::fromLatin1(digest), candidates, used_fallback,
+    QImage preview = with_preview
+                         ? image.scaled(900, 600, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                         : QImage();
+    return {std::move(preview), source, QString::fromLatin1(digest), candidates, used_fallback,
             zero_population, separation};
 }
 

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import shutil
 import subprocess
 import tempfile
@@ -169,6 +170,19 @@ class HelperUnavailable(ValueError):
         super().__init__(f"{self.tool}: {error}")
 
 
+def _isolated_env(folder):
+    env = os.environ.copy()
+    for name in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"):
+        private = folder / name
+        private.mkdir(mode=0o700, exist_ok=True)
+        env[name] = str(private)
+    env.pop("DISPLAY", None)
+    env.pop("WAYLAND_DISPLAY", None)
+    env.update(QT_QPA_PLATFORM="offscreen",
+               DBUS_SESSION_BUS_ADDRESS=f"unix:path={folder}/no-bus")
+    return env
+
+
 def helper(tool, args, folder, env):
     try:
         process = subprocess.Popen([str(tool), *map(str, args)], cwd=folder, env=env,
@@ -177,7 +191,7 @@ def helper(tool, args, folder, env):
         raise HelperUnavailable(tool, "helper_failed_to_start", error) from error
     with process:
         try:
-            _, diagnostic = process.communicate(timeout=120)
+            stdout, diagnostic = process.communicate(timeout=120)
         except subprocess.TimeoutExpired as error:
             process.kill()
             raise HelperUnavailable(tool, "helper_timeout", error) from error
@@ -187,49 +201,173 @@ def helper(tool, args, folder, env):
             raise
     if process.returncode:
         raise ValueError(f"{tool.name}: {diagnostic.strip()}")
+    return stdout
 
 
-def generate(image, payload, build, expected, staging):
+class BatchTranslator:
+    """Persistent headless C++20 worker (prism-monet-translator --batch-jsonl) for prewarm."""
+
+    def __init__(self, build):
+        self._tool = Path(build) / "translator/prism-monet-translator"
+        self._tmp = None
+        self._proc = None
+
+    def _ensure_started(self):
+        if self._proc is not None and self._proc.poll() is None:
+            return
+        self.close()
+        self._tmp = tempfile.TemporaryDirectory(prefix="prism-batch-")
+        folder = Path(self._tmp.name)
+        env = _isolated_env(folder)
+        try:
+            self._proc = subprocess.Popen(
+                [str(self._tool), "--batch-jsonl"],
+                cwd=folder,
+                env=env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+            )
+        except OSError as error:
+            self.close()
+            raise HelperUnavailable(self._tool, "helper_failed_to_start", error) from error
+
+    def produce_image(self, image_path, select_pos=1, timeout=120):
+        self._ensure_started()
+        req = {
+            "image": str(image_path),
+            "variant": PROFILE["variant"],
+            "spec": PROFILE["requested_spec"],
+            "contrast": PROFILE["contrast"],
+            "select": select_pos,
+        }
+        line = json.dumps(req, separators=(",", ":"), ensure_ascii=False) + "\n"
+        try:
+            self._proc.stdin.write(line)
+            self._proc.stdin.flush()
+            ready, _, _ = select.select([self._proc.stdout], [], [], timeout)
+            if not ready:
+                self.terminate_now()
+                raise HelperUnavailable(self._tool, "helper_timeout", "batch worker timeout")
+            response_line = self._proc.stdout.readline()
+        except HelperUnavailable:
+            raise
+        except BaseException:
+            self.terminate_now()
+            raise
+        if not response_line:
+            err = ""
+            if self._proc is not None and self._proc.stderr is not None:
+                try:
+                    err = self._proc.stderr.read().strip()
+                except OSError:
+                    pass
+            self.close()
+            raise ValueError(f"{self._tool.name}: {err or 'batch worker exited unexpectedly'}")
+        resp = json.loads(response_line)
+        if not isinstance(resp, dict) or not resp.get("ok"):
+            raise ValueError(f"{self._tool.name}: {(resp or {}).get('error', 'batch request failed')}")
+        return resp
+
+    def terminate_now(self):
+        proc = self._proc
+        self._proc = None
+        if proc is not None:
+            try:
+                if proc.poll() is None:
+                    proc.kill()
+                proc.wait(timeout=2)
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if self._tmp is not None:
+            try:
+                self._tmp.cleanup()
+            except OSError:
+                pass
+            self._tmp = None
+
+    def close(self):
+        proc = self._proc
+        self._proc = None
+        if proc is not None:
+            try:
+                if proc.stdin is not None:
+                    proc.stdin.close()
+            except OSError:
+                pass
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=2)
+            except OSError:
+                pass
+        if self._tmp is not None:
+            try:
+                self._tmp.cleanup()
+            except OSError:
+                pass
+            self._tmp = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, _exc_type, _exc, _tb):
+        self.close()
+        return False
+
+
+def _record_from_worker_response(image, expected, resp):
+    seed = resp["seed"]
+    if seed.get("sha256") != expected["source_sha256"]:
+        raise SourceChanged("asset sostituito durante l'elaborazione")
+    raw_schemes = resp["schemes"]
+    schemes = {}
+    for mode in MODES:
+        text = raw_schemes[mode]
+        schemes[mode] = {"text": text, "sha256": digest(text.encode())}
+    record = {
+        "recipe": expected,
+        "source_path": str(image),
+        "seed": {
+            "sha256": seed["sha256"],
+            "argb": seed["argb"],
+            "policy": seed["policy"],
+            "used_fallback": seed["used_fallback"],
+        },
+        "translator": resp["translator"],
+        "schemes": schemes,
+    }
+    validate(record, expected)
+    return record
+
+
+def generate(image, payload, build, expected, staging, batch_worker=None):
     if payload is not None and not Path(image).is_file():
         suffix = ".png" if payload.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg"
         source_arg = staging / ("source" + suffix)
         source_arg.write_bytes(payload)
     else:
         source_arg = Path(image)
-    env = os.environ.copy()
-    for name in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"):
-        private = staging / name
-        private.mkdir(mode=0o700)
-        env[name] = str(private)
-    env.pop("DISPLAY", None)
-    env.pop("WAYLAND_DISPLAY", None)
-    env.update(QT_QPA_PLATFORM="offscreen",
-               DBUS_SESSION_BUS_ADDRESS=f"unix:path={staging}/no-bus")
-    seed_file = staging / "seed.json"
-    helper(build / "seed/prism-seed-5.x",
-           ["--image", source_arg, "--select", 1, "--output", seed_file], staging, env)
-    seed = json.loads(bounded_read(seed_file, MAX_ENTRY))
-    if seed.get("sha256") != expected["source_sha256"]:
-        raise SourceChanged("asset sostituito durante l'elaborazione")
-    colors = staging / "colors"
-    colors.mkdir()
-    argb = seed["selected_seed"]["argb"]
-    t_args = ["--variant", PROFILE["variant"], "--spec", PROFILE["requested_spec"],
-              "--contrast", PROFILE["contrast"], "--seed", argb[2:], "--output", colors]
-    if PROFILE["variant"] == "cmf" and "secondary_seed" in seed:
-        t_args.extend(["--seed2", seed["secondary_seed"]["argb"][2:]])
-    helper(build / "translator/prism-monet-translator", t_args, staging, env)
-    schemes = {}
-    for mode in MODES:
-        content = bounded_read(colors / f"MonetKDE{mode}.colors", MAX_ENTRY)
-        schemes[mode] = {"text": content.decode(), "sha256": digest(content)}
-    record = {"recipe": expected, "source_path": str(image),
-              "seed": {"sha256": seed["sha256"], "argb": argb, "policy": seed["policy"],
-                       "used_fallback": seed["used_fallback"]},
-              "translator": json.loads(bounded_read(colors / "metadata.json", MAX_ENTRY)),
-              "schemes": schemes}
-    validate(record, expected)
-    return record
+    if batch_worker is not None:
+        resp = batch_worker.produce_image(source_arg, select_pos=1)
+        return _record_from_worker_response(image, expected, resp)
+    env = _isolated_env(staging)
+    t_args = [
+        "--image", source_arg,
+        "--select", 1,
+        "--variant", PROFILE["variant"],
+        "--spec", PROFILE["requested_spec"],
+        "--contrast", PROFILE["contrast"],
+        "--json-stdout",
+    ]
+    raw_json = helper(build / "translator/prism-monet-translator", t_args, staging, env)
+    resp = json.loads(raw_json)
+    if not isinstance(resp, dict) or not resp.get("ok"):
+        raise ValueError(f"prism-monet-translator: {(resp or {}).get('error', 'invalid response')}")
+    return _record_from_worker_response(image, expected, resp)
 
 
 def publish(staging, path, record, pause):

@@ -42,7 +42,7 @@ int main(int argc, char** argv) try {
         return 2;
     }
 
-    const auto computed = extract(parser.value(image));
+    const auto computed = extract(parser.value(image), /*with_preview=*/false);
     if (parser.isSet(output)) save_json(computed, position - 1, parser.value(output));
     else std::cout << QJsonDocument(result_json(computed, position - 1)).toJson().toStdString();
     return 0;

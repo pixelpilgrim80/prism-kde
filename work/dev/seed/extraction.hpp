@@ -17,7 +17,7 @@ struct Extraction {
     int separation_degrees;
 };
 
-Extraction extract(const QString& path);
+Extraction extract(const QString& path, bool with_preview = true);
 QJsonObject result_json(const Extraction& extraction, int index);
 void save_json(const Extraction& extraction, int index, const QString& path);
 }

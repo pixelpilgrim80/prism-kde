@@ -15,8 +15,8 @@ import time
 import urllib.parse
 import uuid
 
-from catalogo import (MAX_ENTRY, cleanup_incomplete_staging, encode, file_sha256,
-                      quarantine_corrupt_file, recipe, validate)
+from catalogo import (BatchTranslator, MAX_ENTRY, cleanup_incomplete_staging, encode,
+                      file_sha256, quarantine_corrupt_file, recipe, validate)
 from produttore import interactive_wanted, read_object
 from tentativo import DEFAULT_WORKER, attempt
 
@@ -348,6 +348,7 @@ def run_prewarm(args):
 
         stop_reason = {"reason": None}
         active_child = {"proc": None}
+        active_batch = {"worker": None}
 
         def _on_signal(signum, _frame):
             stop_reason["reason"] = f"signal_{signum}"
@@ -357,11 +358,16 @@ def run_prewarm(args):
                     child.terminate()
                 except OSError:
                     pass
+            bw = active_batch["worker"]
+            if bw is not None:
+                bw.terminate_now()
 
         prev_term = signal.signal(signal.SIGTERM, _on_signal)
         prev_int = signal.signal(signal.SIGINT, _on_signal)
         pid_file = queue / ".prewarm.orchestrator.pid"
         _write_pid(pid_file)
+        batch_ctx = BatchTranslator(build) if use_in_process else None
+        active_batch["worker"] = batch_ctx
         try:
             to_process = diff["missing"]
             if args.max_assets is not None:
@@ -383,6 +389,7 @@ def run_prewarm(args):
                             req_path.absolute(), catalog, policy_file, build, worker.absolute(),
                             retry=False, asset=asset_path, generation=generation,
                             attempt_id=attempt_id, priority="prewarm", cold_cache=args.cold_cache,
+                            batch_worker=batch_ctx,
                         )
                     except (OSError, ValueError, KeyError, TypeError) as error:
                         outcome = {"status": "TEMPORARY" if isinstance(error, OSError) else "INVALID",
@@ -444,6 +451,9 @@ def run_prewarm(args):
                         "elapsed_s": dt_asset,
                     })
         finally:
+            active_batch["worker"] = None
+            if batch_ctx is not None:
+                batch_ctx.close()
             _clear_pid(pid_file)
             signal.signal(signal.SIGTERM, prev_term)
             signal.signal(signal.SIGINT, prev_int)

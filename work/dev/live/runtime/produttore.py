@@ -91,7 +91,7 @@ def _clear_pid(path):
 
 
 def produce(request_path, catalog, policy_file, build, pause=None, priority="interactive",
-            cold_cache=False):
+            cold_cache=False, batch_worker=None):
     policy = structural(read_object, policy_file)
     source_digest = request_path.stem
     if len(source_digest) != 64 or any(c not in "0123456789abcdef" for c in source_digest):
@@ -157,7 +157,11 @@ def produce(request_path, catalog, policy_file, build, pause=None, priority="int
                 with tempfile.TemporaryDirectory(prefix=".staging-", dir=catalog) as stage:
                     folder = Path(stage)
                     try:
-                        result = generate(path, None, build, expected, folder)
+                        if batch_worker is not None:
+                            result = generate(path, None, build, expected, folder,
+                                              batch_worker=batch_worker)
+                        else:
+                            result = generate(path, None, build, expected, folder)
                     except SourceChanged as error:
                         raise SourceUnavailable(str(error)) from error
                     check_preempt(priority, queue)
