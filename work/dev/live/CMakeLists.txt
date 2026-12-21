@@ -15,7 +15,7 @@ target_link_libraries(prism-monet-bin PRIVATE Qt6::Core Qt6::Gui Qt6::DBus KF6::
 if(DEFINED PRISM_MONET_RELEASE)
     target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="${PRISM_MONET_RELEASE}")
 else()
-    target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.3.9")
+    target_compile_definitions(prism-monet-bin PRIVATE PRISM_MONET_RELEASE="5.3.10")
 endif()
 
 add_executable(prism-live-observer ../bridge/native_observer.cpp)

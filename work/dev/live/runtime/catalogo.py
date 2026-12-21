@@ -15,7 +15,7 @@ import time
 MODES = ("Light", "Dark")
 POLICY = "prism-m3e-p06"
 PROFILE = {"requested_spec": 2025, "effective_spec": 2025, "variant": "expressive",
-           "catalog": "m3e", "grammar": "5.3.9", "contrast": 0, "rmcc": "v2-conservative-aa"}
+           "catalog": "m3e", "grammar": "5.3.10", "contrast": 0, "rmcc": "v2-conservative-aa"}
 MAX_SOURCE = 128 * 1024 * 1024
 MAX_ENTRY = 1024 * 1024
 

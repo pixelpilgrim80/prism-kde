@@ -19,6 +19,10 @@ std::string rgb(std::uint32_t c) {
     if((c>>24)!=255)throw std::invalid_argument("KDE adapter R1 requires opaque resolved colors");
     return std::to_string((c>>16)&255)+","+std::to_string((c>>8)&255)+","+std::to_string(c&255);
 }
+double rel_lum(std::uint32_t c) {
+    auto lin=[](unsigned x){double v=x/255.;return v<=0.04045?v/12.92:std::pow((v+0.055)/1.055,2.4);};
+    return .2126*lin((c>>16)&255)+.7152*lin((c>>8)&255)+.0722*lin(c&255);
+}
 void add(Document& d,const RoleValues& s,std::string g,std::string k,std::string role,Context c,Category cat) {
     const auto& colors=c==Context::main?s.main:s.opposite;
     const auto it=colors.find(role);
@@ -76,8 +80,8 @@ Document map(const RoleValues& s) {
         Context alt_ctx=Context::main;
 
         if(selection) {
-            bg = inactive ? "secondary_container" : "primary";
-            alternate = bg;
+            bg = inactive ? "primary_container" : "primary";
+            alternate = inactive ? "primary_container" : "primary_dim";
         } else if(button) {
             bg = inactive ? "surface_container" : "surface_container_high";
             alternate = bg;
@@ -104,7 +108,7 @@ Document map(const RoleValues& s) {
         std::string fg="on_surface";
         Context fg_ctx=Context::main;
         if(selection) {
-            fg = inactive ? "on_secondary_container" : "on_primary";
+            fg = inactive ? "on_primary_container" : "on_primary";
         } else if(inverse_surface_group) {
             if(inactive) {
                 fg = "on_surface_variant";
@@ -122,6 +126,8 @@ Document map(const RoleValues& s) {
             ? Category::direct : Category::policy;
 
         add(d,s,g,"BackgroundNormal",bg,bg_ctx,bg_cat);
+        const std::uint32_t bg_argb = d.colors.back().argb;
+        const Context sel_ctx = (rel_lum(bg_argb) < 0.18) != dark ? Context::opposite : Context::main;
         add(d,s,g,"BackgroundAlternate",alternate,alt_ctx,Category::policy);
         add(d,s,g,"ForegroundNormal",fg,fg_ctx,fg_cat);
 
@@ -132,8 +138,14 @@ Document map(const RoleValues& s) {
             Category cat = Category::policy;
 
             if(selection) {
-                role = fg;
-                rctx = Context::main;
+                if(kv=="DecorationFocus") { role=fg; rctx=Context::main; }
+                else if(kv=="ForegroundInactive") { role="on_surface_variant"; rctx=sel_ctx; }
+                else if(kv=="ForegroundActive" || kv=="DecorationHover") { role="tertiary"; rctx=sel_ctx; }
+                else if(kv=="ForegroundLink") { role="primary"; rctx=sel_ctx; }
+                else if(kv=="ForegroundVisited") { role="secondary"; rctx=sel_ctx; }
+                else if(kv=="ForegroundPositive") { role="positive"; rctx=sel_ctx; }
+                else if(kv=="ForegroundNeutral") { role="warning"; rctx=sel_ctx; }
+                else { role="error"; rctx=sel_ctx; }
             } else if(inverse_surface_group) {
                 if(kv=="ForegroundInactive") { role="on_surface_variant"; rctx=Context::opposite; }
                 else if(kv=="ForegroundActive" || kv=="ForegroundLink" || kv=="DecorationFocus") {

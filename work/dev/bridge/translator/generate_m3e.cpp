@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PRISM Monet Translator 5.3.9 driver:
+// PRISM Monet Translator 5.3.10 driver:
 //   libprism_m3e (Material 3 Expressive / CMF 2026 + single-seed triadic functional palettes C++20)
-//   -> KDE 5.3.5 semantic role translator (monet::kde::map)
+//   -> KDE 5.3.10 semantic role translator (monet::kde::map, full Selection palette)
 //   -> libprism_rmcc (RMCC v2 conservative WCAG guarantor on TonalPalette T0..T100).
 #include <monet/kde_colors.h>
 #include "prism_rmcc/rmcc.hpp"
@@ -23,15 +23,15 @@
 #include <utility>
 
 #ifndef PRISM_MONET_RELEASE
-#define PRISM_MONET_RELEASE "5.3.9"
+#define PRISM_MONET_RELEASE "5.3.10"
 #endif
 
 namespace monet::kde {
 namespace {
-constexpr std::array<std::string_view, 20> kNeededRoles{
+constexpr std::array<std::string_view, 21> kNeededRoles{
     "error", "inverse_on_surface", "inverse_primary", "inverse_surface",
-    "on_primary", "on_secondary_container", "on_surface", "on_surface_variant",
-    "positive", "primary", "secondary", "secondary_container",
+    "on_primary", "on_primary_container", "on_surface", "on_surface_variant",
+    "positive", "primary", "primary_container", "primary_dim", "secondary",
     "surface", "surface_container", "surface_container_high", "surface_container_highest",
     "surface_container_low", "surface_container_lowest", "tertiary", "warning",
 };
@@ -258,7 +258,7 @@ int main(int argc, char** argv) try {
   metadata.imbue(std::locale::classic());
   metadata << "{\n"
            << "  \"adapter\": \"monet-kde-color-adapter-r1\",\n"
-           << "  \"grammar\": \"5.3.9\",\n"
+           << "  \"grammar\": \"5.3.10\",\n"
            << "  \"engine\": \"prism-m3e-cpp20\",\n"
            << "  \"seed_argb\": " << seed1_argb << ",\n";
   if (seed2_argb) metadata << "  \"seed2_argb\": " << *seed2_argb << ",\n";

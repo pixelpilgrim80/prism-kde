@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(PrismMonet VERSION 5.3.9 LANGUAGES CXX)
+project(PrismMonet VERSION 5.3.10 LANGUAGES CXX)
 
 include(CTest)
 

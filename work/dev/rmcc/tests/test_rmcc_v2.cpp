@@ -197,11 +197,19 @@ int main() {
     CHECK(find_slot(rep_l, "Colors:Header][Inactive", "BackgroundNormal").material_role == "surface");
     CHECK(find_slot(rep_l, "WM", "activeBackground").material_role == "surface_container_high");
     CHECK(find_slot(rep_l, "WM", "inactiveBackground").material_role == "surface");
-    // Node 4A & 5A: Button neutral elevated, no collision with Selection[Inactive]
+    // Node 4A & 5A (5.3.10): Button neutral elevated; Selection full chromatic palette + primary_container inactive
     CHECK(find_slot(rep_l, "Colors:Button", "BackgroundNormal").material_role == "surface_container_high");
     CHECK(find_slot(rep_l, "Colors:Button][Inactive", "BackgroundNormal").material_role == "surface_container");
     CHECK(find_slot(rep_l, "Colors:Selection", "BackgroundNormal").material_role == "primary");
-    CHECK(find_slot(rep_l, "Colors:Selection][Inactive", "BackgroundNormal").material_role == "secondary_container");
+    CHECK(find_slot(rep_l, "Colors:Selection", "BackgroundAlternate").material_role == "primary_dim");
+    CHECK(find_slot(rep_l, "Colors:Selection][Inactive", "BackgroundNormal").material_role == "primary_container");
+    CHECK(find_slot(rep_l, "Colors:Selection", "ForegroundPositive").material_role == "positive");
+    CHECK(find_slot(rep_l, "Colors:Selection", "ForegroundNeutral").material_role == "warning");
+    CHECK(find_slot(rep_l, "Colors:Selection", "ForegroundNegative").material_role == "error");
+    CHECK(find_slot(rep_l, "Colors:Selection", "ForegroundPositive").final_argb !=
+          find_slot(rep_l, "Colors:Selection", "ForegroundNormal").final_argb);
+    CHECK(find_slot(rep_d, "Colors:Selection", "ForegroundNegative").final_argb !=
+          find_slot(rep_d, "Colors:Selection", "ForegroundNormal").final_argb);
     // Node 6A: Functional roles positive / warning / error everywhere (no Button on_error_container)
     CHECK(find_slot(rep_l, "Colors:Window", "ForegroundPositive").material_role == "positive");
     CHECK(find_slot(rep_l, "Colors:Window", "ForegroundNeutral").material_role == "warning");

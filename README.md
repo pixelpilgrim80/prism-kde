@@ -41,7 +41,7 @@ On the 2D chromatic plane, the three vectors $(\vec{p}_R, \vec{p}_Y, \vec{p}_G)$
 
 ---
 
-## Architecture & Semantic Mapping (`5.3.9`)
+## Architecture & Semantic Mapping (`5.3.10`)
 
 ```text
 Wallpaper (Wayland / KPackage)
@@ -49,7 +49,7 @@ Wallpaper (Wayland / KPackage)
          └─▶ Material 3 Expressive / CMF 2026 Engine (libprism_m3e, C++20)
                ├─ 5 modern Google schemes (Expressive [default], TonalSpot, Neutral, Vibrant, CMF 1/2-seed)
                └─ Single-seed triadic functional palettes (0 hardcoded colors: p_G = R(+120°)·p_R, p_Y = p_R + p_G)
-                     └─▶ KDE 5.3.9 Semantic Translator + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
+                     └─▶ KDE 5.3.10 Semantic Translator + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
                            └─▶ Atomic SHA-256 Catalog + Live Controller (D-Bus, Prewarm, User Sovereignty)
 ```
 
@@ -59,7 +59,7 @@ Wallpaper (Wayland / KPackage)
 | **`Colors:View`** | `surface_container_lowest` / `on_surface` | `surface_container_lowest` / `on_surface_variant` | Content views & lists (`BackgroundAlternate = surface_container_low`) |
 | **`Colors:Header` & `WM`** | `surface_container_high` / `on_surface` | `surface` / `on_surface_variant` | Clear surface separation between active and inactive windows |
 | **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Neutral elevated controls, zero collision with `Selection[Inactive]` |
-| **`Colors:Selection`** | `primary` / `on_primary` | `secondary_container` / `on_secondary_container` | Crisp active selection + tonal inactive selection |
+| **`Colors:Selection`** | `primary` (`alt: primary_dim`) / full 10-role palette | `primary_container` / full 10-role palette | Full semantic/functional palette on Selection, lifted to `≥ 4.5:1` AA by `RMCC v2` |
 | **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Native Material inverse tooltip (`ForegroundLink = inverse_primary`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Contrasting dark panels in Light mode; elevated dark (never white) in Dark mode |
 | **Functional states** | `positive` (green), `warning` (amber), `error` (red) | Same single-seed triad | Pure vector derivation from `error`, guaranteed `≥ 4.5:1` AA by `RMCC v2` |
@@ -112,7 +112,7 @@ Build dependencies: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-module
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.3.9 \
+  -DPRISM_MONET_RELEASE=5.3.10 \
   -DBUILD_TESTING=OFF \
   -DPRISM_BUILD_DESKTOP=ON
 cmake --build build

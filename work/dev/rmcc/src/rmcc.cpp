@@ -300,8 +300,8 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
       RoleRef bg_ref{"surface", false};
       RoleRef alt_ref{"surface_container_low", false};
       if (selection) {
-        bg_ref = {inactive ? "secondary_container" : "primary", false};
-        alt_ref = bg_ref;
+        bg_ref = {inactive ? "primary_container" : "primary", false};
+        alt_ref = {inactive ? "primary_container" : "primary_dim", false};
       } else if (button) {
         bg_ref = {inactive ? "surface_container" : "surface_container_high", false};
         alt_ref = bg_ref;
@@ -339,8 +339,8 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
       SlotInput alt_in{group, "BackgroundAlternate", alt_ref.name, alt_role.palette,
                        alt_ref.opposite, SlotCategory::Surface, alt_role.argb, alt_role.tone, {}};
       SlotResult alt_res = refine_slot(alt_in, pool_for(alt_ref, alt_role), settings);
-      // Selection, Button and Tooltip keep BackgroundAlternate identical to BackgroundNormal.
-      if (selection || button || tooltip) {
+      // Selection[Inactive], Button and Tooltip keep BackgroundAlternate identical to BackgroundNormal.
+      if ((selection && inactive) || button || tooltip) {
         alt_res.final_argb = bg_res.final_argb;
         alt_res.changed = bg_res.changed;
         alt_res.refined_tone = bg_res.refined_tone;
@@ -381,7 +381,7 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
 
       RoleRef fg_ref{"on_surface", false};
       if (selection) {
-        fg_ref = {inactive ? "on_secondary_container" : "on_primary", false};
+        fg_ref = {inactive ? "on_primary_container" : "on_primary", false};
       } else if (inverse_surface_group) {
         fg_ref = inactive ? RoleRef{"on_surface_variant", true}
                           : RoleRef{"inverse_on_surface", false};
@@ -393,10 +393,21 @@ KdeSchemeReport refine_kde_scheme(const RoleSet& main_rs,
                       SlotCategory::Text, fg_role.argb, fg_role.tone, contexts};
       report.slots.push_back(refine_slot(fg_in, pool_for(fg_ref, fg_role), settings));
 
+      // For Selection, choose initial foreground context matching the actual polarity of bg
+      // (dark bg -> light foregrounds from dark=true set; light bg -> dark foregrounds from dark=false set).
+      const bool sel_opp = selection && ((relative_luminance(gbg.normal) < 0.18) != main_rs.dark);
+
       for (std::string_view key : extra_keys) {
         RoleRef rref;
         if (selection) {
-          rref = fg_ref;
+          if (key == "DecorationFocus") rref = fg_ref;
+          else if (key == "ForegroundInactive") rref = {"on_surface_variant", sel_opp};
+          else if (key == "ForegroundActive" || key == "DecorationHover") rref = {"tertiary", sel_opp};
+          else if (key == "ForegroundLink") rref = {"primary", sel_opp};
+          else if (key == "ForegroundVisited") rref = {"secondary", sel_opp};
+          else if (key == "ForegroundPositive") rref = {"positive", sel_opp};
+          else if (key == "ForegroundNeutral") rref = {"warning", sel_opp};
+          else rref = {"error", sel_opp};  // ForegroundNegative
         } else if (inverse_surface_group) {
           if (key == "ForegroundInactive") rref = {"on_surface_variant", true};
           else if (key == "ForegroundActive" || key == "ForegroundLink" ||

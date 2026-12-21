@@ -41,7 +41,7 @@ En el plano cromático 2D los tres vectores $(\vec{p}_R, \vec{p}_Y, \vec{p}_G)$ 
 
 ---
 
-## Arquitectura y mapeo semántico (`5.3.9`)
+## Arquitectura y mapeo semántico (`5.3.10`)
 
 ```text
 Wallpaper (Wayland / KPackage)
@@ -49,7 +49,7 @@ Wallpaper (Wayland / KPackage)
          └─▶ Motor Material 3 Expressive / CMF 2026 (libprism_m3e, C++20)
                ├─ 5 variantes modernas de Google (Expressive [predeterminado], TonalSpot, Neutral, Vibrant, CMF 1/2 semillas)
                └─ Paletas funcionales triádicas de semilla única (0 colores fijos: p_G = R(+120°)·p_R, p_Y = p_R + p_G)
-                     └─▶ Traductor Semántico KDE 5.3.9 + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
+                     └─▶ Traductor Semántico KDE 5.3.10 + RMCC v2 (libprism_rmcc, T0..T100 WCAG 2.2)
                            └─▶ Catálogo atómico SHA-256 + Live Controller (D-Bus, Prewarm, Soberanía del usuario)
 ```
 
@@ -59,7 +59,7 @@ Wallpaper (Wayland / KPackage)
 | **`Colors:View`** | `surface_container_lowest` / `on_surface` | `surface_container_lowest` / `on_surface_variant` | Vistas de contenido y listas (`BackgroundAlternate = surface_container_low`) |
 | **`Colors:Header` y `WM`** | `surface_container_high` / `on_surface` | `surface` / `on_surface_variant` | Separación clara de superficie entre ventana activa e inactiva |
 | **`Colors:Button`** | `surface_container_high` / `on_surface` | `surface_container` / `on_surface_variant` | Controles neutros elevados, cero colisión con `Selection[Inactive]` |
-| **`Colors:Selection`** | `primary` / `on_primary` | `secondary_container` / `on_secondary_container` | Selección activa nítida + selección inactiva tonal |
+| **`Colors:Selection`** | `primary` (`alt: primary_dim`) / paleta completa 10 roles | `primary_container` / paleta completa 10 roles | Paleta semántica y funcional completa en Selection, garantizada `≥ 4.5:1` AA por `RMCC v2` |
 | **`Colors:Tooltip`** | `inverse_surface` / `inverse_on_surface` | `inverse_surface` / `opposite.on_surface_variant` | Tooltip inverso nativo de Material (`ForegroundLink = inverse_primary`) |
 | **`Colors:Complementary`** | Light: `inverse_surface` · Dark: `surface_container_highest` | Light: `inverse_surface` · Dark: `surface_container_highest` | Paneles oscuros de contraste en Light; oscuro elevado (nunca blanco) en Dark |
 | **Estados funcionales** | `positive` (verde), `warning` (ámbar), `error` (rojo) | Misma tríada de semilla única | Derivación vectorial pura desde `error`, garantizada `≥ 4.5:1` AA por `RMCC v2` |
@@ -112,7 +112,7 @@ Dependencias de compilación: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cm
 cmake -S work -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
-  -DPRISM_MONET_RELEASE=5.3.9 \
+  -DPRISM_MONET_RELEASE=5.3.10 \
   -DBUILD_TESTING=OFF \
   -DPRISM_BUILD_DESKTOP=ON
 cmake --build build
