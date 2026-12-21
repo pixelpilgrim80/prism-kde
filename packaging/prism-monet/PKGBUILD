@@ -1,6 +1,6 @@
 pkgbase=prism-monet
 pkgname=(prism-monet-runtime prism-monet-live)
-pkgver=5.4.1
+pkgver=5.4.2
 pkgrel=1
 arch=(x86_64)
 license=(GPL-3.0-or-later Apache-2.0 MIT)

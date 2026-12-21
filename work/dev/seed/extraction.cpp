@@ -3,6 +3,7 @@
 
 #include "prism_m3e/seed.hpp"
 #include <QBuffer>
+#include <QColor>
 #include <QColorSpace>
 #include <QCryptographicHash>
 #include <QFile>
@@ -11,8 +12,10 @@
 #include <QJsonDocument>
 #include <QSaveFile>
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <vector>
 
@@ -161,10 +164,44 @@ PreparedRaster prepare(const QImage& image) {
 
 }  // namespace
 
+std::optional<prism::m3e::Argb> parse_prism_color_descriptor(const QByteArray& bytes) {
+    // Exact immutable synthetic descriptor for org.kde.color: "PRISM-COLOR:0xFFRRGGBB\n"
+    if (bytes.size() != 23 || !bytes.startsWith("PRISM-COLOR:0x") || bytes[22] != '\n')
+        return std::nullopt;
+    std::uint32_t value = 0;
+    const char* begin = bytes.constData() + 14;
+    const char* end = begin + 8;
+    const auto res = std::from_chars(begin, end, value, 16);
+    if (res.ec != std::errc{} || res.ptr != end || (value >> 24) != 0xFFu)
+        return std::nullopt;
+    return static_cast<prism::m3e::Argb>(value);
+}
+
 Extraction extract(const QString& path, bool with_preview) {
     const auto source = QFileInfo(path).absoluteFilePath();
     auto bytes = snapshot(source);
     const auto digest = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
+    if (const auto solid_argb = parse_prism_color_descriptor(bytes)) {
+        const auto argb = *solid_argb;
+        const auto hct = prism::m3e::hct_from_argb(argb);
+        QJsonArray candidates;
+        candidates.append(QJsonObject{
+            {"position", 1},
+            {"argb_uint32", qint64(argb)},
+            {"argb", "0x" + QString("%1").arg(argb, 8, 16, QChar('0')).toUpper()},
+            {"hex", "#" + QString("%1").arg(argb & 0xffffffu, 6, 16, QChar('0')).toUpper()},
+            {"hue", hct.hue},
+            {"chroma", hct.chroma},
+            {"tone", hct.tone},
+        });
+        QImage preview;
+        if (with_preview) {
+            preview = QImage(320, 200, QImage::Format_ARGB32);
+            preview.fill(QColor::fromRgba(argb));
+        }
+        return {std::move(preview), source, QString::fromLatin1(digest),
+                candidates, false, false, 0};
+    }
     auto image = decode(bytes);
     const auto prepared = prepare(image);
 

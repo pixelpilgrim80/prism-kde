@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <QCoreApplication>
+#include <QColor>
 #include <QCommandLineParser>
 #include <QDateTime>
 #include <QCryptographicHash>
@@ -127,6 +128,72 @@ struct WallpaperSource {
     bool operator==(const WallpaperSource &) const = default;
 };
 
+bool parseSolidColorArgb(const QJsonValue &val, quint32 &outArgb) {
+    if (val.isUndefined() || val.isNull()) {
+        // Default Plasma org.kde.color value from contents/config/main.xml
+        outArgb = 0xFF1D99F3u;
+        return true;
+    }
+    if (val.isObject()) {
+        const auto obj = val.toObject();
+        if (!obj.contains("argb") || !obj.value("argb").isDouble()) return false;
+        const double raw = obj.value("argb").toDouble(-1.0);
+        if (raw < 0.0 || raw > 4294967295.0) return false;
+        outArgb = (static_cast<quint32>(raw) & 0x00FFFFFFu) | 0xFF000000u;
+        return true;
+    }
+    if (val.isString()) {
+        const auto s = val.toString().trimmed();
+        if (s.isEmpty()) {
+            outArgb = 0xFF1D99F3u;
+            return true;
+        }
+        const QColor c = QColor::fromString(s);
+        if (c.isValid()) {
+            outArgb = (static_cast<quint32>(c.rgb()) & 0x00FFFFFFu) | 0xFF000000u;
+            return true;
+        }
+    }
+    return false;
+}
+
+QString materializeColorDescriptor(quint32 argb) {
+    const auto hex = QString("%1").arg(argb, 8, 16, QChar('0')).toUpper();
+    const QByteArray payload = "PRISM-COLOR:0x" + hex.toLatin1() + "\n";
+    const QString dirPath = stateDir() + "/synthetic";
+    if (!QDir().mkpath(dirPath)) return {};
+    ::chmod(QFile::encodeName(dirPath).constData(), 0700);
+    const QString dest = dirPath + "/color-" + hex + ".prism-color";
+    QFile existing(dest);
+    if (existing.exists() && !QFileInfo(dest).isSymLink() && existing.open(QIODevice::ReadOnly)) {
+        if (existing.readAll() == payload) return QFileInfo(dest).canonicalFilePath();
+    }
+    const QString tmp = dest + "." + QString::number(getpid()) + ".tmp";
+    QFile out(tmp);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) return {};
+    if (out.write(payload) != payload.size() || !out.flush()) {
+        out.remove();
+        return {};
+    }
+    ::fsync(out.handle());
+    out.close();
+    if (::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmp);
+        return {};
+    }
+    return QFileInfo(dest).canonicalFilePath();
+}
+
+bool isPrismColorDescriptorFile(const QString &path) {
+    QFileInfo info(path);
+    if (!info.isFile() || info.isSymLink() || info.size() != 23) return false;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const QByteArray data = f.read(23);
+    static const QRegularExpression rx("^PRISM-COLOR:0x[Ff]{2}[0-9A-Fa-f]{6}\n$");
+    return data.size() == 23 && rx.match(QString::fromLatin1(data)).hasMatch();
+}
+
 WallpaperSource wallpaper(const QString &connector) {
     QByteArray output;
     QString error;
@@ -161,8 +228,29 @@ WallpaperSource wallpaper(const QString &connector) {
     }
     const auto p = desktop["parameters"].toObject();
     const auto plugin = desktop["plugin"].toString();
-    if (!desktop["parameters_match_plugin"].toBool() || !desktop["parameters_stable_twice"].toBool()
-        || (plugin != "org.kde.image" && plugin != "org.kde.slideshow")
+    if (!desktop["parameters_match_plugin"].toBool() || !desktop["parameters_stable_twice"].toBool())
+        return {};
+
+    QString targetSize;
+    const auto screenPx = screen["qt_pixel_extent"].toArray();
+    if (screenPx.size() == 2 && screenPx[0].toInt() > 0 && screenPx[1].toInt() > 0)
+        targetSize = QString::number(screenPx[0].toInt()) + 'x' + QString::number(screenPx[1].toInt());
+
+    if (plugin == "org.kde.color") {
+        quint32 argb = 0;
+        if (!parseSolidColorArgb(p.value("Color"), argb))
+            return {{}, {}, QStringLiteral("org.kde.color: valore colore non valido"), targetSize};
+        const QString canonical = materializeColorDescriptor(argb);
+        if (canonical.isEmpty())
+            return {{}, {}, QStringLiteral("org.kde.color: impossibile salvare il descrittore colore"), targetSize};
+        const QString hex = QString("#%1").arg(argb & 0x00FFFFFFu, 6, 16, QChar('0')).toUpper();
+        QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
+            {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]},
+            {"plugin", plugin}, {"color", hex}};
+        return {canonical, binding, {}, targetSize};
+    }
+
+    if ((plugin != "org.kde.image" && plugin != "org.kde.slideshow" && plugin != "org.kde.tiled")
         || (plugin == "org.kde.image" && p["PreviewImage"] != "null")
         || p["ForceImageAnimation"].toBool())
         return {};
@@ -178,7 +266,12 @@ WallpaperSource wallpaper(const QString &connector) {
     QString path = local.path;
     const auto &variant = local.variant;
     QString packageEntry;
-    if (implicitDefault || QFileInfo(path).isDir()) {
+    if (plugin == "org.kde.tiled") {
+        if (!variant.isEmpty())
+            return unavailable("org.kde.tiled: frammento non supportato");
+        if (QFileInfo(path).isDir())
+            return unavailable("org.kde.tiled: atteso file immagine statico");
+    } else if (implicitDefault || QFileInfo(path).isDir()) {
         // The configured URI does not reveal the active day/night blend.
         if (variant == "day-night")
             return unavailable("KPackage: fase o transizione giorno/notte non osservabile");
@@ -244,13 +337,10 @@ WallpaperSource wallpaper(const QString &connector) {
     if (canonical.isEmpty())
         return unavailable("Immagine wallpaper locale non accessibile");
     QJsonObject binding{{"owner", frame["owner"]}, {"activity", activity}, {"connector", screen["connector"]},
-        {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]}, {"image", image}};
+        {"containment", desktop["containment"]}, {"screen", screen["plasma_index"]},
+        {"plugin", plugin}, {"image", image}};
     if (!packageEntry.isEmpty()) binding["package_entry"] = packageEntry;
     if (implicitDefault) binding["source_origin"] = "plasma_default_wallpaper_package";
-    QString targetSize;
-    const auto screenPx = screen["qt_pixel_extent"].toArray();
-    if (screenPx.size() == 2 && screenPx[0].toInt() > 0 && screenPx[1].toInt() > 0)
-        targetSize = QString::number(screenPx[0].toInt()) + 'x' + QString::number(screenPx[1].toInt());
     return {canonical, binding, {}, targetSize};
 }
 
@@ -619,7 +709,8 @@ private:
                 }
                 selection_ = observed;
                 const auto format = QImageReader::imageFormat(source.path);
-                if (format != "png" && format != "jpeg" && format != "jpg") {
+                if (format != "png" && format != "jpeg" && format != "jpg"
+                    && !isPrismColorDescriptorFile(source.path)) {
                     outcome = "SOURCE_UNSUPPORTED";
                     qInfo().noquote() << "SCAN_RESULT" << id << outcome;
                     record(outcome, source.path);
