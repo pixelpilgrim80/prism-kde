@@ -100,7 +100,12 @@ void check_container(const QByteArray& bytes, const QByteArray& format) {
             fail(QStringLiteral("SVGZ non valido: intestazione gzip assente."));
         return;
     }
-    if (format != "png") fail(QStringLiteral("Formato non supportato: usare PNG, JPEG o SVG/SVGZ."));
+    if (format == "webp") {
+        if (bytes.size() < 12 || !bytes.startsWith("RIFF") || bytes.mid(8, 4) != "WEBP")
+            fail(QStringLiteral("WebP non valido: intestazione RIFF/WEBP assente."));
+        return;
+    }
+    if (format != "png") fail(QStringLiteral("Formato non supportato: usare PNG, JPEG, WebP statico o SVG/SVGZ."));
     qsizetype offset = 8;
     while (offset + 12 <= bytes.size()) {
         const auto* b = reinterpret_cast<const unsigned char*>(bytes.constData() + offset);

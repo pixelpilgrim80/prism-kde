@@ -16,7 +16,13 @@
 #include <QCommandLineParser>
 #include <QDateTime>
 #include <QCryptographicHash>
+#include <QDBusArgument>
 #include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -61,7 +67,7 @@ void handlePosixSignal(int signum)
     }
 }
 
-QString galleryFingerprint()
+QString galleryFingerprint(const QStringList &extraDirs = {})
 {
     QStringList dirs;
     const auto explicitDir = qEnvironmentVariable("PRISM_MONET_PREWARM_GALLERY_DIR");
@@ -70,6 +76,10 @@ QString galleryFingerprint()
     } else {
         for (const auto &root : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
             dirs << (root + QStringLiteral("/wallpapers"));
+    }
+    for (const auto &extra : extraDirs) {
+        if (!extra.isEmpty() && !dirs.contains(extra))
+            dirs << extra;
     }
     QCryptographicHash hash(QCryptographicHash::Sha256);
     for (const auto &dirPath : dirs) {
@@ -128,6 +138,7 @@ struct WallpaperSource {
     QString unavailable;
     QString targetSize;
     QDateTime nextDayNightSwitchUtc;
+    QStringList slideshowDirs;
     bool operator==(const WallpaperSource &other) const {
         return path == other.path && binding == other.binding
             && unavailable == other.unavailable && targetSize == other.targetSize;
@@ -323,6 +334,41 @@ bool isPrismColorDescriptorFile(const QString &path) {
     return data.size() == 23 && rx.match(QString::fromLatin1(data)).hasMatch();
 }
 
+QStringList extractLocalSlideDirs(const QJsonValue &slidePathsVal) {
+    QStringList out;
+    const auto addOne = [&](const QString &raw) {
+        const auto trimmed = raw.trimmed();
+        if (trimmed.isEmpty() || trimmed.startsWith(QLatin1String("preferred://"))) return;
+        const auto local = PrismWallpaper::localSource(trimmed);
+        const QString p = local.path.isEmpty() ? trimmed : local.path;
+        const QFileInfo info(p);
+        if (info.isAbsolute() && info.isDir()) {
+            const QString canon = info.canonicalFilePath();
+            if (!canon.isEmpty() && !out.contains(canon)) out << canon;
+        }
+    };
+    if (slidePathsVal.isArray()) {
+        for (const auto &v : slidePathsVal.toArray())
+            if (v.isString()) addOne(v.toString());
+    } else if (slidePathsVal.isString()) {
+        for (const auto &part : slidePathsVal.toString().split(',', Qt::SkipEmptyParts))
+            addOne(part);
+    }
+    out.sort();
+    return out;
+}
+
+bool isSupportedStaticAssetFile(const QString &path) {
+    if (isPrismColorDescriptorFile(path)) return true;
+    QImageReader reader(path);
+    const auto format = reader.format().toLower();
+    if (format == "png" || format == "jpeg" || format == "jpg" || format == "svg" || format == "svgz")
+        return true;
+    if (format == "webp")
+        return !reader.supportsAnimation() && reader.imageCount() <= 1;
+    return false;
+}
+
 WallpaperSource wallpaper(const QString &connector,
                           const KDarkLightSchedule *liveSchedule = nullptr) {
     QByteArray output;
@@ -511,7 +557,9 @@ WallpaperSource wallpaper(const QString &connector,
         binding["day_night_phase"] = dayNight.isDark ? QStringLiteral("dark") : QStringLiteral("light");
         binding["day_night_source"] = dayNight.source;
     }
-    return {canonical, binding, {}, targetSize, dayNight.nextSwitchUtc};
+    const QStringList slideDirs = (plugin == "org.kde.slideshow")
+        ? extractLocalSlideDirs(p.value("SlidePaths")) : QStringList{};
+    return {canonical, binding, {}, targetSize, dayNight.nextSwitchUtc, slideDirs};
 }
 
 bool validSeed(const QString &argb) {
@@ -769,6 +817,8 @@ public:
                 debounce_.start();
             }
         });
+        slideshowProbeTimer_.setInterval(1000);
+        connect(&slideshowProbeTimer_, &QTimer::timeout, this, [this] { probeSlideshowSlide(); });
         if (watch_) {
             idlePollMs_ = configuredIdlePollMs();
             activePollMs_ = std::min(idlePollMs_, 5000);
@@ -877,6 +927,7 @@ private:
             const auto *schedPtr = liveSched.cycles().isEmpty() ? nullptr : &liveSched;
             const auto source = wallpaper(connector_, schedPtr);
             armDayNightTimer(source.nextDayNightSwitchUtc);
+            updateSlideshowProbe(source);
             const auto fingerprint = digestFile(source.path);
             qInfo().noquote() << "SCAN_ASSET" << id << fingerprint;
             if (fingerprint.isEmpty()) {
@@ -899,10 +950,7 @@ private:
                     selectionRevision_.clear();
                 }
                 selection_ = observed;
-                const auto format = QImageReader::imageFormat(source.path);
-                if (format != "png" && format != "jpeg" && format != "jpg"
-                    && format != "svg" && format != "svgz"
-                    && !isPrismColorDescriptorFile(source.path)) {
+                if (!isSupportedStaticAssetFile(source.path)) {
                     outcome = "SOURCE_UNSUPPORTED";
                     qInfo().noquote() << "SCAN_RESULT" << id << outcome;
                     record(outcome, source.path);
@@ -1038,13 +1086,14 @@ private:
             updatePollInterval(lastOutcomeStable_);
     }
 
-    void maybeStartPrewarm(const QString &generation, const QString &targetSize) {
+    void maybeStartPrewarm(const QString &generation, const QString &targetSize,
+                           const QStringList &extraDirs = {}) {
         if (stopping_ || !watch_) return;
         if (qEnvironmentVariable("PRISM_MONET_PREWARM_ENABLED") == "0") return;
         if (!active_.id.isEmpty() || producer_.state() != QProcess::NotRunning) return;
         if (prewarm_.state() != QProcess::NotRunning) return;
         const auto effectiveTarget = targetSize.isEmpty() ? QStringLiteral("2560x1600") : targetSize;
-        const auto key = generation + '|' + effectiveTarget + '|' + galleryFingerprint();
+        const auto key = generation + '|' + effectiveTarget + '|' + galleryFingerprint(extraDirs);
         if (prewarmCompletedKey_ == key) return;
         if (clock_.elapsed() < prewarmNextDue_) return;
         const auto prewarmBin = qEnvironmentVariable("PRISM_MONET_PREWARM");
@@ -1065,6 +1114,10 @@ private:
         };
         const auto galleryDir = qEnvironmentVariable("PRISM_MONET_PREWARM_GALLERY_DIR");
         if (!galleryDir.isEmpty()) args << "--gallery-dir" << galleryDir;
+        else {
+            for (const auto &extra : extraDirs)
+                args << "--extra-gallery-dir" << extra;
+        }
         prewarmGeneration_ = generation;
         prewarmActiveKey_ = key;
         prewarm_.setProgram(prewarmBin);
@@ -1152,7 +1205,7 @@ private:
             return considerProduction(source, fingerprint, recipe.value("generation").toString());
         }
         // Current wallpaper is confirmed READY in the catalog: safe to schedule low-priority prewarm.
-        maybeStartPrewarm(recipe.value("generation").toString(), source.targetSize);
+        maybeStartPrewarm(recipe.value("generation").toString(), source.targetSize, source.slideshowDirs);
         // The catalog can become READY without a trustworthy KDE selection.
         if (observed.id.isEmpty()) return "SELECTION_UNKNOWN";
         const auto result = Desktop::apply(fingerprint, recipeId, observed, selectionRevision_,
@@ -1218,6 +1271,63 @@ private:
         debounce_.start();
     }
 
+    void updateSlideshowProbe(const WallpaperSource &source) {
+        const bool isSlideshow = watch_ && !stopping_ && dbusConnected_
+            && source.binding.value("plugin").toString() == QLatin1String("org.kde.slideshow")
+            && source.binding.contains("screen") && !source.binding.value("owner").toString().isEmpty();
+        if (!isSlideshow) {
+            slideshowActive_ = false;
+            slideshowProbeTimer_.stop();
+            return;
+        }
+        slideshowActive_ = true;
+        slideshowOwner_ = source.binding.value("owner").toString();
+        slideshowScreen_ = static_cast<uint>(source.binding.value("screen").toInt(0));
+        slideshowLastImage_ = source.binding.value("image").toString();
+        if (!slideshowProbeTimer_.isActive())
+            slideshowProbeTimer_.start();
+    }
+
+    void probeSlideshowSlide() {
+        if (!watch_ || stopping_ || !dbusConnected_ || !slideshowActive_ || slideshowProbeInFlight_)
+            return;
+        if (debounce_.isActive() || producer_.state() != QProcess::NotRunning)
+            return;
+        auto msg = QDBusMessage::createMethodCall(
+            slideshowOwner_, QStringLiteral("/PlasmaShell"),
+            QStringLiteral("org.kde.PlasmaShell"), QStringLiteral("wallpaper"));
+        msg.setArguments({slideshowScreen_});
+        msg.setAutoStartService(false);
+        msg.setInteractiveAuthorizationAllowed(false);
+        slideshowProbeInFlight_ = true;
+        auto pending = QDBusConnection::sessionBus().asyncCall(msg, 1000);
+        auto *watcher = new QDBusPendingCallWatcher(pending, this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *w) {
+            slideshowProbeInFlight_ = false;
+            const auto reply = w->reply();
+            w->deleteLater();
+            if (!watch_ || stopping_ || !slideshowActive_) return;
+            if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().size() != 1) {
+                // Owner may have restarted; fall back to full scan to rebind cleanly.
+                debounce_.start();
+                return;
+            }
+            const QVariant v = reply.arguments().front();
+            QVariantMap map;
+            if (v.metaType() == QMetaType::fromType<QDBusArgument>())
+                map = qdbus_cast<QVariantMap>(v.value<QDBusArgument>());
+            else
+                map = v.toMap();
+            const QString plugin = map.value(QStringLiteral("wallpaperPlugin")).toString();
+            const QString image = map.value(QStringLiteral("Image")).toString();
+            if (plugin != QLatin1String("org.kde.slideshow") || image != slideshowLastImage_) {
+                slideshowLastImage_ = image;
+                qInfo().noquote() << "SLIDESHOW_CHANGED" << plugin << image;
+                scan("slideshow");
+            }
+        });
+    }
+
     void armDayNightTimer(const QDateTime &nextSwitchUtc) {
         if (!watch_ || stopping_ || !nextSwitchUtc.isValid()) {
             dayNightTimer_.stop();
@@ -1273,7 +1383,13 @@ private:
     QByteArray lastKdeglobalsDigest_;
     QTimer debounce_;
     QTimer dayNightTimer_;
+    QTimer slideshowProbeTimer_;
     QTimer timer_;
+    bool slideshowActive_ = false;
+    bool slideshowProbeInFlight_ = false;
+    QString slideshowOwner_;
+    uint slideshowScreen_ = 0;
+    QString slideshowLastImage_;
 };
 
 int main(int argc, char **argv)

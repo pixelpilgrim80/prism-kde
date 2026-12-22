@@ -22,7 +22,7 @@ from tentativo import DEFAULT_WORKER, attempt
 
 DEFAULT_LAUNCHER = (Path(__file__).resolve().parent / "launcher.sh").resolve()
 MAX_IMAGE_BYTES = 64 * 1024 * 1024
-IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def is_supported_image(path):
@@ -31,10 +31,17 @@ def is_supported_image(path):
         if not path.is_file() or path.is_symlink() or info.st_size <= 0 or info.st_size > MAX_IMAGE_BYTES:
             return False
         with path.open("rb") as stream:
-            header = stream.read(8)
+            header = stream.read(32)
     except OSError:
         return False
-    return header.startswith(b"\x89PNG\r\n\x1a\n") or header.startswith(b"\xff\xd8\xff")
+    if header.startswith(b"\x89PNG\r\n\x1a\n") or header.startswith(b"\xff\xd8\xff"):
+        return True
+    if len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        # Reject animated WebP (VP8X animation flag bit 0x02 at byte 20).
+        if len(header) >= 21 and header[12:16] == b"VP8X" and (header[20] & 0x02):
+            return False
+        return True
+    return False
 
 
 def recipe_id_qt_compat(policy):
@@ -43,7 +50,7 @@ def recipe_id_qt_compat(policy):
     return hashlib.sha256(canonical).hexdigest()
 
 
-def discover_gallery_entries(gallery_dirs=None, gallery_model_json=None):
+def discover_gallery_entries(gallery_dirs=None, gallery_model_json=None, extra_gallery_dirs=None):
     """Discover static wallpaper candidates (direct files and Wallpaper/Images KPackages)."""
     entries = []
     if gallery_model_json is not None:
@@ -67,6 +74,10 @@ def discover_gallery_entries(gallery_dirs=None, gallery_model_json=None):
         for root in [data_home, *data_dirs.split(":")]:
             if root:
                 dirs.append(Path(root) / "wallpapers")
+    if extra_gallery_dirs:
+        for extra in extra_gallery_dirs:
+            if extra:
+                dirs.append(Path(extra))
 
     seen = set()
     for base in dirs:
@@ -313,7 +324,7 @@ def run_prewarm(args):
             else:
                 cleaned_staging = cleanup_incomplete_staging(catalog)
 
-        entries = discover_gallery_entries(args.gallery_dir, args.gallery_model_json)
+        entries = discover_gallery_entries(args.gallery_dir, args.gallery_model_json, args.extra_gallery_dir)
         responses = resolve_gallery(entries, resolver, target_w, target_h)
         diff = build_declarative_diff(
             responses, catalog, policy, build,
@@ -473,6 +484,7 @@ def main():
     parser.add_argument("--launcher", type=Path, default=Path(__file__).with_name("launcher.sh"))
     parser.add_argument("--worker", type=Path, default=Path(__file__).with_name("worker.sh"))
     parser.add_argument("--gallery-dir", action="append", default=None)
+    parser.add_argument("--extra-gallery-dir", action="append", default=None)
     parser.add_argument("--gallery-model-json", type=Path, default=None)
     parser.add_argument("--target", default="2560x1600")
     parser.add_argument("--low-priority", action="store_true")
