@@ -69,15 +69,15 @@ Wallpaper (Wayland / KPackage)
 ## Características principales
 
 - **Núcleo determinista 100% C++20**: paridad bit-exact con Google Material Color Utilities (`576/576` combinaciones = `33.984/33.984` roles verificados frente al Kotlin upstream) + `RMCC v2` verificado en `60/60` esquemas KDE (`8.520` ranuras, `0` infracciones AA, `0 UNSAT`).
-- **Catálogo atómico por digest y Prewarm en segundo plano**: almacena pares Light/Dark por SHA-256 del fondo y `recipe_id` (`static-<sha256>`). Precataloga la galería de fondos con baja prioridad (`nice 19`, `ionice -c 3`) solo cuando el fondo activo está `READY`, con preferencia inmediata (`INTERACTIVE > PREWARM`).
-- **Reactividad con bajo consumo**: enganche D-Bus en `org.kde.plasmashell` (`wallpaperChanged`) + `QFileSystemWatcher` sobre `~/.config/kdeglobals` (~350 ms al cambiar de esquema) + sondeo adaptativo de seguridad (`30 s` en reposo, `5 s` en transición; `PRISM_MONET_POLL_MS`).
+- **Catálogo atómico por digest y Prewarm C++20 persistente**: almacena pares Light/Dark por SHA-256 del fondo y `recipe_id` (`static-<sha256>`). Emplea un runtime en proceso sin copias y un worker C++20 persistente sin GUI (`--batch-jsonl`, sin `Qt6::Widgets`, ~58 ms/fondo) con baja prioridad (`nice 19`, `ionice -c 3`), incluyendo carpetas `SlidePaths` de Presentación, con preferencia inmediata (`INTERACTIVE > PREWARM`).
+- **Reactividad con bajo consumo**: enganche D-Bus en `org.kde.plasmashell` (`wallpaperChanged`), sonda D-Bus asíncrona en proceso a 1 Hz para `org.kde.slideshow` (~0% CPU en reposo), suscripción `KNightTime` (`org.kde.NightTime.Manager`) + temporizador exacto para `#day-night`, `QFileSystemWatcher` sobre `~/.config/kdeglobals` (~350 ms) y `~/.cache/plasma_engine_potd/`, además de sondeo adaptativo de seguridad (`30 s` en reposo, `5 s` en transición; `PRISM_MONET_POLL_MS`).
 - **Soberanía del usuario y resiliencia**:
   - Los esquemas ajenos (p. ej. Breeze) nunca se sobrescriben; PRISM actualiza únicamente sus propias ranuras `PrismMonetLight` / `PrismMonetDark`.
   - Las ediciones manuales (`MANUAL_CHANGE_PRESERVED`) permanecen protegidas indefinidamente sin TTL (ver [CONTRATTO-STATO.md](work/dev/live/CONTRATTO-STATO.md)).
   - Escrituras atómicas con `fsync`, cuarentena forense automática (`.quarantine/`), reconciliación tras fallos al iniciar y `--restore` limpio.
 - **Inicio automático**: unidad de usuario systemd `prism-monet.service` habilitada en `graphical-session.target`.
 
-> **Alcance actual**: complementos de fondo estáticos y deterministas de KDE Plasma 6 — **Imagen** (`org.kde.image`, imágenes locales, KPackages estáticos y `#day-night` con horario solar automático o manual mediante `KNightTime`), **Presentación** (`org.kde.slideshow`), **Color plano** (`org.kde.color`, semilla exacta), **Mosaico** (`org.kde.tiled`), **Imagen del día** (`org.kde.potd`, observador de caché local) y **Haenau** (`org.kde.haenau`, SVGZ). Los fondos animados continuos (`Hunyango`, vídeo) y la selección interactiva de variante/contraste están planificados para versiones posteriores.
+> **Alcance actual**: complementos de fondo estáticos y deterministas de KDE Plasma 6 — **Imagen** (`org.kde.image`, PNG/JPEG/WebP estático, KPackages estáticos y `#day-night` con horario solar automático o manual mediante `KNightTime`), **Presentación** (`org.kde.slideshow`, seguimiento D-Bus a 1 Hz + prewarm de `SlidePaths`), **Color plano** (`org.kde.color`, semilla exacta), **Mosaico** (`org.kde.tiled`), **Imagen del día** (`org.kde.potd`, observador de caché local) y **Haenau** (`org.kde.haenau`, SVGZ). Los fondos animados continuos (`Hunyango`, vídeo) y la selección interactiva de variante/contraste están planificados para versiones posteriores.
 
 ---
 
@@ -106,7 +106,7 @@ systemctl --user start prism-monet.service
 
 ### 2. Otras distribuciones Linux (CMake genérico, KDE Plasma 6)
 
-Dependencias de compilación: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modules`, `vulkan-headers`, `qt6-base`, `qt6-declarative`, `kconfig`, `libkscreen`, `kpackage`, `kcoreaddons`, `libplasma`, `python3`, `util-linux` (`ionice`).
+Dependencias de compilación: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modules`, `vulkan-headers`, `qt6-base`, `qt6-declarative`, `qt6-svg`, `kconfig`, `libkscreen`, `kpackage`, `kcoreaddons`, `libplasma`, `knighttime`, `python3`, `util-linux` (`ionice`).
 
 ```bash
 cmake -S work -B build -G Ninja \

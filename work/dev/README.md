@@ -1,13 +1,13 @@
-# PRISM Monet 5.3.10 Development Layout
+# PRISM Monet 5.4.x Development Layout
 
 Clean, 100% active C++20 and runtime layout in `work/dev/`:
 
 - `m3e/` — `libprism_m3e`: pure C++20 Seed P06 (`Wu → WSMeans → Celebi → Score`), Material 3 Expressive (`SPEC_2025`) / CMF 2026 (`SPEC_2026`, 1/2 seeds) engine, and single-seed triadic functional palettes (`positive = R(+120°)·error`, `warning = error + positive`, zero hardcoded colors).
 - `rmcc/` — `libprism_rmcc`: RMCC v2 conservative WCAG 2.2 guarantor on continuous `TonalPalette` (`T0..T100`) implementing the KDE 5.3.10 semantic grammar (including full Selection palette).
-- `seed/` — `prism-seed-5.x`: wallpaper image loader and Seed P06 CLI wrapper.
-- `bridge/` — `prism-monet-translator` (`translator/generate_m3e.cpp` + `adapter/kde_colors.cpp`), standalone KDE color adapter, and Wayland observer (`native_observer.cpp`).
+- `seed/` — `prism-seed-5.x`: wallpaper loader (PNG/JPEG/static WebP/SVGZ + exact `PRISM-COLOR` descriptor) and Seed P06 CLI/GUI wrapper.
+- `bridge/` — `prism-monet-translator` (`translator/generate_m3e.cpp` + `adapter/kde_colors.cpp` + shared `extraction.cpp`, supporting `--image --json-stdout` and persistent `--batch-jsonl` worker), standalone KDE color adapter, and Wayland observer (`native_observer.cpp`).
 - `wallpaper/native/` — KPackage/static wallpaper resolver (`PackageFinder` adaptation).
-- `live/` — `prism-monet-bin` systemd user daemon, atomic catalog (`catalogo.py`), prewarm (`prewarm.py`), and isolated `Q02–Q06` test suite.
+- `live/` — `prism-monet-bin` systemd user daemon (`org.kde.image` incl. `#day-night` via `KNightTime`, `org.kde.slideshow` 1 Hz probe, `org.kde.color`, `org.kde.tiled`, `org.kde.potd`, `org.kde.haenau`), in-process atomic catalog (`catalogo.py`), prewarm (`prewarm.py`), and isolated `Q02–Q06` test suite.
 
 ## Building & Running Unit Tests (Pure C++20, Zero KDE/Qt Required)
 

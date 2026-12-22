@@ -69,15 +69,15 @@ Wallpaper (Wayland / KPackage)
 ## Key Features
 
 - **100% C++20 Deterministic Core**: bit-exact parity with Google Material Color Utilities (`576/576` combinations = `33,984/33,984` roles verified against upstream Kotlin) + `RMCC v2` verified across `60/60` KDE schemes (`8,520` slots, `0` AA violations, `0 UNSAT`).
-- **Atomic Digest Catalog & Background Prewarm**: caches Light/Dark pairs by wallpaper SHA-256 and `recipe_id` (`static-<sha256>`). Pre-catalogs the wallpaper gallery at low priority (`nice 19`, `ionice -c 3`) only after the active wallpaper is `READY`, with immediate preemption (`INTERACTIVE > PREWARM`).
-- **Low-Overhead Reactivity**: D-Bus hook on `org.kde.plasmashell` (`wallpaperChanged`) + `QFileSystemWatcher` on `~/.config/kdeglobals` (~350 ms on color scheme switch) + adaptive safety polling (`30 s` idle, `5 s` in transition; `PRISM_MONET_POLL_MS`).
+- **Atomic Digest Catalog & Persistent C++20 Prewarm**: caches Light/Dark pairs by wallpaper SHA-256 and `recipe_id` (`static-<sha256>`). Uses an in-process zero-copy runtime and a persistent headless C++20 worker (`--batch-jsonl`, no `Qt6::Widgets`, ~58 ms/wallpaper) at low priority (`nice 19`, `ionice -c 3`) including custom slideshow `SlidePaths`, with immediate preemption (`INTERACTIVE > PREWARM`).
+- **Low-Overhead Reactivity**: D-Bus hook on `org.kde.plasmashell` (`wallpaperChanged`), 1 Hz async in-process D-Bus slide probe for `org.kde.slideshow` (~0% idle CPU), `KNightTime` subscription (`org.kde.NightTime.Manager`) + exact transition timer for `#day-night`, `QFileSystemWatcher` on `~/.config/kdeglobals` (~350 ms) and `~/.cache/plasma_engine_potd/`, plus adaptive safety polling (`30 s` idle, `5 s` in transition; `PRISM_MONET_POLL_MS`).
 - **User Sovereignty & Resilience**:
   - Foreign schemes (e.g. Breeze) are never overwritten; PRISM updates only its own `PrismMonetLight` / `PrismMonetDark` slots.
   - Manual user edits (`MANUAL_CHANGE_PRESERVED`) remain protected indefinitely with no TTL (see [CONTRATTO-STATO.md](work/dev/live/CONTRATTO-STATO.md)).
   - Atomic writes with `fsync`, automatic forensic quarantine (`.quarantine/`), crash reconciliation on startup, and clean `--restore`.
 - **Automatic Startup**: systemd user unit `prism-monet.service` enabled on `graphical-session.target`.
 
-> **Current scope**: static and deterministic KDE Plasma 6 wallpaper plugins — **Image** (`org.kde.image`, local images, static KPackages and `#day-night` automatic solar & manual `KNightTime` schedules), **Slideshow** (`org.kde.slideshow`), **Plain Color** (`org.kde.color`, exact single-seed), **Tiled** (`org.kde.tiled`), **Picture of the Day** (`org.kde.potd`, local cache watcher), and **Haenau** (`org.kde.haenau`, SVGZ). Continuous animated wallpapers (`Hunyango`, videos) and interactive variant/contrast selection are planned for upcoming releases.
+> **Current scope**: static and deterministic KDE Plasma 6 wallpaper plugins — **Image** (`org.kde.image`, PNG/JPEG/static WebP, static KPackages and `#day-night` automatic solar & manual `KNightTime` schedules), **Slideshow** (`org.kde.slideshow`, 1 Hz D-Bus tracking + `SlidePaths` prewarm), **Plain Color** (`org.kde.color`, exact single-seed), **Tiled** (`org.kde.tiled`), **Picture of the Day** (`org.kde.potd`, local cache watcher), and **Haenau** (`org.kde.haenau`, SVGZ). Continuous animated wallpapers (`Hunyango`, videos) and interactive variant/contrast selection are planned for upcoming releases.
 
 ---
 
@@ -106,7 +106,7 @@ systemctl --user start prism-monet.service
 
 ### 2. Other Linux Distributions (Generic CMake, KDE Plasma 6)
 
-Build dependencies: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modules`, `vulkan-headers`, `qt6-base`, `qt6-declarative`, `kconfig`, `libkscreen`, `kpackage`, `kcoreaddons`, `libplasma`, `python3`, `util-linux` (`ionice`).
+Build dependencies: `cmake >= 3.28`, `ninja`, `g++` (C++20), `extra-cmake-modules`, `vulkan-headers`, `qt6-base`, `qt6-declarative`, `qt6-svg`, `kconfig`, `libkscreen`, `kpackage`, `kcoreaddons`, `libplasma`, `knighttime`, `python3`, `util-linux` (`ionice`).
 
 ```bash
 cmake -S work -B build -G Ninja \
